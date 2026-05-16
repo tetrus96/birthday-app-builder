@@ -1,10 +1,8 @@
-// src/components/niver/AuthGuard.tsx
 import { Navigate } from "@tanstack/react-router";
 import { useSession } from "@/hooks/useSession";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
     const session = useSession();
-
     if (session.status === "loading") {
         return (
             <div className="flex min-h-screen items-center justify-center">
@@ -12,9 +10,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             </div>
         );
     }
-
     if (session.status === "unauthenticated") {
-        const redirect = encodeURIComponent(window.location.pathname + window.location.search);
+        const redirect = window.location.pathname + window.location.search;
         return (
             <Navigate
                 to="/auth"
@@ -22,6 +19,5 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             />
         );
     }
-
     return <>{children}</>;
 }
