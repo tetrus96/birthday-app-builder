@@ -1,0 +1,93 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AppShell } from "@/components/niver/AppShell";
+import { Field, TextInput, TextArea, Button } from "@/components/niver/Field";
+import { useNiverStore } from "@/store/niver-store";
+import { useState, type FormEvent } from "react";
+import { PartyPopper } from "lucide-react";
+
+export const Route = createFileRoute("/event/new")({ component: NewEvent });
+
+function NewEvent() {
+  const createEvent = useNiverStore((s) => s.createEvent);
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    title: "", birthdayPerson: "", date: "", time: "",
+    locationName: "", address: "", notes: "",
+    adultFreeLimit: 20, childFreeLimit: 15, giftExtraPercentage: 10,
+  });
+
+  const onChange = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const v = e.target.type === "number" ? Number(e.target.value) : e.target.value;
+    setForm((f) => ({ ...f, [k]: v }));
+  };
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!form.title.trim() || !form.birthdayPerson.trim()) return;
+    const id = createEvent({ ...form, giftManualOverride: null, maxGuests: null });
+    navigate({ to: "/event/$eventId", params: { eventId: id } });
+  }
+
+  return (
+    <AppShell>
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-primary text-primary-foreground shadow-glow">
+            <PartyPopper className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="font-display text-2xl font-bold sm:text-3xl">Nova festa</h1>
+            <p className="text-sm text-muted-foreground">Em poucos campos você já começa a planejar.</p>
+          </div>
+        </div>
+        <form onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-border/60 bg-card p-5 shadow-card sm:p-7">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Nome da festa">
+              <TextInput required placeholder="Ex: Festa do Pedro 5 anos" value={form.title} onChange={onChange("title")} />
+            </Field>
+            <Field label="Aniversariante">
+              <TextInput required placeholder="Pedro" value={form.birthdayPerson} onChange={onChange("birthdayPerson")} />
+            </Field>
+            <Field label="Data">
+              <TextInput type="date" value={form.date} onChange={onChange("date")} />
+            </Field>
+            <Field label="Horário">
+              <TextInput type="time" value={form.time} onChange={onChange("time")} />
+            </Field>
+            <Field label="Local">
+              <TextInput placeholder="Buffet, salão, casa..." value={form.locationName} onChange={onChange("locationName")} />
+            </Field>
+            <Field label="Endereço">
+              <TextInput placeholder="Rua, número, cidade" value={form.address} onChange={onChange("address")} />
+            </Field>
+          </div>
+
+          <div className="rounded-2xl bg-muted/50 p-4">
+            <h3 className="font-display font-semibold">Limites de não pagantes</h3>
+            <p className="text-xs text-muted-foreground">Te avisamos antes de estourar.</p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-3">
+              <Field label="Adultos grátis">
+                <TextInput type="number" min={0} value={form.adultFreeLimit} onChange={onChange("adultFreeLimit")} />
+              </Field>
+              <Field label="Crianças grátis">
+                <TextInput type="number" min={0} value={form.childFreeLimit} onChange={onChange("childFreeLimit")} />
+              </Field>
+              <Field label="% extra de lembranças" hint="Margem de segurança">
+                <TextInput type="number" min={0} max={100} value={form.giftExtraPercentage} onChange={onChange("giftExtraPercentage")} />
+              </Field>
+            </div>
+          </div>
+
+          <Field label="Observações">
+            <TextArea rows={3} placeholder="Tema, dress code, recados..." value={form.notes} onChange={onChange("notes")} />
+          </Field>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <Button type="button" variant="ghost" onClick={() => history.back()}>Cancelar</Button>
+            <Button type="submit">Criar festa 🎉</Button>
+          </div>
+        </form>
+      </div>
+    </AppShell>
+  );
+}

@@ -1,0 +1,59 @@
+// src/hooks/useSession.ts
+import { useEffect, useState } from "react";
+import type { Session, User } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+
+export type SessionState =
+    | { status: "loading"; session: null; user: null }
+    | { status: "authenticated"; session: Session; user: User }
+    | { status: "unauthenticated"; session: null; user: null };
+
+export function useSession(): SessionState {
+    const [state, setState] = useState<SessionState>({
+        status: "loading",
+        session: null,
+        user: null,
+    });
+
+    useEffect(() => {
+        supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
+            if (data.session) {
+                setState({ status: "authenticated", session: data.session, user: data.session.user });
+            } else {
+                setState({ status: "unauthenticated", session: null, user: null });
+            }
+        });
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+            (_event: string, session: Session | null) => {
+                if (session) {
+                    setState({ status: "authenticated", session, user: session.user });
+                } else {
+                    setState({ status: "unauthenticated", session: null, user: null });
+                }
+            }
+        );
+
+        return () => subscription.unsubscribe();
+    }, []);
+
+    return state;
+}
+
+// ── Helpers de auth ────────────────────────────────────────────────────────────
+
+export async function signUp(email: string, password: string, name: string) {
+    return supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { name } },
+    });
+}
+
+export async function signIn(email: string, password: string) {
+    return supabase.auth.signInWithPassword({ email, password });
+}
+
+export async function signOut() {
+    return supabase.auth.signOut();
+}
