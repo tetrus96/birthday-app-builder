@@ -37,11 +37,13 @@ export interface Guest {
   notes?: string;
   role?: GuestRole;
   attended?: boolean;
+  familyId: string | null; // ← NOVO
 }
 
 export interface Child {
   id: string;
   guestId: string;
+  familyId: string | null; // ← NOVO
   name: string;
   age: number | null;
   gender?: "M" | "F" | "";
@@ -82,6 +84,7 @@ function rowToGuest(row: GuestRow): Guest {
     notes: row.notes ?? undefined,
     role: (row.role as GuestRole) ?? undefined,
     attended: row.attended,
+    familyId: row.family_id ?? null, // ← NOVO
   };
 }
 
@@ -89,6 +92,7 @@ function rowToChild(row: ChildRow): Child {
   return {
     id: row.id,
     guestId: row.guest_id,
+    familyId: row.family_id ?? null, // ← NOVO
     name: row.name,
     age: row.age,
     gender: (row.gender as "M" | "F" | "") ?? "",
@@ -270,6 +274,7 @@ export const useNiverStore = create<State>()((set, get) => ({
         notes: g.notes ?? null,
         role: g.role ?? null,
         attended: g.attended ?? false,
+        family_id: g.familyId ?? null, // ← NOVO
       })
       .select()
       .single();
@@ -316,6 +321,7 @@ export const useNiverStore = create<State>()((set, get) => ({
       .from("children")
       .insert({
         guest_id: c.guestId,
+        family_id: c.familyId ?? null, // ← NOVO
         name: c.name,
         age: c.age,
         gender: c.gender ?? null,
@@ -374,6 +380,18 @@ export const useNiverStore = create<State>()((set, get) => ({
 
 // ── Seletores / métricas ───────────────────────────────────────────────────────
 
+/**
+ * Retorna o Set de familyIds que têm pelo menos 1 adulto confirmado.
+ * Base para todos os filtros de crianças do app.
+ */
+function getConfirmedFamilyIds(guests: Guest[]): Set<string> {
+  return new Set(
+    guests
+      .filter((g) => g.status === "confirmed" && g.familyId !== null)
+      .map((g) => g.familyId as string)
+  );
+}
+
 export function getEventMetrics(eventId: string, state: Pick<State, "events" | "guests" | "children">) {
   const event = state.events.find((e) => e.id === eventId);
   const guests = state.guests.filter((g) => g.eventId === eventId);
@@ -384,8 +402,11 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
   const pending = guests.filter((g) => g.status === "pending");
   const declined = guests.filter((g) => g.status === "declined");
 
-  const confirmedIds = confirmed.map((g) => g.id);
-  const confirmedChildren = children.filter((c) => confirmedIds.includes(c.guestId));
+  // ← NOVO: crianças confirmadas via familyId, não via guestId do pai
+  const confirmedFamilies = getConfirmedFamilyIds(guests);
+  const confirmedChildren = children.filter(
+    (c) => c.familyId !== null && confirmedFamilies.has(c.familyId)
+  );
 
   const totalAdults = guests.length;
   const totalChildren = children.length;

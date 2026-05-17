@@ -192,25 +192,29 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
     const hasOutro = form.outro.name.trim();
     if (!hasPai && !hasMae && !hasOutro) return;
 
+    // ← NOVO: um único familyId compartilhado por todos desta família
+    const familyId = crypto.randomUUID();
+
     let firstGuestId: string | null = null;
 
     if (hasPai) {
-      const id = await addGuest({ eventId, role: "pai", name: form.pai.name.trim(), phone: form.pai.phone, status: form.pai.status, notes: form.pai.notes });
+      const id = await addGuest({ eventId, role: "pai", name: form.pai.name.trim(), phone: form.pai.phone, status: form.pai.status, notes: form.pai.notes, familyId, attended: false });
       if (!firstGuestId) firstGuestId = id;
     }
     if (hasMae) {
-      const id = await addGuest({ eventId, role: "mae", name: form.mae.name.trim(), phone: form.mae.phone, status: form.mae.status, notes: form.mae.notes });
+      const id = await addGuest({ eventId, role: "mae", name: form.mae.name.trim(), phone: form.mae.phone, status: form.mae.status, notes: form.mae.notes, familyId, attended: false });
       if (!firstGuestId) firstGuestId = id;
     }
     if (hasOutro) {
-      const id = await addGuest({ eventId, role: "outro", name: form.outro.name.trim(), phone: form.outro.phone, status: form.outro.status, notes: form.outro.notes });
+      const id = await addGuest({ eventId, role: "outro", name: form.outro.name.trim(), phone: form.outro.phone, status: form.outro.status, notes: form.outro.notes, familyId, attended: false });
       if (!firstGuestId) firstGuestId = id;
     }
 
     if (firstGuestId) {
       for (const c of form.children) {
         if (c.name.trim()) {
-          await addChild({ guestId: firstGuestId, name: c.name.trim(), age: c.age ? Number(c.age) : null, gender: "", needsGift: true, slot: c.slot });
+          // ← NOVO: familyId passado junto com guestId
+          await addChild({ guestId: firstGuestId, familyId, name: c.name.trim(), age: c.age ? Number(c.age) : null, gender: "", needsGift: true, slot: c.slot });
         }
       }
     }
@@ -366,7 +370,8 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
                       <TextInput value={g.notes ?? ""} onChange={(e) => updateGuest(g.id, { notes: e.target.value })} />
                     </Field>
                   </div>
-                  <ChildrenSubList guestId={g.id} />
+                  {/* ← NOVO: passa familyId do guest para o subcomponente */}
+                  <ChildrenSubList guestId={g.id} familyId={g.familyId} />
                   <div className="flex justify-end">
                     <Button variant="danger" onClick={() => { if (confirm(`Excluir ${g.name}?`)) deleteGuest(g.id); }}>
                       <Trash2 className="h-4 w-4" /> Remover convidado
@@ -382,7 +387,8 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
   );
 }
 
-function ChildrenSubList({ guestId }: { guestId: string }) {
+// ← NOVO: recebe familyId como prop
+function ChildrenSubList({ guestId, familyId }: { guestId: string; familyId: string | null }) {
   const state = useNiverStore();
   const children = state.children.filter((c) => c.guestId === guestId);
   const [adding, setAdding] = useState(false);
@@ -391,7 +397,8 @@ function ChildrenSubList({ guestId }: { guestId: string }) {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!n.name.trim()) return;
-    await state.addChild({ guestId, name: n.name, age: n.age, gender: n.gender, needsGift: n.needsGift });
+    // ← NOVO: familyId propagado para a criança adicionada inline
+    await state.addChild({ guestId, familyId, name: n.name, age: n.age, gender: n.gender, needsGift: n.needsGift });
     setN({ name: "", age: 0, gender: "", needsGift: true });
     setAdding(false);
   }
@@ -645,7 +652,6 @@ function ConfigTab({ eventId }: { eventId: string }) {
     adultFreeLimit: event.adultFreeLimit, childFreeLimit: event.childFreeLimit,
   });
 
-  // Convite
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [inviteRole, setInviteRole] = useState<"viewer" | "editor">("viewer");
   const [generatingInvite, setGeneratingInvite] = useState(false);
@@ -677,7 +683,6 @@ function ConfigTab({ eventId }: { eventId: string }) {
 
   return (
     <div className="space-y-4">
-      {/* Dados da festa */}
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
         <h3 className="font-display font-semibold">Dados da festa</h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -696,7 +701,6 @@ function ConfigTab({ eventId }: { eventId: string }) {
         <div className="mt-4 flex justify-end"><Button onClick={save}>Salvar alterações</Button></div>
       </div>
 
-      {/* Convite */}
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
         <h3 className="font-display font-semibold">Compartilhar com a família</h3>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -733,7 +737,6 @@ function ConfigTab({ eventId }: { eventId: string }) {
         )}
       </div>
 
-      {/* Zona perigosa */}
       <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
         <h3 className="font-display font-semibold text-destructive">Zona perigosa</h3>
         <p className="mt-1 text-sm text-muted-foreground">Excluir a festa remove convidados e crianças vinculados.</p>
