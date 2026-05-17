@@ -192,9 +192,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
     const hasOutro = form.outro.name.trim();
     if (!hasPai && !hasMae && !hasOutro) return;
 
-    // ← NOVO: um único familyId compartilhado por todos desta família
     const familyId = crypto.randomUUID();
-
     let firstGuestId: string | null = null;
 
     if (hasPai) {
@@ -213,7 +211,6 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
     if (firstGuestId) {
       for (const c of form.children) {
         if (c.name.trim()) {
-          // ← NOVO: familyId passado junto com guestId
           await addChild({ guestId: firstGuestId, familyId, name: c.name.trim(), age: c.age ? Number(c.age) : null, gender: "", needsGift: true, slot: c.slot });
         }
       }
@@ -312,7 +309,10 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
           </div>
         )}
         {filtered.map((g) => {
-          const childCount = state.children.filter((c) => c.guestId === g.id).length;
+          // ← NOVO: conta crianças pelo familyId, não pelo guestId
+          const childCount = g.familyId
+            ? state.children.filter((c) => c.familyId === g.familyId).length
+            : state.children.filter((c) => c.guestId === g.id).length;
           const open = expanded === g.id;
           const role = g.role as GuestRole | undefined;
           return (
@@ -370,7 +370,6 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
                       <TextInput value={g.notes ?? ""} onChange={(e) => updateGuest(g.id, { notes: e.target.value })} />
                     </Field>
                   </div>
-                  {/* ← NOVO: passa familyId do guest para o subcomponente */}
                   <ChildrenSubList guestId={g.id} familyId={g.familyId} />
                   <div className="flex justify-end">
                     <Button variant="danger" onClick={() => { if (confirm(`Excluir ${g.name}?`)) deleteGuest(g.id); }}>
@@ -387,17 +386,18 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
   );
 }
 
-// ← NOVO: recebe familyId como prop
 function ChildrenSubList({ guestId, familyId }: { guestId: string; familyId: string | null }) {
   const state = useNiverStore();
-  const children = state.children.filter((c) => c.guestId === guestId);
+  // ← NOVO: mostra todas as crianças da família, não só as do guestId
+  const children = familyId
+    ? state.children.filter((c) => c.familyId === familyId)
+    : state.children.filter((c) => c.guestId === guestId);
   const [adding, setAdding] = useState(false);
   const [n, setN] = useState({ name: "", age: 0, gender: "" as "" | "M" | "F", needsGift: true });
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!n.name.trim()) return;
-    // ← NOVO: familyId propagado para a criança adicionada inline
     await state.addChild({ guestId, familyId, name: n.name, age: n.age, gender: n.gender, needsGift: n.needsGift });
     setN({ name: "", age: 0, gender: "", needsGift: true });
     setAdding(false);
@@ -450,7 +450,29 @@ function CriancasTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const guests = state.guests.filter((g) => g.eventId === eventId);
   const guestById = new Map(guests.map((g) => [g.id, g]));
-  const children = state.children.filter((c) => guestById.has(c.guestId)).sort((a, b) => (a.age ?? 0) - (b.age ?? 0));
+
+  // ← NOVO: mapa de familyId → nomes dos adultos
+  const familyMembers = new Map<string, string[]>();
+  for (const g of guests) {
+    if (!g.familyId) continue;
+    if (!familyMembers.has(g.familyId)) familyMembers.set(g.familyId, []);
+    familyMembers.get(g.familyId)!.push(g.name);
+  }
+
+  // ← NOVO: famílias onde TODOS os adultos são declined
+  const allFamilyIds = new Set(guests.map((g) => g.familyId).filter(Boolean) as string[]);
+  const declinedFamilies = new Set<string>();
+  for (const fid of allFamilyIds) {
+    const familyGuests = guests.filter((g) => g.familyId === fid);
+    if (familyGuests.every((g) => g.status === "declined")) {
+      declinedFamilies.add(fid);
+    }
+  }
+
+  const children = state.children
+    .filter((c) => guestById.has(c.guestId))
+    .filter((c) => !c.familyId || !declinedFamilies.has(c.familyId))
+    .sort((a, b) => (a.age ?? 0) - (b.age ?? 0));
 
   return (
     <div className="space-y-3">
@@ -464,13 +486,25 @@ function CriancasTab({ eventId }: { eventId: string }) {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-card">
           {children.map((c, i) => {
-            const parent = guestById.get(c.guestId);
+            // ← NOVO: monta "filho(a) do X e da Y" com todos os adultos da família
+            const parentNames = c.familyId
+              ? (familyMembers.get(c.familyId) ?? [])
+              : [guestById.get(c.guestId)?.name].filter(Boolean) as string[];
+
+            const parentLabel = parentNames.length === 0
+              ? ""
+              : parentNames.length === 1
+              ? `filho(a) de ${parentNames[0]}`
+              : `filho(a) de ${parentNames.slice(0, -1).join(", ")} e ${parentNames[parentNames.length - 1]}`;
+
             return (
               <div key={c.id} className={`flex items-center gap-3 p-3 sm:p-4 ${i > 0 ? "border-t border-border/60" : ""}`}>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground"><Baby className="h-4 w-4" /></div>
                 <div className="flex-1 min-w-0">
                   <div className="font-medium truncate">{c.name}</div>
-                  <div className="text-xs text-muted-foreground">{c.age ?? "?"} anos • filho(a) de {parent?.name}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {c.age ?? "?"} anos{parentLabel ? ` • ${parentLabel}` : ""}
+                  </div>
                 </div>
                 {c.needsGift && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"><Gift className="inline h-3 w-3" /> lembrança</span>}
               </div>
