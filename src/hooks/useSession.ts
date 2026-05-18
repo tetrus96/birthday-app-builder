@@ -42,11 +42,14 @@ export function useSession(): SessionState {
 
 // ── Helpers de auth ────────────────────────────────────────────────────────────
 
-export async function signUp(email: string, password: string, name: string) {
+export async function signUp(email: string, password: string, name: string, redirectTo?: string) {
     return supabase.auth.signUp({
         email,
         password,
-        options: { data: { name } },
+        options: {
+            data: { name },
+            ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
+        },
     });
 }
 

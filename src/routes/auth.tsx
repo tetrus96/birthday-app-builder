@@ -47,13 +47,33 @@ function AuthPage() {
             }
 
             if (mode === "signup") {
-                const { error } = await signUp(email, password, name);
+                // Monta o emailRedirectTo para que o link de confirmação
+                // volte para /invite/:token quando a confirmação for ativada.
+                const redirectTo = search.redirect
+                    ? `${window.location.origin}${search.redirect}`
+                    : `${window.location.origin}/`;
+
+                const { data, error } = await signUp(email, password, name, redirectTo);
                 if (error) throw error;
+
+                // Confirmação de e-mail DESLIGADA:
+                // Supabase já retorna sessão ativa — aceitar convite e redirecionar.
+                if (data?.session) {
+                    if (search.invite) {
+                        await supabase.rpc("accept_invite", { p_token: search.invite });
+                    }
+                    navigate({ to: (search.redirect ?? "/") as any });
+                    return;
+                }
+
+                // Confirmação de e-mail LIGADA:
+                // Usuário precisa confirmar antes de logar — só avisar.
                 setInfo("Conta criada! Verifique seu e-mail para confirmar o cadastro.");
                 setLoading(false);
                 return;
             }
 
+            // Login
             const { error } = await signIn(email, password);
             if (error) throw error;
 
@@ -62,6 +82,7 @@ function AuthPage() {
             }
 
             navigate({ to: (search.redirect ?? "/") as any });
+
         } catch (err: any) {
             setError(translateError(err.message));
             setLoading(false);
