@@ -1,5 +1,4 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { PartyPopper, Home, Plus, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { signOut } from "@/hooks/useSession";
 
@@ -29,13 +28,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-2">
             {!isHome ? (
-              <Link to="/" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
-                <Home className="h-4 w-4" /> Festas
-              </Link>
-            ) : (
-              <Link to="/event/new" className="inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow">
-                <Plus className="h-4 w-4" /> Nova
-              </Link>
+              <Link to="/" className="flex items-center group">
+                <img
+                  src="/logo-niver.png"
+                  alt="Niver"
+                  className="h-10 w-auto transition-transform group-hover:scale-105"
+                />
+             </Link>
             )}
 
             <button
