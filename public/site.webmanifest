@@ -1,0 +1,15 @@
+{
+  "name": "Niver",
+  "short_name": "Niver",
+  "icons": [
+    {
+      "src": "/logo-niver.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#7c3aed",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "start_url": "/"
+}
