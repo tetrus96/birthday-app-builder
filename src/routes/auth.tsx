@@ -72,10 +72,11 @@ function AuthPage() {
         <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4">
             <div className="w-full max-w-sm">
                 <div className="mb-8 text-center">
-                    <div className="inline-flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-primary shadow-glow text-3xl">
-                        🎂
-                    </div>
-                    <h1 className="mt-4 font-display text-3xl font-bold">Niver</h1>
+                    <img
+                       src="/logo-niver.png"
+                       alt="Niver"
+                       className="h-24 w-auto mx-auto"
+                    />
                     <p className="mt-1 text-sm text-muted-foreground">
                         {mode === "login" && "Entre na sua conta"}
                         {mode === "signup" && "Crie sua conta gratuita"}
