@@ -29,6 +29,19 @@ function AuthPage() {
     const [info, setInfo] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
+    // Aceita o convite e navega direto pro evento, evitando dupla chamada
+    // caso o redirect aponte para /invite/:token novamente.
+    async function acceptInviteAndNavigate(fallback: string) {
+        if (search.invite) {
+            const { data: inv } = await supabase.rpc("accept_invite", { p_token: search.invite });
+            if (inv?.ok && inv?.event_id) {
+                navigate({ to: "/event/$eventId", params: { eventId: inv.event_id } });
+                return;
+            }
+        }
+        navigate({ to: fallback as any });
+    }
+
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setError(null);
@@ -47,8 +60,8 @@ function AuthPage() {
             }
 
             if (mode === "signup") {
-                // Monta o emailRedirectTo para que o link de confirmação
-                // volte para /invite/:token quando a confirmação for ativada.
+                // emailRedirectTo garante que o link de confirmação (quando ativado)
+                // volte para /invite/:token e não para a raiz.
                 const redirectTo = search.redirect
                     ? `${window.location.origin}${search.redirect}`
                     : `${window.location.origin}/`;
@@ -56,18 +69,13 @@ function AuthPage() {
                 const { data, error } = await signUp(email, password, name, redirectTo);
                 if (error) throw error;
 
-                // Confirmação de e-mail DESLIGADA:
-                // Supabase já retorna sessão ativa — aceitar convite e redirecionar.
+                // Confirmação DESLIGADA: Supabase já retorna sessão ativa.
                 if (data?.session) {
-                    if (search.invite) {
-                        await supabase.rpc("accept_invite", { p_token: search.invite });
-                    }
-                    navigate({ to: (search.redirect ?? "/") as any });
+                    await acceptInviteAndNavigate(search.redirect ?? "/");
                     return;
                 }
 
-                // Confirmação de e-mail LIGADA:
-                // Usuário precisa confirmar antes de logar — só avisar.
+                // Confirmação LIGADA: só avisar, o link do email cuida do resto.
                 setInfo("Conta criada! Verifique seu e-mail para confirmar o cadastro.");
                 setLoading(false);
                 return;
@@ -77,11 +85,7 @@ function AuthPage() {
             const { error } = await signIn(email, password);
             if (error) throw error;
 
-            if (search.invite) {
-                await supabase.rpc("accept_invite", { p_token: search.invite });
-            }
-
-            navigate({ to: (search.redirect ?? "/") as any });
+            await acceptInviteAndNavigate(search.redirect ?? "/");
 
         } catch (err: any) {
             setError(translateError(err.message));
