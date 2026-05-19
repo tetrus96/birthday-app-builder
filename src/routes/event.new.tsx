@@ -15,17 +15,23 @@ function NewEvent() {
     locationName: "", address: "", notes: "",
     adultFreeLimit: 20, childFreeLimit: 15, giftExtraPercentage: 10,
   });
+  const [saving, setSaving] = useState(false);
 
   const onChange = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const v = e.target.type === "number" ? Number(e.target.value) : e.target.value;
     setForm((f) => ({ ...f, [k]: v }));
   };
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!form.title.trim() || !form.birthdayPerson.trim()) return;
-    const id = createEvent({ ...form, giftManualOverride: null, maxGuests: null });
-    navigate({ to: "/event/$eventId", params: { eventId: id } });
+    setSaving(true);
+    try {
+      const id = await createEvent({ ...form, giftManualOverride: null, maxGuests: null });
+      navigate({ to: "/event/$eventId", params: { eventId: id } });
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -84,7 +90,7 @@ function NewEvent() {
 
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={() => history.back()}>Cancelar</Button>
-            <Button type="submit">Criar festa 🎉</Button>
+            <Button type="submit" disabled={saving}>{saving ? "Criando…" : "Criar festa 🎉"}</Button>
           </div>
         </form>
       </div>
