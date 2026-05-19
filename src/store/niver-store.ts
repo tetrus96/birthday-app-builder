@@ -142,26 +142,35 @@ export const useNiverStore = create<State>()((set, get) => ({
 
   // ── loadAll ────────────────────────────────────────────────────────────────
   loadAll: async () => {
-    set({ loading: true, error: null });
-    try {
-      const { data, error } = await supabase
-        .from("event_members")
-        .select("role, events(*)")
-        .order("created_at", { ascending: false });
+  set({ loading: true, error: null });
+  try {
+    const { data, error } = await supabase
+      .from("event_members")
+      .select("role, events(*)")
+      .order("created_at", { ascending: false });
 
-      if (error) throw error;
+    if (error) throw error;
 
-      const events: NiverEvent[] = (data ?? []).flatMap((m: MemberWithEvent) => {
+    // Desduplicar por event_id — pega owner primeiro, depois editor/viewer
+    const seen = new Set<string>();
+    const events: NiverEvent[] = (data ?? [])
+      .sort((a, b) => {
+        // owner tem prioridade
+        const priority = { owner: 0, editor: 1, viewer: 2 };
+        return (priority[a.role as MemberRole] ?? 9) - (priority[b.role as MemberRole] ?? 9);
+      })
+      .flatMap((m: MemberWithEvent) => {
         const row = m.events;
-        if (!row) return [];
+        if (!row || seen.has(row.id)) return [];
+        seen.add(row.id);
         return [rowToEvent(row, m.role as MemberRole)];
       });
 
-      set({ events, loading: false });
-    } catch (err: unknown) {
-      set({ error: (err as Error).message, loading: false });
-    }
-  },
+    set({ events, loading: false });
+  } catch (err: unknown) {
+    set({ error: (err as Error).message, loading: false });
+  }
+},
 
   // ── loadEvent ──────────────────────────────────────────────────────────────
   loadEvent: async (eventId: string) => {
