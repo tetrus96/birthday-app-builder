@@ -45,7 +45,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Organize aniversários com controle de convidados, crianças, limites e cálculo automático de lembranças." },
       { name: "theme-color", content: "#9b6df0" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      // dark.css fica na pasta public/ e é servido estaticamente,
+      // fora do bundle do Tailwind — assim html.dark nunca é purgado.
+      { rel: "stylesheet", href: "/dark.css" },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -53,8 +58,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-// Script que roda ANTES da renderização para evitar flash de tema errado.
-// Lê o localStorage e/ou a preferência do sistema e aplica .dark no <html>.
+// Script inline que aplica .dark antes do CSS pintar — evita flash de tema errado.
 const themeScript = `
 (function() {
   try {
@@ -72,7 +76,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang="pt-BR">
       <head>
         <HeadContent />
-        {/* Script inline para aplicar o tema antes do CSS pintar a tela */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>{children}<Scripts /></body>
