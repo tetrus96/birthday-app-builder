@@ -1,5 +1,5 @@
 // src/routes/auth.tsx
-import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { signIn, signUp } from "@/hooks/useSession";
 import { supabase } from "@/lib/supabase";
@@ -19,7 +19,6 @@ export const Route = createFileRoute("/auth")({
 type Mode = "login" | "signup" | "forgot";
 
 function AuthPage() {
-    const navigate = useNavigate();
     const search = useSearch({ from: "/auth" }) as { redirect?: string; invite?: string };
 
     const [mode, setMode] = useState<Mode>("login");
@@ -30,42 +29,20 @@ function AuthPage() {
     const [info, setInfo] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
-    // Aguarda sessão estar disponível antes de navegar.
-    // Tenta getSession() primeiro; se não tiver, escuta onAuthStateChange
-    // com timeout de 3s para não travar caso o evento não dispare.
-    async function waitForSession(): Promise<void> {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session) return;
-
-        await new Promise<void>((resolve) => {
-            const timeout = setTimeout(resolve, 3000); // fallback após 3s
-
-            const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-                if (event === "SIGNED_IN" || session) {
-                    clearTimeout(timeout);
-                    subscription.unsubscribe();
-                    resolve();
-                }
-            });
-        });
-    }
-
-    // Aceita o convite e navega direto pro evento, evitando dupla chamada
-    // caso o redirect aponte para /invite/:token novamente.
-    async function acceptInviteAndNavigate(fallback: string) {
-        await waitForSession();
-
+    // Após login/signup bem-sucedido, aceita o convite (se houver) e
+    // redireciona via window.location para garantir reload limpo da sessão.
+    async function acceptAndRedirect() {
         if (search.invite) {
             const { data: inv } = await supabase.rpc("accept_invite", { p_token: search.invite }) as
                 { data: AcceptInviteResult | null; error: unknown };
 
             if (inv?.ok && inv?.event_id) {
-                navigate({ to: "/event/$eventId", params: { eventId: inv.event_id } });
+                window.location.href = `/event/${inv.event_id}`;
                 return;
             }
         }
 
-        navigate({ to: fallback as any });
+        window.location.href = search.redirect ?? "/";
     }
 
     async function handleSubmit(e: React.FormEvent) {
@@ -94,7 +71,7 @@ function AuthPage() {
                 if (error) throw error;
 
                 if (data?.session) {
-                    await acceptInviteAndNavigate(search.redirect ?? "/");
+                    await acceptAndRedirect();
                     return;
                 }
 
@@ -104,25 +81,10 @@ function AuthPage() {
             }
 
             // Login
-            const { data, error } = await signIn(email, password);
+            const { error } = await signIn(email, password);
             if (error) throw error;
 
-            // Se signIn já retornou sessão, navega direto sem esperar evento
-            if (data?.session) {
-                if (search.invite) {
-                    const { data: inv } = await supabase.rpc("accept_invite", { p_token: search.invite }) as
-                        { data: AcceptInviteResult | null; error: unknown };
-                    if (inv?.ok && inv?.event_id) {
-                        navigate({ to: "/event/$eventId", params: { eventId: inv.event_id } });
-                        return;
-                    }
-                }
-                navigate({ to: (search.redirect ?? "/") as any });
-                return;
-            }
-
-            // Fallback: espera sessão via evento
-            await acceptInviteAndNavigate(search.redirect ?? "/");
+            await acceptAndRedirect();
 
         } catch (err: any) {
             setError(translateError(err.message));
