@@ -29,9 +29,28 @@ function AuthPage() {
     const [info, setInfo] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
+    // Aguarda o Supabase confirmar a sessão via onAuthStateChange antes de
+    // navegar — evita que o AuthGuard redirecione de volta para /auth por
+    // ainda enxergar status "unauthenticated".
+    async function waitForSession() {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) return; // sessão já disponível, sem necessidade de esperar
+
+        await new Promise<void>((resolve) => {
+            const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+                if (event === "SIGNED_IN") {
+                    subscription.unsubscribe();
+                    resolve();
+                }
+            });
+        });
+    }
+
     // Aceita o convite e navega direto pro evento, evitando dupla chamada
     // caso o redirect aponte para /invite/:token novamente.
     async function acceptInviteAndNavigate(fallback: string) {
+        await waitForSession();
+
         if (search.invite) {
             const { data: inv } = await supabase.rpc("accept_invite", { p_token: search.invite });
             if (inv?.ok && inv?.event_id) {
@@ -39,6 +58,7 @@ function AuthPage() {
                 return;
             }
         }
+
         navigate({ to: fallback as any });
     }
 
