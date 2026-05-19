@@ -1,12 +1,15 @@
+// src/components/niver/AppShell.tsx
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Plus, LogOut } from "lucide-react";
+import { Home, Plus, LogOut, Sun, Moon } from "lucide-react";
 import type { ReactNode } from "react";
 import { signOut } from "@/hooks/useSession";
+import { useTheme } from "@/hooks/useTheme";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { location } = useRouterState();
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
+  const { theme, toggle } = useTheme();
 
   async function handleSignOut() {
     await signOut();
@@ -35,6 +38,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Plus className="h-4 w-4" /> Nova
               </Link>
             )}
+
+            <button
+              onClick={toggle}
+              title={theme === "dark" ? "Modo claro" : "Modo escuro"}
+              className="inline-flex items-center justify-center rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
 
             <button
               onClick={handleSignOut}
