@@ -30,16 +30,19 @@ function AuthPage() {
     const [info, setInfo] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
-    // Aguarda o Supabase confirmar a sessão via onAuthStateChange antes de
-    // navegar — evita que o AuthGuard redirecione de volta para /auth por
-    // ainda enxergar status "unauthenticated".
-    async function waitForSession() {
+    // Aguarda sessão estar disponível antes de navegar.
+    // Tenta getSession() primeiro; se não tiver, escuta onAuthStateChange
+    // com timeout de 3s para não travar caso o evento não dispare.
+    async function waitForSession(): Promise<void> {
         const { data: { session } } = await supabase.auth.getSession();
         if (session) return;
 
         await new Promise<void>((resolve) => {
-            const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-                if (event === "SIGNED_IN") {
+            const timeout = setTimeout(resolve, 3000); // fallback após 3s
+
+            const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+                if (event === "SIGNED_IN" || session) {
+                    clearTimeout(timeout);
                     subscription.unsubscribe();
                     resolve();
                 }
@@ -83,8 +86,6 @@ function AuthPage() {
             }
 
             if (mode === "signup") {
-                // emailRedirectTo garante que o link de confirmação (quando ativado)
-                // volte para /invite/:token e não para a raiz.
                 const redirectTo = search.redirect
                     ? `${window.location.origin}${search.redirect}`
                     : `${window.location.origin}/`;
@@ -92,22 +93,35 @@ function AuthPage() {
                 const { data, error } = await signUp(email, password, name, redirectTo);
                 if (error) throw error;
 
-                // Confirmação DESLIGADA: Supabase já retorna sessão ativa.
                 if (data?.session) {
                     await acceptInviteAndNavigate(search.redirect ?? "/");
                     return;
                 }
 
-                // Confirmação LIGADA: só avisar, o link do email cuida do resto.
                 setInfo("Conta criada! Verifique seu e-mail para confirmar o cadastro.");
                 setLoading(false);
                 return;
             }
 
             // Login
-            const { error } = await signIn(email, password);
+            const { data, error } = await signIn(email, password);
             if (error) throw error;
 
+            // Se signIn já retornou sessão, navega direto sem esperar evento
+            if (data?.session) {
+                if (search.invite) {
+                    const { data: inv } = await supabase.rpc("accept_invite", { p_token: search.invite }) as
+                        { data: AcceptInviteResult | null; error: unknown };
+                    if (inv?.ok && inv?.event_id) {
+                        navigate({ to: "/event/$eventId", params: { eventId: inv.event_id } });
+                        return;
+                    }
+                }
+                navigate({ to: (search.redirect ?? "/") as any });
+                return;
+            }
+
+            // Fallback: espera sessão via evento
             await acceptInviteAndNavigate(search.redirect ?? "/");
 
         } catch (err: any) {
