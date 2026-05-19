@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react";
 import { signIn, signUp } from "@/hooks/useSession";
 import { supabase } from "@/lib/supabase";
+import type { AcceptInviteResult } from "@/lib/supabase";
 import { z } from "zod";
 
 const searchSchema = z.object({
@@ -34,7 +35,7 @@ function AuthPage() {
     // ainda enxergar status "unauthenticated".
     async function waitForSession() {
         const { data: { session } } = await supabase.auth.getSession();
-        if (session) return; // sessão já disponível, sem necessidade de esperar
+        if (session) return;
 
         await new Promise<void>((resolve) => {
             const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
@@ -52,7 +53,9 @@ function AuthPage() {
         await waitForSession();
 
         if (search.invite) {
-            const { data: inv } = await supabase.rpc("accept_invite", { p_token: search.invite });
+            const { data: inv } = await supabase.rpc("accept_invite", { p_token: search.invite }) as
+                { data: AcceptInviteResult | null; error: unknown };
+
             if (inv?.ok && inv?.event_id) {
                 navigate({ to: "/event/$eventId", params: { eventId: inv.event_id } });
                 return;
