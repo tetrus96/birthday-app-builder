@@ -1,5 +1,6 @@
+// src/routes/index.tsx
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNiverStore, getEventMetrics } from "@/store/niver-store";
 import { useSession } from "@/hooks/useSession";
 import { AuthGuard } from "@/components/niver/AuthGuard";
@@ -16,11 +17,19 @@ function Index() {
   const events = useNiverStore((s) => s.events);
   const state = useNiverStore();
 
+  // Ref para garantir que loadAll só é chamado uma vez por sessão autenticada
+  const loaded = useRef(false);
+
   useEffect(() => {
-    if (session.status === "authenticated") {
+    if (session.status === "authenticated" && !loaded.current) {
+      loaded.current = true;
       loadAll();
     }
-  }, [session.status, loadAll]);
+    // Reseta se deslogar
+    if (session.status === "unauthenticated") {
+      loaded.current = false;
+    }
+  }, [session.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <AppShell>
