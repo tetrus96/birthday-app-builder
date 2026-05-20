@@ -17,7 +17,6 @@ function Index() {
   const events = useNiverStore((s) => s.events);
   const state = useNiverStore();
 
-  // Ref para garantir que loadAll só é chamado uma vez por sessão autenticada
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -25,7 +24,6 @@ function Index() {
       loaded.current = true;
       loadAll();
     }
-    // Reseta se deslogar
     if (session.status === "unauthenticated") {
       loaded.current = false;
     }
@@ -47,7 +45,8 @@ function Index() {
             <p className="mt-3 max-w-md text-sm text-primary-foreground/90 sm:text-base">
               Convidados, crianças, limites e lembranças — tudo calculado automaticamente em um lugar bonito de usar.
             </p>
-            <Link to="/event/new" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-primary shadow-soft hover:scale-[1.02] transition-transform">
+            {/* ✅ Alterado: /event/new → /plans */}
+            <Link to="/plans" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-primary shadow-soft hover:scale-[1.02] transition-transform">
               <Plus className="h-4 w-4" /> Criar minha primeira festa
             </Link>
           </div>
@@ -59,7 +58,8 @@ function Index() {
               <h1 className="font-display text-2xl font-bold sm:text-3xl">Suas festas</h1>
               <p className="text-sm text-muted-foreground">{events.length} {events.length === 1 ? "festa planejada" : "festas planejadas"}</p>
             </div>
-            <Link to="/event/new" className="hidden sm:inline-flex items-center gap-2 rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow">
+            {/* ✅ Alterado: /event/new → /plans */}
+            <Link to="/plans" className="hidden sm:inline-flex items-center gap-2 rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow">
               <Plus className="h-4 w-4" /> Nova festa
             </Link>
           </div>

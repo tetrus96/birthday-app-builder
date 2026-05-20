@@ -1,15 +1,26 @@
+// src/routes/event.new.tsx
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/niver/AppShell";
 import { Field, TextInput, TextArea, Button } from "@/components/niver/Field";
 import { useNiverStore } from "@/store/niver-store";
-import { useState, type FormEvent } from "react";
-import { PartyPopper } from "lucide-react";
+import { useSession } from "@/hooks/useSession";
+import { supabase } from "@/lib/supabase";
+import { useState, useEffect, type FormEvent } from "react";
+import { PartyPopper, AlertCircle } from "lucide-react";
 
 export const Route = createFileRoute("/event/new")({ component: NewEvent });
+
+// Lê ?plan= vindo do Stripe success_url
+function usePlanParam() {
+  return new URLSearchParams(window.location.search).get("plan") ?? null;
+}
 
 function NewEvent() {
   const createEvent = useNiverStore((s) => s.createEvent);
   const navigate = useNavigate();
+  const session = useSession();
+  const planParam = usePlanParam();
+
   const [form, setForm] = useState({
     title: "", birthdayPerson: "", date: "", time: "",
     locationName: "", address: "", notes: "",
@@ -17,22 +28,110 @@ function NewEvent() {
   });
   const [saving, setSaving] = useState(false);
 
-  const onChange = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const v = e.target.type === "number" ? Number(e.target.value) : e.target.value;
-    setForm((f) => ({ ...f, [k]: v }));
-  };
+  // ── Guard de crédito ──────────────────────────────────────────
+  const [creditStatus, setCreditStatus] = useState<
+    "checking" | "ok" | "blocked"
+  >("checking");
+
+  useEffect(() => {
+    if (session.status !== "authenticated") return;
+
+    async function checkCredit() {
+      const { data, error } = await supabase
+        .from("subscriptions")
+        .select("plan, events_remaining, valid_until")
+        .eq("user_id", session.user!.id)
+        .single();
+
+      if (error || !data) {
+        setCreditStatus("blocked");
+        return;
+      }
+
+      // Anual: verifica validade
+      if (data.plan === "annual") {
+        const valid = data.valid_until && new Date(data.valid_until) > new Date();
+        setCreditStatus(valid ? "ok" : "blocked");
+        return;
+      }
+
+      // Free / single: verifica créditos
+      const hasCredit = typeof data.events_remaining === "number" && data.events_remaining > 0;
+      setCreditStatus(hasCredit ? "ok" : "blocked");
+    }
+
+    checkCredit();
+  }, [session.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ─────────────────────────────────────────────────────────────
+
+  const onChange = (k: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const v = e.target.type === "number" ? Number(e.target.value) : e.target.value;
+      setForm((f) => ({ ...f, [k]: v }));
+    };
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!form.title.trim() || !form.birthdayPerson.trim()) return;
+    if (creditStatus !== "ok") return;
+
     setSaving(true);
     try {
+      // Consome 1 crédito via RPC antes de criar
+      const { data: credited, error: rpcError } = await supabase
+        .rpc("consume_event_credit", { p_user_id: session.user!.id });
+
+      if (rpcError || !credited) {
+        setCreditStatus("blocked");
+        setSaving(false);
+        return;
+      }
+
       const id = await createEvent({ ...form, giftManualOverride: null, maxGuests: null });
       navigate({ to: "/event/$eventId", params: { eventId: id } });
     } finally {
       setSaving(false);
     }
   }
+
+  // ── Estados de carregamento e bloqueio ────────────────────────
+  if (session.status === "unauthenticated") {
+    navigate({ to: "/auth" });
+    return null;
+  }
+
+  if (creditStatus === "checking") {
+    return (
+      <AppShell>
+        <div className="flex items-center justify-center py-24 text-muted-foreground text-sm">
+          Verificando seu plano…
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (creditStatus === "blocked") {
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-md text-center py-20 space-y-4">
+          <div className="flex justify-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+              <AlertCircle className="h-7 w-7" />
+            </div>
+          </div>
+          <h2 className="font-display text-xl font-bold">Sem créditos disponíveis</h2>
+          <p className="text-sm text-muted-foreground">
+            Você usou todos os seus eventos disponíveis.
+            Escolha um plano para criar mais festas.
+          </p>
+          <Button onClick={() => navigate({ to: "/plans" })}>
+            Ver planos
+          </Button>
+        </div>
+      </AppShell>
+    );
+  }
+  // ─────────────────────────────────────────────────────────────
 
   return (
     <AppShell>
@@ -46,6 +145,15 @@ function NewEvent() {
             <p className="text-sm text-muted-foreground">Em poucos campos você já começa a planejar.</p>
           </div>
         </div>
+
+        {/* Banner de confirmação pós-Stripe */}
+        {planParam && planParam !== "free" && (
+          <div className="mb-5 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 px-4 py-3 text-sm text-green-700 dark:text-green-300 flex items-center gap-2">
+            <span>🎉</span>
+            <span>Pagamento confirmado! Crie sua festa agora.</span>
+          </div>
+        )}
+
         <form onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-border/60 bg-card p-5 shadow-card sm:p-7">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nome da festa">
