@@ -1,4 +1,3 @@
-Set-Content src/components/niver/AuthGuard.tsx @'
 // src/components/niver/AuthGuard.tsx
 import { Navigate, useLocation } from "@tanstack/react-router";
 import { useSession } from "@/hooks/useSession";
@@ -27,4 +26,3 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
     return <>{children}</>;
 }
-'@
