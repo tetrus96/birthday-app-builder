@@ -11,31 +11,9 @@ export type SessionState =
 // Tenta ler a sessão do localStorage de forma síncrona antes do primeiro render.
 // O Supabase armazena a sessão em localStorage com a chave sb-*-auth-token.
 // Isso evita o flash de "unauthenticated" durante a hidratação.
+// Por isso — sempre "loading" no primeiro render para evitar SSR mismatch:
 function getInitialState(): SessionState {
-    if (typeof window === "undefined") {
-        return { status: "loading", session: null, user: null };
-    }
-    try {
-        const key = Object.keys(localStorage).find(
-            (k) => k.startsWith("sb-") && k.endsWith("-auth-token")
-        );
-        if (key) {
-            const raw = localStorage.getItem(key);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                const session = parsed?.access_token ? parsed : null;
-                if (session) {
-                    return {
-                        status: "authenticated",
-                        session: session as Session,
-                        user: session.user as User,
-                    };
-                }
-            }
-        }
-    } catch (_) {}
     return { status: "loading", session: null, user: null };
-}
 
 export function useSession(): SessionState {
     const [state, setState] = useState<SessionState>(getInitialState);
