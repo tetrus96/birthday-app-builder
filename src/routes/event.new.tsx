@@ -34,7 +34,8 @@ function NewEvent() {
   >("checking");
 
   useEffect(() => {
-    if (session.status !== "authenticated") return;
+    // ✅ Aguarda sessão confirmada E user.id disponível
+    if (session.status !== "authenticated" || !session.user?.id) return;
 
     async function checkCredit() {
       const { data, error } = await supabase
@@ -61,7 +62,7 @@ function NewEvent() {
     }
 
     checkCredit();
-  }, [session.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session.status, session.user?.id]); // ✅ dependências corretas
   // ─────────────────────────────────────────────────────────────
 
   const onChange = (k: keyof typeof form) =>
