@@ -30,40 +30,45 @@ function NewEvent() {
     adultFreeLimit: 20, childFreeLimit: 15, giftExtraPercentage: 10,
   });
   const [saving, setSaving] = useState(false);
-
   const [creditStatus, setCreditStatus] = useState<"checking" | "ok" | "blocked">("checking");
 
   useEffect(() => {
+    console.log("[event.new] session status:", session.status, "user:", session.user?.id);
     if (session.status !== "authenticated" || !session.user?.id) return;
 
     async function checkCredit() {
+      console.log("[event.new] consultando subscriptions para:", session.user!.id);
       const { data, error } = await supabase
         .from("subscriptions")
         .select("plan, events_remaining, valid_until")
         .eq("user_id", session.user!.id)
         .single();
 
-      // ── log temporário para diagnóstico ──
-      console.log("checkCredit →", { data, error, userId: session.user!.id });
+      console.log("[event.new] checkCredit →", { data, error, userId: session.user!.id });
 
       if (error || !data) {
+        console.log("[event.new] bloqueado — sem dados ou erro:", error);
         setCreditStatus("blocked");
         return;
       }
 
       if (data.plan === "annual") {
         const valid = data.valid_until && new Date(data.valid_until) > new Date();
-        console.log("annual → valid_until:", data.valid_until, "valid:", valid);
+        console.log("[event.new] annual → valid_until:", data.valid_until, "valid:", valid);
         setCreditStatus(valid ? "ok" : "blocked");
         return;
       }
 
       const hasCredit = typeof data.events_remaining === "number" && data.events_remaining > 0;
+      console.log("[event.new] free/single → hasCredit:", hasCredit, "events_remaining:", data.events_remaining);
       setCreditStatus(hasCredit ? "ok" : "blocked");
     }
 
     checkCredit();
   }, [session.status, session.user?.id]);
+
+  // log a cada render
+  console.log("[event.new] render → creditStatus:", creditStatus, "session:", session.status);
 
   const onChange = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
