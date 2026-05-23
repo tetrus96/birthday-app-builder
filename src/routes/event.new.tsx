@@ -10,9 +10,13 @@ import { PartyPopper, AlertCircle } from "lucide-react";
 
 export const Route = createFileRoute("/event/new")({ component: NewEvent });
 
-// Lê ?plan= vindo do Stripe success_url
+// ✅ Lê ?plan= apenas no cliente para evitar hydration mismatch SSR
 function usePlanParam() {
-  return new URLSearchParams(window.location.search).get("plan") ?? null;
+  const [plan, setPlan] = useState<string | null>(null);
+  useEffect(() => {
+    setPlan(new URLSearchParams(window.location.search).get("plan"));
+  }, []);
+  return plan;
 }
 
 function NewEvent() {
@@ -34,7 +38,6 @@ function NewEvent() {
   >("checking");
 
   useEffect(() => {
-    // ✅ Aguarda sessão confirmada E user.id disponível
     if (session.status !== "authenticated" || !session.user?.id) return;
 
     async function checkCredit() {
@@ -49,20 +52,18 @@ function NewEvent() {
         return;
       }
 
-      // Anual: verifica validade
       if (data.plan === "annual") {
         const valid = data.valid_until && new Date(data.valid_until) > new Date();
         setCreditStatus(valid ? "ok" : "blocked");
         return;
       }
 
-      // Free / single: verifica créditos
       const hasCredit = typeof data.events_remaining === "number" && data.events_remaining > 0;
       setCreditStatus(hasCredit ? "ok" : "blocked");
     }
 
     checkCredit();
-  }, [session.status, session.user?.id]); // ✅ dependências corretas
+  }, [session.status, session.user?.id]);
   // ─────────────────────────────────────────────────────────────
 
   const onChange = (k: keyof typeof form) =>
@@ -78,7 +79,6 @@ function NewEvent() {
 
     setSaving(true);
     try {
-      // Consome 1 crédito via RPC antes de criar
       const { data: credited, error: rpcError } = await supabase
         .rpc("consume_event_credit", { p_user_id: session.user!.id });
 
