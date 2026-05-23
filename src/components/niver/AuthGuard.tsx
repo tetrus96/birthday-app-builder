@@ -15,6 +15,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     }
 
     if (session.status === "unauthenticated") {
+        // ✅ Evita loop: nunca redireciona se já está em /auth
+        if (location.pathname.startsWith("/auth")) {
+            return <>{children}</>;
+        }
+
         const redirect = location.pathname + (location.searchStr ?? "");
         return (
             <Navigate
