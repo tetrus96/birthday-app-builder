@@ -1,3 +1,17 @@
+async function checkCredit() {
+  const { data, error } = await supabase
+    .from("subscriptions")
+    .select("plan, events_remaining, valid_until")
+    .eq("user_id", session.user!.id)
+    .single();
+
+  console.log("checkCredit →", { data, error, userId: session.user!.id }); // ← adicione esta linha
+
+  if (error || !data) {
+    setCreditStatus("blocked");
+    return;
+  }
+  // ...resto do código
 // src/routes/event.new.tsx
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/niver/AppShell";
