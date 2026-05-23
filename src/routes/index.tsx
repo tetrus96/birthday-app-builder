@@ -1,8 +1,9 @@
 // src/routes/index.tsx
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useNiverStore, getEventMetrics } from "@/store/niver-store";
 import { useSession } from "@/hooks/useSession";
+import { supabase } from "@/lib/supabase";
 import { AuthGuard } from "@/components/niver/AuthGuard";
 import { AppShell } from "@/components/niver/AppShell";
 import { Calendar, MapPin, Plus, Users, Baby, Gift, PartyPopper, Sparkles } from "lucide-react";
@@ -11,11 +12,55 @@ import { ptBR } from "date-fns/locale";
 
 export const Route = createFileRoute("/")({ component: () => <AuthGuard><Index /></AuthGuard> });
 
+// ── Hook: verifica crédito e decide para onde ir ──────────────────────────────
+function useCreateFestaBtnHandler() {
+  const session = useSession();
+  const navigate = useNavigate();
+  const [checking, setChecking] = useState(false);
+
+  const handleClick = useCallback(async () => {
+    if (session.status !== "authenticated" || !session.user?.id) {
+      navigate({ to: "/auth" });
+      return;
+    }
+
+    setChecking(true);
+    try {
+      const { data, error } = await supabase
+        .from("subscriptions")
+        .select("plan, events_remaining, valid_until")
+        .eq("user_id", session.user.id)
+        .single();
+
+      if (error || !data) {
+        navigate({ to: "/plans" });
+        return;
+      }
+
+      // Anual: verifica validade
+      if (data.plan === "annual") {
+        const valid = data.valid_until && new Date(data.valid_until) > new Date();
+        navigate({ to: valid ? "/event/new" : "/plans" });
+        return;
+      }
+
+      // Free / single: verifica créditos
+      const hasCredit = typeof data.events_remaining === "number" && data.events_remaining > 0;
+      navigate({ to: hasCredit ? "/event/new" : "/plans" });
+    } finally {
+      setChecking(false);
+    }
+  }, [session, navigate]);
+
+  return { handleClick, checking };
+}
+
 function Index() {
   const session = useSession();
   const loadAll = useNiverStore((s) => s.loadAll);
   const events = useNiverStore((s) => s.events);
   const state = useNiverStore();
+  const { handleClick, checking } = useCreateFestaBtnHandler();
 
   const loaded = useRef(false);
 
@@ -45,10 +90,14 @@ function Index() {
             <p className="mt-3 max-w-md text-sm text-primary-foreground/90 sm:text-base">
               Convidados, crianças, limites e lembranças — tudo calculado automaticamente em um lugar bonito de usar.
             </p>
-            {/* ✅ Alterado: /event/new → /plans */}
-            <Link to="/plans" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-primary shadow-soft hover:scale-[1.02] transition-transform">
-              <Plus className="h-4 w-4" /> Criar minha primeira festa
-            </Link>
+            <button
+              onClick={handleClick}
+              disabled={checking}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-primary shadow-soft hover:scale-[1.02] transition-transform disabled:opacity-70"
+            >
+              <Plus className="h-4 w-4" />
+              {checking ? "Verificando…" : "Criar minha primeira festa"}
+            </button>
           </div>
         </section>
       ) : (
@@ -58,10 +107,14 @@ function Index() {
               <h1 className="font-display text-2xl font-bold sm:text-3xl">Suas festas</h1>
               <p className="text-sm text-muted-foreground">{events.length} {events.length === 1 ? "festa planejada" : "festas planejadas"}</p>
             </div>
-            {/* ✅ Alterado: /event/new → /plans */}
-            <Link to="/plans" className="hidden sm:inline-flex items-center gap-2 rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow">
-              <Plus className="h-4 w-4" /> Nova festa
-            </Link>
+            <button
+              onClick={handleClick}
+              disabled={checking}
+              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow disabled:opacity-70"
+            >
+              <Plus className="h-4 w-4" />
+              {checking ? "Verificando…" : "Nova festa"}
+            </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {events.map((e) => {
@@ -91,6 +144,17 @@ function Index() {
                 </Link>
               );
             })}
+          </div>
+          {/* Botão mobile */}
+          <div className="sm:hidden flex justify-center">
+            <button
+              onClick={handleClick}
+              disabled={checking}
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-soft disabled:opacity-70"
+            >
+              <Plus className="h-4 w-4" />
+              {checking ? "Verificando…" : "Nova festa"}
+            </button>
           </div>
         </div>
       )}
