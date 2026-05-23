@@ -1,17 +1,3 @@
-async function checkCredit() {
-  const { data, error } = await supabase
-    .from("subscriptions")
-    .select("plan, events_remaining, valid_until")
-    .eq("user_id", session.user!.id)
-    .single();
-
-  console.log("checkCredit →", { data, error, userId: session.user!.id }); // ← adicione esta linha
-
-  if (error || !data) {
-    setCreditStatus("blocked");
-    return;
-  }
-  // ...resto do código
 // src/routes/event.new.tsx
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/niver/AppShell";
@@ -24,7 +10,6 @@ import { PartyPopper, AlertCircle } from "lucide-react";
 
 export const Route = createFileRoute("/event/new")({ component: NewEvent });
 
-// ✅ Lê ?plan= apenas no cliente para evitar hydration mismatch SSR
 function usePlanParam() {
   const [plan, setPlan] = useState<string | null>(null);
   useEffect(() => {
@@ -46,10 +31,7 @@ function NewEvent() {
   });
   const [saving, setSaving] = useState(false);
 
-  // ── Guard de crédito ──────────────────────────────────────────
-  const [creditStatus, setCreditStatus] = useState<
-    "checking" | "ok" | "blocked"
-  >("checking");
+  const [creditStatus, setCreditStatus] = useState<"checking" | "ok" | "blocked">("checking");
 
   useEffect(() => {
     if (session.status !== "authenticated" || !session.user?.id) return;
@@ -61,6 +43,9 @@ function NewEvent() {
         .eq("user_id", session.user!.id)
         .single();
 
+      // ── log temporário para diagnóstico ──
+      console.log("checkCredit →", { data, error, userId: session.user!.id });
+
       if (error || !data) {
         setCreditStatus("blocked");
         return;
@@ -68,6 +53,7 @@ function NewEvent() {
 
       if (data.plan === "annual") {
         const valid = data.valid_until && new Date(data.valid_until) > new Date();
+        console.log("annual → valid_until:", data.valid_until, "valid:", valid);
         setCreditStatus(valid ? "ok" : "blocked");
         return;
       }
@@ -78,7 +64,6 @@ function NewEvent() {
 
     checkCredit();
   }, [session.status, session.user?.id]);
-  // ─────────────────────────────────────────────────────────────
 
   const onChange = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -109,7 +94,6 @@ function NewEvent() {
     }
   }
 
-  // ── Estados de carregamento e bloqueio ────────────────────────
   if (session.status === "unauthenticated") {
     navigate({ to: "/auth" });
     return null;
@@ -146,7 +130,6 @@ function NewEvent() {
       </AppShell>
     );
   }
-  // ─────────────────────────────────────────────────────────────
 
   return (
     <AppShell>
@@ -161,7 +144,6 @@ function NewEvent() {
           </div>
         </div>
 
-        {/* Banner de confirmação pós-Stripe */}
         {planParam && planParam !== "free" && (
           <div className="mb-5 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 px-4 py-3 text-sm text-green-700 dark:text-green-300 flex items-center gap-2">
             <span>🎉</span>
