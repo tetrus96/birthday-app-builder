@@ -435,14 +435,14 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
     ? event.giftManualOverride
     : baseGifts + extraGifts;
 
-  const ageBuckets: Record<string, number> = { "0-3": 0, "4-7": 0, "8-12": 0, "13+": 0, "?": 0 };
-  for (const c of confirmedChildren) {
-    if (c.age == null) ageBuckets["?"]++;
-    else if (c.age <= 3) ageBuckets["0-3"]++;
-    else if (c.age <= 7) ageBuckets["4-7"]++;
-    else if (c.age <= 12) ageBuckets["8-12"]++;
-    else ageBuckets["13+"]++;
-  }
+  const ageBuckets: Record<string, number> = { "0-1": 0, "2-7": 0, "8-11": 0, "+12": 0, "?": 0 };
+for (const c of confirmedChildren) {
+  if (c.age == null) ageBuckets["?"]++;
+  else if (c.age <= 1) ageBuckets["0-1"]++;
+  else if (c.age <= 7) ageBuckets["2-7"]++;
+  else if (c.age <= 11) ageBuckets["8-11"]++;
+  else ageBuckets["+12"]++;
+}
 
   return {
     event, guests, children,
