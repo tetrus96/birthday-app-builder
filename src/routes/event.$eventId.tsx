@@ -520,16 +520,23 @@ function LembrancasTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const m = getEventMetrics(eventId, state);
   const event = m.event!;
-  const [override, setOverride] = useState<string>(event.giftManualOverride?.toString() ?? "");
+ 
+  // ✅ CORREÇÃO 1: representa override como string vazia quando é null/undefined.
+  //    Nunca inicializa com "0" para não confundir com override real.
+  const [override, setOverride] = useState<string>(
+    event.giftManualOverride != null ? event.giftManualOverride.toString() : ""
+  );
   const [pct, setPct] = useState<number>(event.giftExtraPercentage);
-
+ 
   function save() {
     state.updateEvent(eventId, {
       giftExtraPercentage: pct,
-      giftManualOverride: override === "" ? null : Number(override),
+      // ✅ CORREÇÃO 2: só passa número se o campo tiver conteúdo; caso contrário envia null
+      //    para que o cálculo automático (base + extras) seja usado.
+      giftManualOverride: override.trim() === "" ? null : Number(override),
     });
   }
-
+ 
   return (
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -541,13 +548,34 @@ function LembrancasTab({ eventId }: { eventId: string }) {
         <h3 className="font-display font-semibold">Configurar lembranças</h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="% extra de lembranças" hint="Para garantir que sobrem">
-            <TextInput type="number" min={0} max={100} value={pct} onChange={(e) => setPct(Number(e.target.value))} />
+            <TextInput
+              type="number"
+              min={0}
+              max={100}
+              value={pct}
+              onChange={(e) => setPct(Number(e.target.value))}
+            />
           </Field>
           <Field label="Quantidade manual (opcional)" hint="Substitui o cálculo automático">
-            <TextInput type="number" min={0} value={override} onChange={(e) => setOverride(e.target.value)} placeholder="Ex: 50" />
+            {/* ✅ CORREÇÃO 3: value controlado como string; placeholder só aparece quando vazio */}
+            <TextInput
+              type="number"
+              min={0}
+              value={override}
+              onChange={(e) => setOverride(e.target.value)}
+              placeholder="Ex: 50"
+            />
           </Field>
         </div>
-        <div className="mt-4 flex justify-end"><Button onClick={save}>Salvar</Button></div>
+        {/* ✅ DICA VISUAL: mostra ao usuário o que está ativo */}
+        {override.trim() !== "" && (
+          <p className="mt-2 text-xs text-warning">
+            ⚠️ Quantidade manual ativa ({override}). Apague o valor para voltar ao cálculo automático ({m.baseGifts + m.extraGifts}).
+          </p>
+        )}
+        <div className="mt-4 flex justify-end">
+          <Button onClick={save}>Salvar</Button>
+        </div>
       </div>
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
         <h3 className="font-display font-semibold">Por faixa etária</h3>
