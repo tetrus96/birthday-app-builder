@@ -1,7 +1,7 @@
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { s as supabase, a as signUp, b as signIn } from "./useSession-DCGF5kK3.js";
+import { s as supabase, a as signUp, b as signIn } from "./useSession-DWaWgFr_.js";
 import "@supabase/supabase-js";
 function AuthPage() {
   const search = useSearch({

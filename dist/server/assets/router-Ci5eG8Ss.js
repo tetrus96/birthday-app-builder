@@ -2,7 +2,7 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, useRouter, Link, Outlet, HeadContent, Scripts, createFileRoute, lazyRouteComponent, createRouter } from "@tanstack/react-router";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { z } from "zod";
-const appCss = "/assets/styles-BWEmDhQp.css";
+const appCss = "/assets/styles-yw6tvIa4.css";
 function NotFoundComponent() {
   return /* @__PURE__ */ jsx("div", { className: "flex min-h-screen items-center justify-center bg-gradient-soft px-4", children: /* @__PURE__ */ jsxs("div", { className: "max-w-md text-center", children: [
     /* @__PURE__ */ jsx("div", { className: "text-7xl", children: "🎈" }),
@@ -71,11 +71,11 @@ function RootComponent() {
   const { queryClient } = Route$6.useRouteContext();
   return /* @__PURE__ */ jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsx(Outlet, {}) });
 }
-const $$splitComponentImporter$5 = () => import("./plans-Cs4ZuT28.js");
+const $$splitComponentImporter$5 = () => import("./plans-BI0V6U3W.js");
 const Route$5 = createFileRoute("/plans")({
   component: lazyRouteComponent($$splitComponentImporter$5, "component")
 });
-const $$splitComponentImporter$4 = () => import("./auth-Dp4aX5kf.js");
+const $$splitComponentImporter$4 = () => import("./auth-CD2mHHgE.js");
 const searchSchema = z.object({
   redirect: z.string().optional(),
   invite: z.string().optional()
@@ -84,19 +84,19 @@ const Route$4 = createFileRoute("/auth")({
   validateSearch: searchSchema,
   component: lazyRouteComponent($$splitComponentImporter$4, "component")
 });
-const $$splitComponentImporter$3 = () => import("./index-DVqxit77.js");
+const $$splitComponentImporter$3 = () => import("./index-D76tUqpw.js");
 const Route$3 = createFileRoute("/")({
   component: lazyRouteComponent($$splitComponentImporter$3, "component")
 });
-const $$splitComponentImporter$2 = () => import("./invite._token-c1fsL9Wq.js");
+const $$splitComponentImporter$2 = () => import("./invite._token-Db9vjsOw.js");
 const Route$2 = createFileRoute("/invite/$token")({
   component: lazyRouteComponent($$splitComponentImporter$2, "component")
 });
-const $$splitComponentImporter$1 = () => import("./event.new-DSfNWoDN.js");
+const $$splitComponentImporter$1 = () => import("./event.new-SS33-ofi.js");
 const Route$1 = createFileRoute("/event/new")({
   component: lazyRouteComponent($$splitComponentImporter$1, "component")
 });
-const $$splitComponentImporter = () => import("./event._eventId-Cskvc5dv.js");
+const $$splitComponentImporter = () => import("./event._eventId-Cut9THAL.js");
 const Route = createFileRoute("/event/$eventId")({
   component: lazyRouteComponent($$splitComponentImporter, "component")
 });

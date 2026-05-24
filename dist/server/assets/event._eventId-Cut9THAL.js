@@ -1,15 +1,15 @@
 import { jsxs, jsx } from "react/jsx-runtime";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
-import { A as AppShell } from "./AppShell-C7Mod0pH.js";
+import { A as AppShell } from "./AppShell-i7wg7Nno.js";
 import { B as Button, F as Field, T as TextInput, a as TextArea } from "./Field-DYTZ3m0K.js";
-import { A as AuthGuard } from "./AuthGuard-vkVYdEss.js";
-import { u as useNiverStore, g as getEventMetrics } from "./niver-store-DqoV5Jl3.js";
-import { ArrowLeft, Calendar, MapPin, BarChart3, Users, Baby, Gift, ClipboardList, Settings, CheckCircle2, Clock, XCircle, Search, Plus, ChevronUp, ChevronDown, Trash2, CircleCheck } from "lucide-react";
+import { A as AuthGuard } from "./AuthGuard-EpvPA2x3.js";
+import { u as useNiverStore, g as getEventMetrics } from "./niver-store-BdDQPQQA.js";
+import { ArrowLeft, Calendar, MapPin, BarChart3, Users, Baby, Gift, ClipboardList, Settings, CheckCircle2, Clock, XCircle, DollarSign, Search, Plus, ChevronUp, ChevronDown, Trash2, CircleCheck } from "lucide-react";
 import { isValid, parseISO, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { a as Route } from "./router-Bm4rm_Qh.js";
-import "./useSession-DCGF5kK3.js";
+import { a as Route } from "./router-Ci5eG8Ss.js";
+import "./useSession-DWaWgFr_.js";
 import "@supabase/supabase-js";
 import "zustand";
 import "@tanstack/react-query";
@@ -172,6 +172,11 @@ function Resumo({
     /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
       /* @__PURE__ */ jsx(LimitBar, { label: "Adultos não pagantes", used: metrics.totalConfirmedAdults, limit: metrics.adultLimit }),
       /* @__PURE__ */ jsx(LimitBar, { label: "Crianças não pagantes", used: metrics.totalConfirmedChildren, limit: metrics.childLimit })
+    ] }),
+    metrics.totalOverageCost > 0 && /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-3", children: [
+      /* @__PURE__ */ jsx(StatCard, { label: "Adultos excedentes", value: metrics.adultOverage, hint: `R$ ${metrics.adultOveragePrice.toFixed(2)} cada → R$ ${metrics.adultOverageTotal.toFixed(2)}`, tone: "warning", icon: /* @__PURE__ */ jsx(Users, { className: "h-4 w-4" }) }),
+      /* @__PURE__ */ jsx(StatCard, { label: "Crianças excedentes", value: metrics.childOverage, hint: `R$ ${metrics.childOveragePrice.toFixed(2)} cada → R$ ${metrics.childOverageTotal.toFixed(2)}`, tone: "warning", icon: /* @__PURE__ */ jsx(Baby, { className: "h-4 w-4" }) }),
+      /* @__PURE__ */ jsx(StatCard, { label: "Total excedente", value: `R$ ${metrics.totalOverageCost.toFixed(2)}`, hint: "Adultos + crianças", tone: "primary", icon: /* @__PURE__ */ jsx(DollarSign, { className: "h-4 w-4" }) })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
       /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border/60 bg-card p-5 shadow-card", children: [
@@ -629,12 +634,12 @@ function LembrancasTab({
   const state = useNiverStore();
   const m = getEventMetrics(eventId, state);
   const event = m.event;
-  const [override, setOverride] = useState(event.giftManualOverride?.toString() ?? "");
+  const [override, setOverride] = useState(event.giftManualOverride != null ? event.giftManualOverride.toString() : "");
   const [pct, setPct] = useState(event.giftExtraPercentage);
   function save() {
     state.updateEvent(eventId, {
       giftExtraPercentage: pct,
-      giftManualOverride: override === "" ? null : Number(override)
+      giftManualOverride: override.trim() === "" ? null : Number(override)
     });
   }
   return /* @__PURE__ */ jsxs("div", { className: "space-y-5", children: [
@@ -648,6 +653,13 @@ function LembrancasTab({
       /* @__PURE__ */ jsxs("div", { className: "mt-4 grid gap-4 sm:grid-cols-2", children: [
         /* @__PURE__ */ jsx(Field, { label: "% extra de lembranças", hint: "Para garantir que sobrem", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, max: 100, value: pct, onChange: (e) => setPct(Number(e.target.value)) }) }),
         /* @__PURE__ */ jsx(Field, { label: "Quantidade manual (opcional)", hint: "Substitui o cálculo automático", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, value: override, onChange: (e) => setOverride(e.target.value), placeholder: "Ex: 50" }) })
+      ] }),
+      override.trim() !== "" && /* @__PURE__ */ jsxs("p", { className: "mt-2 text-xs text-warning", children: [
+        "⚠️ Quantidade manual ativa (",
+        override,
+        "). Apague o valor para voltar ao cálculo automático (",
+        m.baseGifts + m.extraGifts,
+        ")."
       ] }),
       /* @__PURE__ */ jsx("div", { className: "mt-4 flex justify-end", children: /* @__PURE__ */ jsx(Button, { onClick: save, children: "Salvar" }) })
     ] }),
@@ -671,9 +683,14 @@ function PresencaTab({
     updateGuest,
     updateChild
   } = state;
-  const guests = state.guests.filter((g) => g.eventId === eventId).sort((a, b) => a.name.localeCompare(b.name));
-  const guestIds = guests.map((g) => g.id);
-  const children = state.children.filter((c) => guestIds.includes(c.guestId)).sort((a, b) => a.name.localeCompare(b.name));
+  const allGuests = state.guests.filter((g) => g.eventId === eventId);
+  const guests = allGuests.filter((g) => g.status === "confirmed").sort((a, b) => a.name.localeCompare(b.name));
+  const confirmedGuestIds = new Set(guests.map((g) => g.id));
+  const confirmedFamilyIds = new Set(guests.map((g) => g.familyId).filter(Boolean));
+  const children = state.children.filter((c) => {
+    if (c.familyId) return confirmedFamilyIds.has(c.familyId);
+    return confirmedGuestIds.has(c.guestId);
+  }).sort((a, b) => a.name.localeCompare(b.name));
   const [lista, setLista] = useState("adultos");
   const adultosPresentes = guests.filter((g) => g.attended).length;
   const criancasPresentes = children.filter((c) => c.attended).length;
@@ -694,7 +711,8 @@ function PresencaTab({
         /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted-foreground uppercase tracking-wider", children: "Adultos presentes" }),
         /* @__PURE__ */ jsxs("div", { className: "text-xs text-muted-foreground", children: [
           "de ",
-          guests.length
+          guests.length,
+          " confirmados"
         ] })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center", children: [
@@ -702,7 +720,8 @@ function PresencaTab({
         /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted-foreground uppercase tracking-wider", children: "Crianças presentes" }),
         /* @__PURE__ */ jsxs("div", { className: "text-xs text-muted-foreground", children: [
           "de ",
-          children.length
+          children.length,
+          " confirmadas"
         ] })
       ] })
     ] }),
@@ -729,7 +748,7 @@ function PresencaTab({
           " presentes"
         ] })
       ] }),
-      guests.length === 0 && /* @__PURE__ */ jsx("p", { className: "p-6 text-center text-sm text-muted-foreground", children: "Nenhum adulto cadastrado." }),
+      guests.length === 0 && /* @__PURE__ */ jsx("p", { className: "p-6 text-center text-sm text-muted-foreground", children: "Nenhum adulto confirmado ainda." }),
       guests.map((g, i) => /* @__PURE__ */ jsxs("div", { className: `flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${g.attended ? "bg-success/5" : ""} transition-colors`, children: [
         /* @__PURE__ */ jsx("button", { onClick: () => updateGuest(g.id, {
           attended: !g.attended
@@ -756,9 +775,9 @@ function PresencaTab({
           " presentes"
         ] })
       ] }),
-      children.length === 0 && /* @__PURE__ */ jsx("p", { className: "p-6 text-center text-sm text-muted-foreground", children: "Nenhuma criança cadastrada." }),
+      children.length === 0 && /* @__PURE__ */ jsx("p", { className: "p-6 text-center text-sm text-muted-foreground", children: "Nenhuma criança confirmada ainda." }),
       children.map((c, i) => {
-        const parent = guests.find((g) => g.id === c.guestId);
+        const parent = guests.find((g) => c.familyId ? g.familyId === c.familyId : g.id === c.guestId);
         return /* @__PURE__ */ jsxs("div", { className: `flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${c.attended ? "bg-success/5" : ""} transition-colors`, children: [
           /* @__PURE__ */ jsx("button", { onClick: () => updateChild(c.id, {
             attended: !c.attended
@@ -792,7 +811,10 @@ function ConfigTab({
     address: event.address ?? "",
     notes: event.notes ?? "",
     adultFreeLimit: event.adultFreeLimit,
-    childFreeLimit: event.childFreeLimit
+    childFreeLimit: event.childFreeLimit,
+    // ✅ NOVO
+    adultOveragePrice: event.adultOveragePrice ?? 0,
+    childOveragePrice: event.childOveragePrice ?? 0
   });
   const [inviteLink, setInviteLink] = useState(null);
   const [inviteRole, setInviteRole] = useState("viewer");
@@ -801,9 +823,7 @@ function ConfigTab({
   async function gerarConvite() {
     setGeneratingInvite(true);
     const token = await state.createInvite(eventId, inviteRole);
-    if (token) {
-      setInviteLink(`${window.location.origin}/invite/${token}`);
-    }
+    if (token) setInviteLink(`${window.location.origin}/invite/${token}`);
     setGeneratingInvite(false);
   }
   function copiarLink() {
@@ -860,6 +880,14 @@ function ConfigTab({
         /* @__PURE__ */ jsx(Field, { label: "Limite crianças não pagantes", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, value: f.childFreeLimit, onChange: (e) => setF({
           ...f,
           childFreeLimit: Number(e.target.value)
+        }) }) }),
+        /* @__PURE__ */ jsx(Field, { label: "Valor por adulto excedente (R$)", hint: "Cobrado quando passa do limite", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, step: 0.01, placeholder: "Ex: 50,00", value: f.adultOveragePrice, onChange: (e) => setF({
+          ...f,
+          adultOveragePrice: Number(e.target.value)
+        }) }) }),
+        /* @__PURE__ */ jsx(Field, { label: "Valor por criança excedente (R$)", hint: "Cobrado quando passa do limite", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, step: 0.01, placeholder: "Ex: 30,00", value: f.childOveragePrice, onChange: (e) => setF({
+          ...f,
+          childOveragePrice: Number(e.target.value)
         }) }) })
       ] }),
       /* @__PURE__ */ jsx(Field, { label: "Observações", children: /* @__PURE__ */ jsx(TextArea, { rows: 3, value: f.notes, onChange: (e) => setF({

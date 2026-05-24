@@ -1,8 +1,8 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { u as useSession, s as supabase } from "./useSession-DCGF5kK3.js";
-import { R as Route } from "./router-Bm4rm_Qh.js";
+import { u as useSession, s as supabase } from "./useSession-DWaWgFr_.js";
+import { R as Route } from "./router-Ci5eG8Ss.js";
 import "@supabase/supabase-js";
 import "@tanstack/react-query";
 import "zod";

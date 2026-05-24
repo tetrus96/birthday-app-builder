@@ -10,29 +10,6 @@ const supabase = createClient(getUrl(), getKey(), {
   }
 });
 function getInitialState() {
-  if (typeof window === "undefined") {
-    return { status: "loading", session: null, user: null };
-  }
-  try {
-    const key = Object.keys(localStorage).find(
-      (k) => k.startsWith("sb-") && k.endsWith("-auth-token")
-    );
-    if (key) {
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        const session = parsed?.access_token ? parsed : null;
-        if (session) {
-          return {
-            status: "authenticated",
-            session,
-            user: session.user
-          };
-        }
-      }
-    }
-  } catch (_) {
-  }
   return { status: "loading", session: null, user: null };
 }
 function useSession() {

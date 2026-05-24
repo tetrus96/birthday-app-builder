@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { s as supabase } from "./useSession-DCGF5kK3.js";
+import { s as supabase } from "./useSession-DWaWgFr_.js";
 function rowToEvent(row, myRole) {
   return {
     id: row.id,
@@ -15,6 +15,9 @@ function rowToEvent(row, myRole) {
     childFreeLimit: row.child_free_limit,
     giftExtraPercentage: row.gift_extra_pct,
     giftManualOverride: row.gift_manual_override,
+    // ✅ NOVO
+    adultOveragePrice: row.adult_overage_price ?? 0,
+    childOveragePrice: row.child_overage_price ?? 0,
     createdAt: row.created_at,
     myRole
   };
@@ -30,7 +33,6 @@ function rowToGuest(row) {
     role: row.role ?? void 0,
     attended: row.attended,
     familyId: row.family_id ?? null
-    // ← NOVO
   };
 }
 function rowToChild(row) {
@@ -38,7 +40,6 @@ function rowToChild(row) {
     id: row.id,
     guestId: row.guest_id,
     familyId: row.family_id ?? null,
-    // ← NOVO
     name: row.name,
     age: row.age,
     gender: row.gender ?? "",
@@ -137,7 +138,9 @@ const useNiverStore = create()((set, get) => ({
     if (patch.adultFreeLimit !== void 0) dbPatch.adult_free_limit = patch.adultFreeLimit;
     if (patch.childFreeLimit !== void 0) dbPatch.child_free_limit = patch.childFreeLimit;
     if (patch.giftExtraPercentage !== void 0) dbPatch.gift_extra_pct = patch.giftExtraPercentage;
-    if (patch.giftManualOverride !== void 0) dbPatch.gift_manual_override = patch.giftManualOverride;
+    if (patch.giftManualOverride !== void 0) dbPatch.gift_manual_override = patch.giftManualOverride ?? null;
+    if (patch.adultOveragePrice !== void 0) dbPatch.adult_overage_price = patch.adultOveragePrice;
+    if (patch.childOveragePrice !== void 0) dbPatch.child_overage_price = patch.childOveragePrice;
     const { error } = await supabase.from("events").update(dbPatch).eq("id", id);
     if (error) throw error;
     set((s) => ({
@@ -168,7 +171,6 @@ const useNiverStore = create()((set, get) => ({
       role: g.role ?? null,
       attended: g.attended ?? false,
       family_id: g.familyId ?? null
-      // ← NOVO
     }).select().single();
     if (error) throw error;
     const guest = rowToGuest(data);
@@ -204,7 +206,6 @@ const useNiverStore = create()((set, get) => ({
     const { data, error } = await supabase.from("children").insert({
       guest_id: c.guestId,
       family_id: c.familyId ?? null,
-      // ← NOVO
       name: c.name,
       age: c.age,
       gender: c.gender ?? null,
@@ -273,18 +274,25 @@ function getEventMetrics(eventId, state) {
   const childLimit = event?.childFreeLimit ?? 0;
   const adultRemaining = Math.max(0, adultLimit - totalConfirmedAdults);
   const childRemaining = Math.max(0, childLimit - totalConfirmedChildren);
+  const adultOverage = Math.max(0, totalConfirmedAdults - adultLimit);
+  const childOverage = Math.max(0, totalConfirmedChildren - childLimit);
+  const adultOveragePrice = event?.adultOveragePrice ?? 0;
+  const childOveragePrice = event?.childOveragePrice ?? 0;
+  const adultOverageTotal = adultOverage * adultOveragePrice;
+  const childOverageTotal = childOverage * childOveragePrice;
+  const totalOverageCost = adultOverageTotal + childOverageTotal;
   const childrenNeedingGift = confirmedChildren.filter((c) => c.needsGift).length;
   const extraPct = event?.giftExtraPercentage ?? 0;
   const baseGifts = childrenNeedingGift;
   const extraGifts = Math.ceil(baseGifts * (extraPct / 100));
   const totalGifts = event?.giftManualOverride != null ? event.giftManualOverride : baseGifts + extraGifts;
-  const ageBuckets = { "0-3": 0, "4-7": 0, "8-12": 0, "13+": 0, "?": 0 };
+  const ageBuckets = { "0-1": 0, "2-7": 0, "8-11": 0, "+12": 0, "?": 0 };
   for (const c of confirmedChildren) {
     if (c.age == null) ageBuckets["?"]++;
-    else if (c.age <= 3) ageBuckets["0-3"]++;
-    else if (c.age <= 7) ageBuckets["4-7"]++;
-    else if (c.age <= 12) ageBuckets["8-12"]++;
-    else ageBuckets["13+"]++;
+    else if (c.age <= 1) ageBuckets["0-1"]++;
+    else if (c.age <= 7) ageBuckets["2-7"]++;
+    else if (c.age <= 11) ageBuckets["8-11"]++;
+    else ageBuckets["+12"]++;
   }
   return {
     event,
@@ -304,6 +312,14 @@ function getEventMetrics(eventId, state) {
     childRemaining,
     adultPct: adultLimit ? totalConfirmedAdults / adultLimit : 0,
     childPct: childLimit ? totalConfirmedChildren / childLimit : 0,
+    // ✅ NOVO
+    adultOverage,
+    childOverage,
+    adultOveragePrice,
+    childOveragePrice,
+    adultOverageTotal,
+    childOverageTotal,
+    totalOverageCost,
     baseGifts,
     extraGifts,
     totalGifts,

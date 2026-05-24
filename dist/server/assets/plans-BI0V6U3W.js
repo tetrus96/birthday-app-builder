@@ -1,8 +1,8 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { u as useSession } from "./useSession-DCGF5kK3.js";
-import { A as AppShell } from "./AppShell-C7Mod0pH.js";
+import { u as useSession } from "./useSession-DWaWgFr_.js";
+import { A as AppShell } from "./AppShell-i7wg7Nno.js";
 import "@supabase/supabase-js";
 import "lucide-react";
 const PLANS = [{

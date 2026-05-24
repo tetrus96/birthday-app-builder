@@ -1,9 +1,9 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useNavigate } from "@tanstack/react-router";
-import { A as AppShell } from "./AppShell-C7Mod0pH.js";
+import { A as AppShell } from "./AppShell-i7wg7Nno.js";
 import { B as Button, F as Field, T as TextInput, a as TextArea } from "./Field-DYTZ3m0K.js";
-import { u as useNiverStore } from "./niver-store-DqoV5Jl3.js";
-import { u as useSession, s as supabase } from "./useSession-DCGF5kK3.js";
+import { u as useNiverStore } from "./niver-store-BdDQPQQA.js";
+import { u as useSession, s as supabase } from "./useSession-DWaWgFr_.js";
 import { useState, useEffect } from "react";
 import { AlertCircle, PartyPopper } from "lucide-react";
 import "zustand";
@@ -35,26 +35,37 @@ function NewEvent() {
   const [saving, setSaving] = useState(false);
   const [creditStatus, setCreditStatus] = useState("checking");
   useEffect(() => {
+    console.log("[event.new] session status:", session.status, "user:", session.user?.id);
     if (session.status !== "authenticated" || !session.user?.id) return;
     async function checkCredit() {
+      console.log("[event.new] consultando subscriptions para:", session.user.id);
       const {
         data,
         error
       } = await supabase.from("subscriptions").select("plan, events_remaining, valid_until").eq("user_id", session.user.id).single();
+      console.log("[event.new] checkCredit →", {
+        data,
+        error,
+        userId: session.user.id
+      });
       if (error || !data) {
+        console.log("[event.new] bloqueado — sem dados ou erro:", error);
         setCreditStatus("blocked");
         return;
       }
       if (data.plan === "annual") {
         const valid = data.valid_until && new Date(data.valid_until) > /* @__PURE__ */ new Date();
+        console.log("[event.new] annual → valid_until:", data.valid_until, "valid:", valid);
         setCreditStatus(valid ? "ok" : "blocked");
         return;
       }
       const hasCredit = typeof data.events_remaining === "number" && data.events_remaining > 0;
+      console.log("[event.new] free/single → hasCredit:", hasCredit, "events_remaining:", data.events_remaining);
       setCreditStatus(hasCredit ? "ok" : "blocked");
     }
     checkCredit();
   }, [session.status, session.user?.id]);
+  console.log("[event.new] render → creditStatus:", creditStatus, "session:", session.status);
   const onChange = (k) => (e) => {
     const v = e.target.type === "number" ? Number(e.target.value) : e.target.value;
     setForm((f) => ({

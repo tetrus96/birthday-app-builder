@@ -1,7 +1,7 @@
 import { jsxs, jsx } from "react/jsx-runtime";
 import { useRouterState, useNavigate, Link } from "@tanstack/react-router";
 import { Home, Plus, Sun, Moon, LogOut } from "lucide-react";
-import { c as signOut } from "./useSession-DCGF5kK3.js";
+import { c as signOut } from "./useSession-DWaWgFr_.js";
 import { useState, useEffect } from "react";
 function getInitialTheme() {
   if (typeof window === "undefined") return "light";

@@ -1,20 +1,67 @@
 import { jsx, jsxs } from "react/jsx-runtime";
-import { Link } from "@tanstack/react-router";
-import { useRef, useEffect } from "react";
-import { u as useNiverStore, g as getEventMetrics } from "./niver-store-DqoV5Jl3.js";
-import { u as useSession } from "./useSession-DCGF5kK3.js";
-import { A as AuthGuard } from "./AuthGuard-vkVYdEss.js";
-import { A as AppShell } from "./AppShell-C7Mod0pH.js";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useRef, useEffect, useState, useCallback } from "react";
+import { u as useNiverStore, g as getEventMetrics } from "./niver-store-BdDQPQQA.js";
+import { u as useSession, s as supabase } from "./useSession-DWaWgFr_.js";
+import { A as AuthGuard } from "./AuthGuard-EpvPA2x3.js";
+import { A as AppShell } from "./AppShell-i7wg7Nno.js";
 import { Sparkles, Plus, PartyPopper, Calendar, MapPin, Users, Baby, Gift } from "lucide-react";
 import { isValid, parseISO, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import "zustand";
 import "@supabase/supabase-js";
+function useCreateFestaBtnHandler() {
+  const session = useSession();
+  const navigate = useNavigate();
+  const [checking, setChecking] = useState(false);
+  const handleClick = useCallback(async () => {
+    if (session.status !== "authenticated" || !session.user?.id) {
+      navigate({
+        to: "/auth"
+      });
+      return;
+    }
+    setChecking(true);
+    try {
+      const {
+        data,
+        error
+      } = await supabase.from("subscriptions").select("plan, events_remaining, valid_until").eq("user_id", session.user.id).single();
+      if (error || !data) {
+        navigate({
+          to: "/plans"
+        });
+        return;
+      }
+      if (data.plan === "annual") {
+        const valid = data.valid_until && new Date(data.valid_until) > /* @__PURE__ */ new Date();
+        navigate({
+          to: valid ? "/event/new" : "/plans"
+        });
+        return;
+      }
+      const hasCredit = typeof data.events_remaining === "number" && data.events_remaining > 0;
+      navigate({
+        to: hasCredit ? "/event/new" : "/plans"
+      });
+    } finally {
+      setChecking(false);
+    }
+  }, [session, navigate]);
+  return {
+    handleClick,
+    checking
+  };
+}
 function Index() {
   const session = useSession();
   const loadAll = useNiverStore((s) => s.loadAll);
   const events = useNiverStore((s) => s.events);
   const state = useNiverStore();
+  const {
+    handleClick,
+    checking
+  } = useCreateFestaBtnHandler();
   const loaded = useRef(false);
   useEffect(() => {
     if (session.status === "authenticated" && !loaded.current) {
@@ -39,9 +86,9 @@ function Index() {
         "sem planilhas, sem estresse 🎉"
       ] }),
       /* @__PURE__ */ jsx("p", { className: "mt-3 max-w-md text-sm text-primary-foreground/90 sm:text-base", children: "Convidados, crianças, limites e lembranças — tudo calculado automaticamente em um lugar bonito de usar." }),
-      /* @__PURE__ */ jsxs(Link, { to: "/plans", className: "mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-primary shadow-soft hover:scale-[1.02] transition-transform", children: [
+      /* @__PURE__ */ jsxs("button", { onClick: handleClick, disabled: checking, className: "mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-primary shadow-soft hover:scale-[1.02] transition-transform disabled:opacity-70", children: [
         /* @__PURE__ */ jsx(Plus, { className: "h-4 w-4" }),
-        " Criar minha primeira festa"
+        checking ? "Verificando…" : "Criar minha primeira festa"
       ] })
     ] })
   ] }) : /* @__PURE__ */ jsxs("div", { className: "space-y-6", children: [
@@ -54,9 +101,9 @@ function Index() {
           events.length === 1 ? "festa planejada" : "festas planejadas"
         ] })
       ] }),
-      /* @__PURE__ */ jsxs(Link, { to: "/plans", className: "hidden sm:inline-flex items-center gap-2 rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow", children: [
+      /* @__PURE__ */ jsxs("button", { onClick: handleClick, disabled: checking, className: "hidden sm:inline-flex items-center gap-2 rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow disabled:opacity-70", children: [
         /* @__PURE__ */ jsx(Plus, { className: "h-4 w-4" }),
-        " Nova festa"
+        checking ? "Verificando…" : "Nova festa"
       ] })
     ] }),
     /* @__PURE__ */ jsx("div", { className: "grid gap-4 sm:grid-cols-2", children: events.map((e) => {
@@ -94,7 +141,11 @@ function Index() {
           /* @__PURE__ */ jsx(Mini, { icon: /* @__PURE__ */ jsx(Gift, { className: "h-3.5 w-3.5" }), value: m.totalGifts, label: "lembranças" })
         ] })
       ] }, e.id);
-    }) })
+    }) }),
+    /* @__PURE__ */ jsx("div", { className: "sm:hidden flex justify-center", children: /* @__PURE__ */ jsxs("button", { onClick: handleClick, disabled: checking, className: "inline-flex items-center gap-2 rounded-full bg-gradient-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-soft disabled:opacity-70", children: [
+      /* @__PURE__ */ jsx(Plus, { className: "h-4 w-4" }),
+      checking ? "Verificando…" : "Nova festa"
+    ] }) })
   ] }) });
 }
 function Mini({
