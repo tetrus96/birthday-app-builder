@@ -9,12 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PlansRouteImport } from './routes/plans'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as EventNewRouteImport } from './routes/event.new'
 import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
 
+const PlansRoute = PlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -44,6 +50,7 @@ const EventEventIdRoute = EventEventIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/plans': typeof PlansRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/plans': typeof PlansRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -59,19 +67,33 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/plans': typeof PlansRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/event/$eventId' | '/event/new' | '/invite/$token'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/plans'
+    | '/event/$eventId'
+    | '/event/new'
+    | '/invite/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/event/$eventId' | '/event/new' | '/invite/$token'
+  to:
+    | '/'
+    | '/auth'
+    | '/plans'
+    | '/event/$eventId'
+    | '/event/new'
+    | '/invite/$token'
   id:
     | '__root__'
     | '/'
     | '/auth'
+    | '/plans'
     | '/event/$eventId'
     | '/event/new'
     | '/invite/$token'
@@ -80,6 +102,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  PlansRoute: typeof PlansRoute
   EventEventIdRoute: typeof EventEventIdRoute
   EventNewRoute: typeof EventNewRoute
   InviteTokenRoute: typeof InviteTokenRoute
@@ -87,6 +110,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/plans': {
+      id: '/plans'
+      path: '/plans'
+      fullPath: '/plans'
+      preLoaderRoute: typeof PlansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -128,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  PlansRoute: PlansRoute,
   EventEventIdRoute: EventEventIdRoute,
   EventNewRoute: EventNewRoute,
   InviteTokenRoute: InviteTokenRoute,

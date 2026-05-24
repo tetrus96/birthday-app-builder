@@ -18,6 +18,8 @@ export type EventRow = {
   gift_extra_pct: number;
   gift_manual_override: number | null;
   created_at: string;
+  adult_overage_price: number;
+  child_overage_price: number;
 };
 
 export type EventMemberRow = {
