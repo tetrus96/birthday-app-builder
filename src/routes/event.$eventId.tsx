@@ -7,7 +7,7 @@ import { LimitBar } from "@/components/niver/LimitBar";
 import { AuthGuard } from "@/components/niver/AuthGuard";
 import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child } from "@/store/niver-store";
 import { useState, useMemo } from "react";
-import { Users, Baby, Gift, CheckCircle2, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck } from "lucide-react";
+import { Users, Baby, Gift, CheckCircle2, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign } from "lucide-react";
 import { format, parseISO, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -112,10 +112,39 @@ function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
         <StatCard label="Pendentes" value={metrics.pending} icon={<Clock className="h-4 w-4" />} tone="warning" />
         <StatCard label="Não vão" value={metrics.declined} icon={<XCircle className="h-4 w-4" />} />
       </div>
+
       <div className="grid gap-3 sm:grid-cols-2">
         <LimitBar label="Adultos não pagantes" used={metrics.totalConfirmedAdults} limit={metrics.adultLimit} />
         <LimitBar label="Crianças não pagantes" used={metrics.totalConfirmedChildren} limit={metrics.childLimit} />
       </div>
+
+      {/* ✅ NOVO: cards de excedente — só aparecem quando há excedente com preço configurado */}
+      {metrics.totalOverageCost > 0 && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatCard
+            label="Adultos excedentes"
+            value={metrics.adultOverage}
+            hint={`R$ ${metrics.adultOveragePrice.toFixed(2)} cada → R$ ${metrics.adultOverageTotal.toFixed(2)}`}
+            tone="warning"
+            icon={<Users className="h-4 w-4" />}
+          />
+          <StatCard
+            label="Crianças excedentes"
+            value={metrics.childOverage}
+            hint={`R$ ${metrics.childOveragePrice.toFixed(2)} cada → R$ ${metrics.childOverageTotal.toFixed(2)}`}
+            tone="warning"
+            icon={<Baby className="h-4 w-4" />}
+          />
+          <StatCard
+            label="Total excedente"
+            value={`R$ ${metrics.totalOverageCost.toFixed(2)}`}
+            hint="Adultos + crianças"
+            tone="primary"
+            icon={<DollarSign className="h-4 w-4" />}
+          />
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
           <div className="flex items-center gap-2 text-primary"><Gift className="h-5 w-5" /><h3 className="font-display font-semibold text-foreground">Lembranças</h3></div>
@@ -309,7 +338,6 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
           </div>
         )}
         {filtered.map((g) => {
-          // ← NOVO: conta crianças pelo familyId, não pelo guestId
           const childCount = g.familyId
             ? state.children.filter((c) => c.familyId === g.familyId).length
             : state.children.filter((c) => c.guestId === g.id).length;
@@ -388,7 +416,6 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
 
 function ChildrenSubList({ guestId, familyId }: { guestId: string; familyId: string | null }) {
   const state = useNiverStore();
-  // ← NOVO: mostra todas as crianças da família, não só as do guestId
   const children = familyId
     ? state.children.filter((c) => c.familyId === familyId)
     : state.children.filter((c) => c.guestId === guestId);
@@ -451,7 +478,6 @@ function CriancasTab({ eventId }: { eventId: string }) {
   const guests = state.guests.filter((g) => g.eventId === eventId);
   const guestById = new Map(guests.map((g) => [g.id, g]));
 
-  // ← NOVO: mapa de familyId → nomes dos adultos
   const familyMembers = new Map<string, string[]>();
   for (const g of guests) {
     if (!g.familyId) continue;
@@ -459,7 +485,6 @@ function CriancasTab({ eventId }: { eventId: string }) {
     familyMembers.get(g.familyId)!.push(g.name);
   }
 
-  // ← NOVO: famílias onde TODOS os adultos são declined
   const allFamilyIds = new Set(guests.map((g) => g.familyId).filter(Boolean) as string[]);
   const declinedFamilies = new Set<string>();
   for (const fid of allFamilyIds) {
@@ -486,7 +511,6 @@ function CriancasTab({ eventId }: { eventId: string }) {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-card">
           {children.map((c, i) => {
-            // ← NOVO: monta "filho(a) do X e da Y" com todos os adultos da família
             const parentNames = c.familyId
               ? (familyMembers.get(c.familyId) ?? [])
               : [guestById.get(c.guestId)?.name].filter(Boolean) as string[];
@@ -520,23 +544,19 @@ function LembrancasTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const m = getEventMetrics(eventId, state);
   const event = m.event!;
- 
-  // ✅ CORREÇÃO 1: representa override como string vazia quando é null/undefined.
-  //    Nunca inicializa com "0" para não confundir com override real.
+
   const [override, setOverride] = useState<string>(
     event.giftManualOverride != null ? event.giftManualOverride.toString() : ""
   );
   const [pct, setPct] = useState<number>(event.giftExtraPercentage);
- 
+
   function save() {
     state.updateEvent(eventId, {
       giftExtraPercentage: pct,
-      // ✅ CORREÇÃO 2: só passa número se o campo tiver conteúdo; caso contrário envia null
-      //    para que o cálculo automático (base + extras) seja usado.
       giftManualOverride: override.trim() === "" ? null : Number(override),
     });
   }
- 
+
   return (
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -548,34 +568,18 @@ function LembrancasTab({ eventId }: { eventId: string }) {
         <h3 className="font-display font-semibold">Configurar lembranças</h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="% extra de lembranças" hint="Para garantir que sobrem">
-            <TextInput
-              type="number"
-              min={0}
-              max={100}
-              value={pct}
-              onChange={(e) => setPct(Number(e.target.value))}
-            />
+            <TextInput type="number" min={0} max={100} value={pct} onChange={(e) => setPct(Number(e.target.value))} />
           </Field>
           <Field label="Quantidade manual (opcional)" hint="Substitui o cálculo automático">
-            {/* ✅ CORREÇÃO 3: value controlado como string; placeholder só aparece quando vazio */}
-            <TextInput
-              type="number"
-              min={0}
-              value={override}
-              onChange={(e) => setOverride(e.target.value)}
-              placeholder="Ex: 50"
-            />
+            <TextInput type="number" min={0} value={override} onChange={(e) => setOverride(e.target.value)} placeholder="Ex: 50" />
           </Field>
         </div>
-        {/* ✅ DICA VISUAL: mostra ao usuário o que está ativo */}
         {override.trim() !== "" && (
           <p className="mt-2 text-xs text-warning">
             ⚠️ Quantidade manual ativa ({override}). Apague o valor para voltar ao cálculo automático ({m.baseGifts + m.extraGifts}).
           </p>
         )}
-        <div className="mt-4 flex justify-end">
-          <Button onClick={save}>Salvar</Button>
-        </div>
+        <div className="mt-4 flex justify-end"><Button onClick={save}>Salvar</Button></div>
       </div>
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
         <h3 className="font-display font-semibold">Por faixa etária</h3>
@@ -592,52 +596,45 @@ function LembrancasTab({ eventId }: { eventId: string }) {
   );
 }
 
-
 function PresencaTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const { updateGuest, updateChild } = state;
- 
-  // Todos os guests do evento
+
   const allGuests = state.guests.filter((g) => g.eventId === eventId);
- 
-  // ✅ CORREÇÃO: apenas confirmados aparecem na lista de presença
+
   const guests = allGuests
     .filter((g) => g.status === "confirmed")
     .sort((a, b) => a.name.localeCompare(b.name));
- 
-  // IDs e familyIds dos adultos confirmados
+
   const confirmedGuestIds = new Set(guests.map((g) => g.id));
   const confirmedFamilyIds = new Set(
     guests.map((g) => g.familyId).filter(Boolean) as string[]
   );
- 
-  // ✅ CORREÇÃO: criança aparece apenas se pertence a uma família com pelo menos
-  // um adulto confirmado (via familyId) ou se seu guestId direto está confirmado
+
   const children = state.children
     .filter((c) => {
       if (c.familyId) return confirmedFamilyIds.has(c.familyId);
       return confirmedGuestIds.has(c.guestId);
     })
     .sort((a, b) => a.name.localeCompare(b.name));
- 
+
   const [lista, setLista] = useState<"adultos" | "criancas">("adultos");
   const adultosPresentes = guests.filter((g) => g.attended).length;
   const criancasPresentes = children.filter((c) => c.attended).length;
- 
+
   const roleBg: Record<string, string> = {
     pai: "bg-blue-100 text-blue-800",
     mae: "bg-purple-100 text-purple-800",
     outro: "bg-muted text-muted-foreground",
   };
   const roleLabel: Record<string, string> = { pai: "PAI", mae: "MÃE", outro: "OUTRO" };
- 
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center">
           <div className="font-display text-3xl font-bold text-primary">{adultosPresentes}</div>
           <div className="mt-1 text-xs text-muted-foreground uppercase tracking-wider">Adultos presentes</div>
-          {/* ✅ total agora reflete só os confirmados */}
           <div className="text-xs text-muted-foreground">de {guests.length} confirmados</div>
         </div>
         <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center">
@@ -646,156 +643,75 @@ function PresencaTab({ eventId }: { eventId: string }) {
           <div className="text-xs text-muted-foreground">de {children.length} confirmadas</div>
         </div>
       </div>
- 
+
       <div className="flex gap-2 rounded-full bg-card/70 p-1.5 shadow-card w-fit">
-        <button
-          onClick={() => setLista("adultos")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${
-            lista === "adultos"
-              ? "bg-gradient-primary text-primary-foreground shadow-soft"
-              : "text-muted-foreground hover:bg-muted"
-          }`}
-        >
+        <button onClick={() => setLista("adultos")}
+          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${lista === "adultos" ? "bg-gradient-primary text-primary-foreground shadow-soft" : "text-muted-foreground hover:bg-muted"}`}>
           <Users className="h-4 w-4" /> Adultos
         </button>
-        <button
-          onClick={() => setLista("criancas")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${
-            lista === "criancas"
-              ? "bg-gradient-primary text-primary-foreground shadow-soft"
-              : "text-muted-foreground hover:bg-muted"
-          }`}
-        >
+        <button onClick={() => setLista("criancas")}
+          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${lista === "criancas" ? "bg-gradient-primary text-primary-foreground shadow-soft" : "text-muted-foreground hover:bg-muted"}`}>
           <Baby className="h-4 w-4" /> Crianças
         </button>
       </div>
- 
+
       {lista === "adultos" && (
         <div className="rounded-2xl border border-border/60 bg-card shadow-card overflow-hidden">
           <div className="border-b border-border/60 px-4 py-3 flex items-center justify-between">
-            <h3 className="font-display font-semibold flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" /> Lista de Adultos
-            </h3>
-            <span className="text-xs text-muted-foreground">
-              {adultosPresentes}/{guests.length} presentes
-            </span>
+            <h3 className="font-display font-semibold flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> Lista de Adultos</h3>
+            <span className="text-xs text-muted-foreground">{adultosPresentes}/{guests.length} presentes</span>
           </div>
-          {guests.length === 0 && (
-            <p className="p-6 text-center text-sm text-muted-foreground">
-              Nenhum adulto confirmado ainda.
-            </p>
-          )}
+          {guests.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">Nenhum adulto confirmado ainda.</p>}
           {guests.map((g, i) => (
-            <div
-              key={g.id}
-              className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${
-                g.attended ? "bg-success/5" : ""
-              } transition-colors`}
-            >
-              <button
-                onClick={() => updateGuest(g.id, { attended: !g.attended })}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${
-                  g.attended
-                    ? "border-success bg-success text-white"
-                    : "border-border bg-card hover:border-primary"
-                }`}
-              >
+            <div key={g.id} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${g.attended ? "bg-success/5" : ""} transition-colors`}>
+              <button onClick={() => updateGuest(g.id, { attended: !g.attended })}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${g.attended ? "border-success bg-success text-white" : "border-border bg-card hover:border-primary"}`}>
                 {g.attended && <CircleCheck className="h-5 w-5" />}
               </button>
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display font-bold text-sm ${
-                  g.attended
-                    ? "bg-success/20 text-success"
-                    : "bg-gradient-primary text-primary-foreground"
-                }`}
-              >
+              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display font-bold text-sm ${g.attended ? "bg-success/20 text-success" : "bg-gradient-primary text-primary-foreground"}`}>
                 {g.name.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
-                <div className={`font-medium truncate ${g.attended ? "line-through text-muted-foreground" : ""}`}>
-                  {g.name}
-                </div>
+                <div className={`font-medium truncate ${g.attended ? "line-through text-muted-foreground" : ""}`}>{g.name}</div>
                 {g.phone && <div className="text-xs text-muted-foreground">{g.phone}</div>}
               </div>
               {g.role && (
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                    roleBg[g.role] ?? "bg-muted text-muted-foreground"
-                  }`}
-                >
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${roleBg[g.role] ?? "bg-muted text-muted-foreground"}`}>
                   {roleLabel[g.role] ?? g.role}
                 </span>
               )}
-              {g.attended && (
-                <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success uppercase tracking-wide">
-                  ✓ Presente
-                </span>
-              )}
+              {g.attended && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success uppercase tracking-wide">✓ Presente</span>}
             </div>
           ))}
         </div>
       )}
- 
+
       {lista === "criancas" && (
         <div className="rounded-2xl border border-border/60 bg-card shadow-card overflow-hidden">
           <div className="border-b border-border/60 px-4 py-3 flex items-center justify-between">
-            <h3 className="font-display font-semibold flex items-center gap-2">
-              <Baby className="h-4 w-4 text-primary" /> Lista de Crianças
-            </h3>
-            <span className="text-xs text-muted-foreground">
-              {criancasPresentes}/{children.length} presentes
-            </span>
+            <h3 className="font-display font-semibold flex items-center gap-2"><Baby className="h-4 w-4 text-primary" /> Lista de Crianças</h3>
+            <span className="text-xs text-muted-foreground">{criancasPresentes}/{children.length} presentes</span>
           </div>
-          {children.length === 0 && (
-            <p className="p-6 text-center text-sm text-muted-forematic">
-              Nenhuma criança confirmada ainda.
-            </p>
-          )}
+          {children.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">Nenhuma criança confirmada ainda.</p>}
           {children.map((c, i) => {
-            // Busca o adulto responsável entre os confirmados (prioritiza familyId)
-            const parent = guests.find((g) =>
-              c.familyId ? g.familyId === c.familyId : g.id === c.guestId
-            );
+            const parent = guests.find((g) => c.familyId ? g.familyId === c.familyId : g.id === c.guestId);
             return (
-              <div
-                key={c.id}
-                className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${
-                  c.attended ? "bg-success/5" : ""
-                } transition-colors`}
-              >
-                <button
-                  onClick={() => updateChild(c.id, { attended: !c.attended })}
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${
-                    c.attended
-                      ? "border-success bg-success text-white"
-                      : "border-border bg-card hover:border-primary"
-                  }`}
-                >
+              <div key={c.id} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${c.attended ? "bg-success/5" : ""} transition-colors`}>
+                <button onClick={() => updateChild(c.id, { attended: !c.attended })}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${c.attended ? "border-success bg-success text-white" : "border-border bg-card hover:border-primary"}`}>
                   {c.attended && <CircleCheck className="h-5 w-5" />}
                 </button>
-                <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display font-bold text-sm ${
-                    c.attended
-                      ? "bg-success/20 text-success"
-                      : "bg-accent text-accent-foreground"
-                  }`}
-                >
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display font-bold text-sm ${c.attended ? "bg-success/20 text-success" : "bg-accent text-accent-foreground"}`}>
                   {c.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className={`font-medium truncate ${c.attended ? "line-through text-muted-foreground" : ""}`}>
-                    {c.name}
-                  </div>
+                  <div className={`font-medium truncate ${c.attended ? "line-through text-muted-foreground" : ""}`}>{c.name}</div>
                   <div className="text-xs text-muted-foreground">
                     {c.age != null ? `${c.age} anos` : "Idade não informada"}
                     {parent ? ` • filho(a) de ${parent.name}` : ""}
                   </div>
                 </div>
-                {c.attended && (
-                  <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success uppercase tracking-wide">
-                    ✓ Presente
-                  </span>
-                )}
+                {c.attended && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success uppercase tracking-wide">✓ Presente</span>}
               </div>
             );
           })}
@@ -810,11 +726,18 @@ function ConfigTab({ eventId }: { eventId: string }) {
   const navigate = useNavigate();
   const event = state.events.find((e) => e.id === eventId)!;
   const [f, setF] = useState({
-    title: event.title, birthdayPerson: event.birthdayPerson,
-    date: event.date ?? "", time: event.time ?? "",
-    locationName: event.locationName ?? "", address: event.address ?? "",
+    title: event.title,
+    birthdayPerson: event.birthdayPerson,
+    date: event.date ?? "",
+    time: event.time ?? "",
+    locationName: event.locationName ?? "",
+    address: event.address ?? "",
     notes: event.notes ?? "",
-    adultFreeLimit: event.adultFreeLimit, childFreeLimit: event.childFreeLimit,
+    adultFreeLimit: event.adultFreeLimit,
+    childFreeLimit: event.childFreeLimit,
+    // ✅ NOVO
+    adultOveragePrice: event.adultOveragePrice ?? 0,
+    childOveragePrice: event.childOveragePrice ?? 0,
   });
 
   const [inviteLink, setInviteLink] = useState<string | null>(null);
@@ -825,9 +748,7 @@ function ConfigTab({ eventId }: { eventId: string }) {
   async function gerarConvite() {
     setGeneratingInvite(true);
     const token = await state.createInvite(eventId, inviteRole);
-    if (token) {
-      setInviteLink(`${window.location.origin}/invite/${token}`);
-    }
+    if (token) setInviteLink(`${window.location.origin}/invite/${token}`);
     setGeneratingInvite(false);
   }
 
@@ -859,8 +780,19 @@ function ConfigTab({ eventId }: { eventId: string }) {
           <Field label="Endereço"><TextInput value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Field label="Limite adultos não pagantes"><TextInput type="number" min={0} value={f.adultFreeLimit} onChange={(e) => setF({ ...f, adultFreeLimit: Number(e.target.value) })} /></Field>
-          <Field label="Limite crianças não pagantes"><TextInput type="number" min={0} value={f.childFreeLimit} onChange={(e) => setF({ ...f, childFreeLimit: Number(e.target.value) })} /></Field>
+          <Field label="Limite adultos não pagantes">
+            <TextInput type="number" min={0} value={f.adultFreeLimit} onChange={(e) => setF({ ...f, adultFreeLimit: Number(e.target.value) })} />
+          </Field>
+          <Field label="Limite crianças não pagantes">
+            <TextInput type="number" min={0} value={f.childFreeLimit} onChange={(e) => setF({ ...f, childFreeLimit: Number(e.target.value) })} />
+          </Field>
+          {/* ✅ NOVO: preço por excedente */}
+          <Field label="Valor por adulto excedente (R$)" hint="Cobrado quando passa do limite">
+            <TextInput type="number" min={0} step={0.01} placeholder="Ex: 50,00" value={f.adultOveragePrice} onChange={(e) => setF({ ...f, adultOveragePrice: Number(e.target.value) })} />
+          </Field>
+          <Field label="Valor por criança excedente (R$)" hint="Cobrado quando passa do limite">
+            <TextInput type="number" min={0} step={0.01} placeholder="Ex: 30,00" value={f.childOveragePrice} onChange={(e) => setF({ ...f, childOveragePrice: Number(e.target.value) })} />
+          </Field>
         </div>
         <Field label="Observações"><TextArea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
         <div className="mt-4 flex justify-end"><Button onClick={save}>Salvar alterações</Button></div>
@@ -868,15 +800,10 @@ function ConfigTab({ eventId }: { eventId: string }) {
 
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
         <h3 className="font-display font-semibold">Compartilhar com a família</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Gere um link para que a família possa acompanhar a festa.
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">Gere um link para que a família possa acompanhar a festa.</p>
         <div className="mt-4 flex items-center gap-3">
-          <select
-            value={inviteRole}
-            onChange={(e) => { setInviteLink(null); setInviteRole(e.target.value as "viewer" | "editor"); }}
-            className="rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-ring"
-          >
+          <select value={inviteRole} onChange={(e) => { setInviteLink(null); setInviteRole(e.target.value as "viewer" | "editor"); }}
+            className="rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-ring">
             <option value="viewer">Visualizar</option>
             <option value="editor">Editar</option>
           </select>
@@ -884,18 +811,10 @@ function ConfigTab({ eventId }: { eventId: string }) {
             {generatingInvite ? "Gerando…" : "Gerar link"}
           </Button>
         </div>
-
         {inviteLink && (
           <div className="mt-3 flex items-center gap-2 rounded-xl bg-muted/60 px-4 py-3">
-            <input
-              readOnly
-              value={inviteLink}
-              className="flex-1 min-w-0 bg-transparent text-sm outline-none text-muted-foreground"
-            />
-            <button
-              onClick={copiarLink}
-              className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90"
-            >
+            <input readOnly value={inviteLink} className="flex-1 min-w-0 bg-transparent text-sm outline-none text-muted-foreground" />
+            <button onClick={copiarLink} className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90">
               {copied ? "✓ Copiado!" : "Copiar"}
             </button>
           </div>

@@ -24,6 +24,9 @@ export interface NiverEvent {
   childFreeLimit: number;
   giftExtraPercentage: number;
   giftManualOverride?: number | null;
+  // ✅ NOVO: preços por excedente
+  adultOveragePrice: number;
+  childOveragePrice: number;
   createdAt: string;
   myRole?: MemberRole;
 }
@@ -37,13 +40,13 @@ export interface Guest {
   notes?: string;
   role?: GuestRole;
   attended?: boolean;
-  familyId: string | null; // ← NOVO
+  familyId: string | null;
 }
 
 export interface Child {
   id: string;
   guestId: string;
-  familyId: string | null; // ← NOVO
+  familyId: string | null;
   name: string;
   age: number | null;
   gender?: "M" | "F" | "";
@@ -69,6 +72,9 @@ function rowToEvent(row: EventRow, myRole?: MemberRole): NiverEvent {
     childFreeLimit: row.child_free_limit,
     giftExtraPercentage: row.gift_extra_pct,
     giftManualOverride: row.gift_manual_override,
+    // ✅ NOVO
+    adultOveragePrice: row.adult_overage_price ?? 0,
+    childOveragePrice: row.child_overage_price ?? 0,
     createdAt: row.created_at,
     myRole,
   };
@@ -84,7 +90,7 @@ function rowToGuest(row: GuestRow): Guest {
     notes: row.notes ?? undefined,
     role: (row.role as GuestRole) ?? undefined,
     attended: row.attended,
-    familyId: row.family_id ?? null, // ← NOVO
+    familyId: row.family_id ?? null,
   };
 }
 
@@ -92,7 +98,7 @@ function rowToChild(row: ChildRow): Child {
   return {
     id: row.id,
     guestId: row.guest_id,
-    familyId: row.family_id ?? null, // ← NOVO
+    familyId: row.family_id ?? null,
     name: row.name,
     age: row.age,
     gender: (row.gender as "M" | "F" | "") ?? "",
@@ -142,35 +148,33 @@ export const useNiverStore = create<State>()((set, get) => ({
 
   // ── loadAll ────────────────────────────────────────────────────────────────
   loadAll: async () => {
-  set({ loading: true, error: null });
-  try {
-    const { data, error } = await supabase
-      .from("event_members")
-      .select("role, events(*)")
-      .order("created_at", { ascending: false });
+    set({ loading: true, error: null });
+    try {
+      const { data, error } = await supabase
+        .from("event_members")
+        .select("role, events(*)")
+        .order("created_at", { ascending: false });
 
-    if (error) throw error;
+      if (error) throw error;
 
-    // Desduplicar por event_id — pega owner primeiro, depois editor/viewer
-    const seen = new Set<string>();
-    const events: NiverEvent[] = (data ?? [])
-      .sort((a, b) => {
-        // owner tem prioridade
-        const priority = { owner: 0, editor: 1, viewer: 2 };
-        return (priority[a.role as MemberRole] ?? 9) - (priority[b.role as MemberRole] ?? 9);
-      })
-      .flatMap((m: MemberWithEvent) => {
-        const row = m.events;
-        if (!row || seen.has(row.id)) return [];
-        seen.add(row.id);
-        return [rowToEvent(row, m.role as MemberRole)];
-      });
+      const seen = new Set<string>();
+      const events: NiverEvent[] = (data ?? [])
+        .sort((a, b) => {
+          const priority = { owner: 0, editor: 1, viewer: 2 };
+          return (priority[a.role as MemberRole] ?? 9) - (priority[b.role as MemberRole] ?? 9);
+        })
+        .flatMap((m: MemberWithEvent) => {
+          const row = m.events;
+          if (!row || seen.has(row.id)) return [];
+          seen.add(row.id);
+          return [rowToEvent(row, m.role as MemberRole)];
+        });
 
-    set({ events, loading: false });
-  } catch (err: unknown) {
-    set({ error: (err as Error).message, loading: false });
-  }
-},
+      set({ events, loading: false });
+    } catch (err: unknown) {
+      set({ error: (err as Error).message, loading: false });
+    }
+  },
 
   // ── loadEvent ──────────────────────────────────────────────────────────────
   loadEvent: async (eventId: string) => {
@@ -246,7 +250,10 @@ export const useNiverStore = create<State>()((set, get) => ({
     if (patch.adultFreeLimit !== undefined) dbPatch.adult_free_limit = patch.adultFreeLimit;
     if (patch.childFreeLimit !== undefined) dbPatch.child_free_limit = patch.childFreeLimit;
     if (patch.giftExtraPercentage !== undefined) dbPatch.gift_extra_pct = patch.giftExtraPercentage;
-    if (patch.giftManualOverride !== undefined) dbPatch.gift_manual_override = patch.giftManualOverride;
+    if (patch.giftManualOverride !== undefined) dbPatch.gift_manual_override = patch.giftManualOverride ?? null;
+    // ✅ NOVO
+    if (patch.adultOveragePrice !== undefined) dbPatch.adult_overage_price = patch.adultOveragePrice;
+    if (patch.childOveragePrice !== undefined) dbPatch.child_overage_price = patch.childOveragePrice;
 
     const { error } = await supabase.from("events").update(dbPatch).eq("id", id);
     if (error) throw error;
@@ -283,7 +290,7 @@ export const useNiverStore = create<State>()((set, get) => ({
         notes: g.notes ?? null,
         role: g.role ?? null,
         attended: g.attended ?? false,
-        family_id: g.familyId ?? null, // ← NOVO
+        family_id: g.familyId ?? null,
       })
       .select()
       .single();
@@ -330,7 +337,7 @@ export const useNiverStore = create<State>()((set, get) => ({
       .from("children")
       .insert({
         guest_id: c.guestId,
-        family_id: c.familyId ?? null, // ← NOVO
+        family_id: c.familyId ?? null,
         name: c.name,
         age: c.age,
         gender: c.gender ?? null,
@@ -389,10 +396,6 @@ export const useNiverStore = create<State>()((set, get) => ({
 
 // ── Seletores / métricas ───────────────────────────────────────────────────────
 
-/**
- * Retorna o Set de familyIds que têm pelo menos 1 adulto confirmado.
- * Base para todos os filtros de crianças do app.
- */
 function getConfirmedFamilyIds(guests: Guest[]): Set<string> {
   return new Set(
     guests
@@ -411,7 +414,6 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
   const pending = guests.filter((g) => g.status === "pending");
   const declined = guests.filter((g) => g.status === "declined");
 
-  // ← NOVO: crianças confirmadas via familyId, não via guestId do pai
   const confirmedFamilies = getConfirmedFamilyIds(guests);
   const confirmedChildren = children.filter(
     (c) => c.familyId !== null && confirmedFamilies.has(c.familyId)
@@ -427,6 +429,15 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
   const adultRemaining = Math.max(0, adultLimit - totalConfirmedAdults);
   const childRemaining = Math.max(0, childLimit - totalConfirmedChildren);
 
+  // ✅ NOVO: cálculo de excedentes e custos
+  const adultOverage = Math.max(0, totalConfirmedAdults - adultLimit);
+  const childOverage = Math.max(0, totalConfirmedChildren - childLimit);
+  const adultOveragePrice = event?.adultOveragePrice ?? 0;
+  const childOveragePrice = event?.childOveragePrice ?? 0;
+  const adultOverageTotal = adultOverage * adultOveragePrice;
+  const childOverageTotal = childOverage * childOveragePrice;
+  const totalOverageCost = adultOverageTotal + childOverageTotal;
+
   const childrenNeedingGift = confirmedChildren.filter((c) => c.needsGift).length;
   const extraPct = event?.giftExtraPercentage ?? 0;
   const baseGifts = childrenNeedingGift;
@@ -436,13 +447,13 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
     : baseGifts + extraGifts;
 
   const ageBuckets: Record<string, number> = { "0-1": 0, "2-7": 0, "8-11": 0, "+12": 0, "?": 0 };
-for (const c of confirmedChildren) {
-  if (c.age == null) ageBuckets["?"]++;
-  else if (c.age <= 1) ageBuckets["0-1"]++;
-  else if (c.age <= 7) ageBuckets["2-7"]++;
-  else if (c.age <= 11) ageBuckets["8-11"]++;
-  else ageBuckets["+12"]++;
-}
+  for (const c of confirmedChildren) {
+    if (c.age == null) ageBuckets["?"]++;
+    else if (c.age <= 1) ageBuckets["0-1"]++;
+    else if (c.age <= 7) ageBuckets["2-7"]++;
+    else if (c.age <= 11) ageBuckets["8-11"]++;
+    else ageBuckets["+12"]++;
+  }
 
   return {
     event, guests, children,
@@ -455,6 +466,11 @@ for (const c of confirmedChildren) {
     adultLimit, childLimit, adultRemaining, childRemaining,
     adultPct: adultLimit ? totalConfirmedAdults / adultLimit : 0,
     childPct: childLimit ? totalConfirmedChildren / childLimit : 0,
+    // ✅ NOVO
+    adultOverage, childOverage,
+    adultOveragePrice, childOveragePrice,
+    adultOverageTotal, childOverageTotal,
+    totalOverageCost,
     baseGifts, extraGifts, totalGifts, ageBuckets,
   };
 }
