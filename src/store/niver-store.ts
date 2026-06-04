@@ -24,9 +24,9 @@ export interface NiverEvent {
   childFreeLimit: number;
   giftExtraPercentage: number;
   giftManualOverride?: number | null;
-  // ✅ NOVO: preços por excedente
   adultOveragePrice: number;
   childOveragePrice: number;
+  childPayingAge: number; // ✅ NOVO v9
   createdAt: string;
   myRole?: MemberRole;
 }
@@ -72,9 +72,9 @@ function rowToEvent(row: EventRow, myRole?: MemberRole): NiverEvent {
     childFreeLimit: row.child_free_limit,
     giftExtraPercentage: row.gift_extra_pct,
     giftManualOverride: row.gift_manual_override,
-    // ✅ NOVO
     adultOveragePrice: row.adult_overage_price ?? 0,
     childOveragePrice: row.child_overage_price ?? 0,
+    childPayingAge: row.child_paying_age ?? 5, // ✅ NOVO v9
     createdAt: row.created_at,
     myRole,
   };
@@ -251,9 +251,9 @@ export const useNiverStore = create<State>()((set, get) => ({
     if (patch.childFreeLimit !== undefined) dbPatch.child_free_limit = patch.childFreeLimit;
     if (patch.giftExtraPercentage !== undefined) dbPatch.gift_extra_pct = patch.giftExtraPercentage;
     if (patch.giftManualOverride !== undefined) dbPatch.gift_manual_override = patch.giftManualOverride ?? null;
-    // ✅ NOVO
     if (patch.adultOveragePrice !== undefined) dbPatch.adult_overage_price = patch.adultOveragePrice;
     if (patch.childOveragePrice !== undefined) dbPatch.child_overage_price = patch.childOveragePrice;
+    if (patch.childPayingAge !== undefined) dbPatch.child_paying_age = patch.childPayingAge; // ✅ NOVO v9
 
     const { error } = await supabase.from("events").update(dbPatch).eq("id", id);
     if (error) throw error;
@@ -429,9 +429,14 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
   const adultRemaining = Math.max(0, adultLimit - totalConfirmedAdults);
   const childRemaining = Math.max(0, childLimit - totalConfirmedChildren);
 
-  // ✅ NOVO: cálculo de excedentes e custos
+  // ✅ NOVO v9: apenas crianças com idade >= childPayingAge contam no excedente
+  const childPayingAge = event?.childPayingAge ?? 5;
+  const payingChildren = confirmedChildren.filter(
+    (c) => c.age != null && c.age >= childPayingAge
+  );
+
   const adultOverage = Math.max(0, totalConfirmedAdults - adultLimit);
-  const childOverage = Math.max(0, totalConfirmedChildren - childLimit);
+  const childOverage = Math.max(0, payingChildren.length - childLimit);
   const adultOveragePrice = event?.adultOveragePrice ?? 0;
   const childOveragePrice = event?.childOveragePrice ?? 0;
   const adultOverageTotal = adultOverage * adultOveragePrice;
@@ -466,11 +471,11 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
     adultLimit, childLimit, adultRemaining, childRemaining,
     adultPct: adultLimit ? totalConfirmedAdults / adultLimit : 0,
     childPct: childLimit ? totalConfirmedChildren / childLimit : 0,
-    // ✅ NOVO
     adultOverage, childOverage,
     adultOveragePrice, childOveragePrice,
     adultOverageTotal, childOverageTotal,
     totalOverageCost,
+    childPayingAge, // ✅ NOVO v9
     baseGifts, extraGifts, totalGifts, ageBuckets,
   };
 }

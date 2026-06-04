@@ -118,7 +118,11 @@ function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
         <LimitBar label="Crianças não pagantes" used={metrics.totalConfirmedChildren} limit={metrics.childLimit} />
       </div>
 
-      {/* ✅ NOVO: cards de excedente — só aparecem quando há excedente com preço configurado */}
+      {/* Aviso sobre faixa etária pagante */}
+      <div className="rounded-2xl border border-border/60 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+        🧒 Crianças pagantes consideradas a partir de <strong className="text-foreground">{metrics.childPayingAge} anos</strong>. Crianças abaixo dessa idade ou sem idade informada não entram no cálculo de excedente.
+      </div>
+
       {metrics.totalOverageCost > 0 && (
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard
@@ -131,7 +135,7 @@ function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
           <StatCard
             label="Crianças excedentes"
             value={metrics.childOverage}
-            hint={`R$ ${metrics.childOveragePrice.toFixed(2)} cada → R$ ${metrics.childOverageTotal.toFixed(2)}`}
+            hint={`R$ ${metrics.childOveragePrice.toFixed(2)} cada → R$ ${metrics.childOverageTotal.toFixed(2)} (≥${metrics.childPayingAge} anos)`}
             tone="warning"
             icon={<Baby className="h-4 w-4" />}
           />
@@ -735,9 +739,9 @@ function ConfigTab({ eventId }: { eventId: string }) {
     notes: event.notes ?? "",
     adultFreeLimit: event.adultFreeLimit,
     childFreeLimit: event.childFreeLimit,
-    // ✅ NOVO
     adultOveragePrice: event.adultOveragePrice ?? 0,
     childOveragePrice: event.childOveragePrice ?? 0,
+    childPayingAge: event.childPayingAge ?? 5, // ✅ NOVO v9
   });
 
   const [inviteLink, setInviteLink] = useState<string | null>(null);
@@ -786,12 +790,15 @@ function ConfigTab({ eventId }: { eventId: string }) {
           <Field label="Limite crianças não pagantes">
             <TextInput type="number" min={0} value={f.childFreeLimit} onChange={(e) => setF({ ...f, childFreeLimit: Number(e.target.value) })} />
           </Field>
-          {/* ✅ NOVO: preço por excedente */}
           <Field label="Valor por adulto excedente (R$)" hint="Cobrado quando passa do limite">
             <TextInput type="number" min={0} step={0.01} placeholder="Ex: 50,00" value={f.adultOveragePrice} onChange={(e) => setF({ ...f, adultOveragePrice: Number(e.target.value) })} />
           </Field>
           <Field label="Valor por criança excedente (R$)" hint="Cobrado quando passa do limite">
             <TextInput type="number" min={0} step={0.01} placeholder="Ex: 30,00" value={f.childOveragePrice} onChange={(e) => setF({ ...f, childOveragePrice: Number(e.target.value) })} />
+          </Field>
+          {/* ✅ NOVO v9: idade mínima para criança pagar */}
+          <Field label="Crianças pagam a partir de (anos)" hint="Abaixo dessa idade não entram no excedente">
+            <TextInput type="number" min={0} max={18} value={f.childPayingAge} onChange={(e) => setF({ ...f, childPayingAge: Number(e.target.value) })} />
           </Field>
         </div>
         <Field label="Observações"><TextArea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>

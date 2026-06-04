@@ -28,6 +28,7 @@ function NewEvent() {
     title: "", birthdayPerson: "", date: "", time: "",
     locationName: "", address: "", notes: "",
     adultFreeLimit: 20, childFreeLimit: 15, giftExtraPercentage: 10,
+    childPayingAge: 5, // ✅ NOVO v9
   });
   const [saving, setSaving] = useState(false);
   const [creditStatus, setCreditStatus] = useState<"checking" | "ok" | "blocked">("checking");
@@ -37,35 +38,34 @@ function NewEvent() {
     if (session.status !== "authenticated" || !session.user?.id) return;
 
     async function checkCredit() {
-  console.log("[event.new] consultando get_my_subscription para:", session.user!.id);
-  const { data, error } = await supabase.rpc("get_my_subscription");
+      console.log("[event.new] consultando get_my_subscription para:", session.user!.id);
+      const { data, error } = await supabase.rpc("get_my_subscription");
 
-  console.log("[event.new] get_my_subscription →", { data, error });
+      console.log("[event.new] get_my_subscription →", { data, error });
 
-  if (error || !data || data.length === 0) {
-    console.log("[event.new] bloqueado — sem dados ou erro:", error);
-    setCreditStatus("blocked");
-    return;
-  }
+      if (error || !data || data.length === 0) {
+        console.log("[event.new] bloqueado — sem dados ou erro:", error);
+        setCreditStatus("blocked");
+        return;
+      }
 
-  const sub = data[0];
+      const sub = data[0];
 
-  if (sub.plan === "annual") {
-    const valid = sub.valid_until && new Date(sub.valid_until) > new Date();
-    console.log("[event.new] annual → valid_until:", sub.valid_until, "valid:", valid);
-    setCreditStatus(valid ? "ok" : "blocked");
-    return;
-  }
+      if (sub.plan === "annual") {
+        const valid = sub.valid_until && new Date(sub.valid_until) > new Date();
+        console.log("[event.new] annual → valid_until:", sub.valid_until, "valid:", valid);
+        setCreditStatus(valid ? "ok" : "blocked");
+        return;
+      }
 
-  const hasCredit = typeof sub.events_remaining === "number" && sub.events_remaining > 0;
-  console.log("[event.new] free/single → hasCredit:", hasCredit, "events_remaining:", sub.events_remaining);
-  setCreditStatus(hasCredit ? "ok" : "blocked");
-}
+      const hasCredit = typeof sub.events_remaining === "number" && sub.events_remaining > 0;
+      console.log("[event.new] free/single → hasCredit:", hasCredit, "events_remaining:", sub.events_remaining);
+      setCreditStatus(hasCredit ? "ok" : "blocked");
+    }
 
     checkCredit();
   }, [session.status, session.user?.id]);
 
-  // log a cada render
   console.log("[event.new] render → creditStatus:", creditStatus, "session:", session.status);
 
   const onChange = (k: keyof typeof form) =>
@@ -179,7 +179,7 @@ function NewEvent() {
           <div className="rounded-2xl bg-muted/50 p-4">
             <h3 className="font-display font-semibold">Limites de não pagantes</h3>
             <p className="text-xs text-muted-foreground">Te avisamos antes de estourar.</p>
-            <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <Field label="Adultos grátis">
                 <TextInput type="number" min={0} value={form.adultFreeLimit} onChange={onChange("adultFreeLimit")} />
               </Field>
@@ -188,6 +188,10 @@ function NewEvent() {
               </Field>
               <Field label="% extra de lembranças" hint="Margem de segurança">
                 <TextInput type="number" min={0} max={100} value={form.giftExtraPercentage} onChange={onChange("giftExtraPercentage")} />
+              </Field>
+              {/* ✅ NOVO v9 */}
+              <Field label="Crianças pagam a partir de (anos)" hint="Abaixo dessa idade não entram no excedente">
+                <TextInput type="number" min={0} max={18} value={form.childPayingAge} onChange={onChange("childPayingAge")} />
               </Field>
             </div>
           </div>
