@@ -460,6 +460,11 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
     else ageBuckets["+12"]++;
   }
 
+  // ✅ NOVO v10: presença no dia — calculada a partir do campo attended no store
+  const confirmedGuestIds = new Set(confirmed.map((g) => g.id));
+  const attendedAdults = confirmed.filter((g) => g.attended === true).length;
+  const attendedChildren = confirmedChildren.filter((c) => c.attended === true).length;
+
   return {
     event, guests, children,
     confirmed: confirmed.length,
@@ -477,5 +482,7 @@ export function getEventMetrics(eventId: string, state: Pick<State, "events" | "
     totalOverageCost,
     childPayingAge, // ✅ NOVO v9
     baseGifts, extraGifts, totalGifts, ageBuckets,
+    attendedAdults,   // ✅ NOVO v10
+    attendedChildren, // ✅ NOVO v10
   };
 }

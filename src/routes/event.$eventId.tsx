@@ -104,8 +104,13 @@ function EventPage() {
 }
 
 function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
+  const totalConfirmed = metrics.totalConfirmedAdults + metrics.totalConfirmedChildren;
+  const totalAttended = metrics.attendedAdults + metrics.attendedChildren;
+  const attendancePct = totalConfirmed > 0 ? Math.round((totalAttended / totalConfirmed) * 100) : 0;
+
   return (
     <div className="space-y-5">
+      {/* Bloco 1: totais gerais */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Total" value={metrics.totalPeople} icon={<Users className="h-4 w-4" />} hint={`${metrics.totalConfirmedAdults} adultos + ${metrics.totalConfirmedChildren} crianças`} tone="primary" />
         <StatCard label="Confirmados" value={metrics.confirmed} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
@@ -113,6 +118,7 @@ function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
         <StatCard label="Não vão" value={metrics.declined} icon={<XCircle className="h-4 w-4" />} />
       </div>
 
+      {/* Bloco 2: barras de limite */}
       <div className="grid gap-3 sm:grid-cols-2">
         <LimitBar label="Adultos não pagantes" used={metrics.totalConfirmedAdults} limit={metrics.adultLimit} />
         <LimitBar label="Crianças não pagantes" used={metrics.totalConfirmedChildren} limit={metrics.childLimit} />
@@ -123,6 +129,7 @@ function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
         🧒 Crianças pagantes consideradas a partir de <strong className="text-foreground">{metrics.childPayingAge} anos</strong>. Crianças abaixo dessa idade ou sem idade informada não entram no cálculo de excedente.
       </div>
 
+      {/* Bloco 3: excedente (condicional) */}
       {metrics.totalOverageCost > 0 && (
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard
@@ -149,6 +156,39 @@ function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
         </div>
       )}
 
+      {/* ✅ NOVO v10: Bloco de presença no dia */}
+      <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ClipboardList className="h-5 w-5 text-primary" />
+            <h3 className="font-display font-semibold text-foreground">Presença no dia</h3>
+          </div>
+          {totalConfirmed > 0 && (
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              {attendancePct}% presentes
+            </span>
+          )}
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-xl bg-muted/50 p-4 text-center">
+            <div className="font-display text-3xl font-bold text-foreground">{metrics.attendedAdults}</div>
+            <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Adultos</div>
+            <div className="mt-0.5 text-xs text-muted-foreground">de {metrics.totalConfirmedAdults} confirmados</div>
+          </div>
+          <div className="rounded-xl bg-muted/50 p-4 text-center">
+            <div className="font-display text-3xl font-bold text-foreground">{metrics.attendedChildren}</div>
+            <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Crianças</div>
+            <div className="mt-0.5 text-xs text-muted-foreground">de {metrics.totalConfirmedChildren} confirmadas</div>
+          </div>
+        </div>
+        {totalAttended === 0 && (
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Nenhuma presença marcada ainda. Use a aba <strong className="text-foreground">Presença</strong> no dia da festa.
+          </p>
+        )}
+      </div>
+
+      {/* Bloco 4: lembranças + faixas etárias */}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
           <div className="flex items-center gap-2 text-primary"><Gift className="h-5 w-5" /><h3 className="font-display font-semibold text-foreground">Lembranças</h3></div>
