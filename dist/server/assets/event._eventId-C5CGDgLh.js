@@ -4,11 +4,11 @@ import { useState, useEffect, useMemo } from "react";
 import { A as AppShell } from "./AppShell-i7wg7Nno.js";
 import { B as Button, F as Field, T as TextInput, a as TextArea } from "./Field-DYTZ3m0K.js";
 import { A as AuthGuard } from "./AuthGuard-EpvPA2x3.js";
-import { u as useNiverStore, g as getEventMetrics } from "./niver-store-BdDQPQQA.js";
+import { u as useNiverStore, g as getEventMetrics } from "./niver-store-Dc46zHCC.js";
 import { ArrowLeft, Calendar, MapPin, BarChart3, Users, Baby, Gift, ClipboardList, Settings, CheckCircle2, Clock, XCircle, DollarSign, Search, Plus, ChevronUp, ChevronDown, Trash2, CircleCheck } from "lucide-react";
 import { isValid, parseISO, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { a as Route } from "./router-Ci5eG8Ss.js";
+import { a as Route } from "./router-DdVLLYPF.js";
 import "./useSession-DWaWgFr_.js";
 import "@supabase/supabase-js";
 import "zustand";
@@ -162,6 +162,9 @@ function EventPage() {
 function Resumo({
   metrics
 }) {
+  const totalConfirmed = metrics.totalConfirmedAdults + metrics.totalConfirmedChildren;
+  const totalAttended = metrics.attendedAdults + metrics.attendedChildren;
+  const attendancePct = totalConfirmed > 0 ? Math.round(totalAttended / totalConfirmed * 100) : 0;
   return /* @__PURE__ */ jsxs("div", { className: "space-y-5", children: [
     /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-3 sm:grid-cols-4", children: [
       /* @__PURE__ */ jsx(StatCard, { label: "Total", value: metrics.totalPeople, icon: /* @__PURE__ */ jsx(Users, { className: "h-4 w-4" }), hint: `${metrics.totalConfirmedAdults} adultos + ${metrics.totalConfirmedChildren} crianças`, tone: "primary" }),
@@ -173,10 +176,55 @@ function Resumo({
       /* @__PURE__ */ jsx(LimitBar, { label: "Adultos não pagantes", used: metrics.totalConfirmedAdults, limit: metrics.adultLimit }),
       /* @__PURE__ */ jsx(LimitBar, { label: "Crianças não pagantes", used: metrics.totalConfirmedChildren, limit: metrics.childLimit })
     ] }),
+    /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border/60 bg-muted/40 px-4 py-3 text-xs text-muted-foreground", children: [
+      "🧒 Crianças pagantes consideradas a partir de ",
+      /* @__PURE__ */ jsxs("strong", { className: "text-foreground", children: [
+        metrics.childPayingAge,
+        " anos"
+      ] }),
+      ". Crianças abaixo dessa idade ou sem idade informada não entram no cálculo de excedente."
+    ] }),
     metrics.totalOverageCost > 0 && /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-3", children: [
       /* @__PURE__ */ jsx(StatCard, { label: "Adultos excedentes", value: metrics.adultOverage, hint: `R$ ${metrics.adultOveragePrice.toFixed(2)} cada → R$ ${metrics.adultOverageTotal.toFixed(2)}`, tone: "warning", icon: /* @__PURE__ */ jsx(Users, { className: "h-4 w-4" }) }),
-      /* @__PURE__ */ jsx(StatCard, { label: "Crianças excedentes", value: metrics.childOverage, hint: `R$ ${metrics.childOveragePrice.toFixed(2)} cada → R$ ${metrics.childOverageTotal.toFixed(2)}`, tone: "warning", icon: /* @__PURE__ */ jsx(Baby, { className: "h-4 w-4" }) }),
+      /* @__PURE__ */ jsx(StatCard, { label: "Crianças excedentes", value: metrics.childOverage, hint: `R$ ${metrics.childOveragePrice.toFixed(2)} cada → R$ ${metrics.childOverageTotal.toFixed(2)} (≥${metrics.childPayingAge} anos)`, tone: "warning", icon: /* @__PURE__ */ jsx(Baby, { className: "h-4 w-4" }) }),
       /* @__PURE__ */ jsx(StatCard, { label: "Total excedente", value: `R$ ${metrics.totalOverageCost.toFixed(2)}`, hint: "Adultos + crianças", tone: "primary", icon: /* @__PURE__ */ jsx(DollarSign, { className: "h-4 w-4" }) })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border/60 bg-card p-5 shadow-card", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between", children: [
+        /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
+          /* @__PURE__ */ jsx(ClipboardList, { className: "h-5 w-5 text-primary" }),
+          /* @__PURE__ */ jsx("h3", { className: "font-display font-semibold text-foreground", children: "Presença no dia" })
+        ] }),
+        totalConfirmed > 0 && /* @__PURE__ */ jsxs("span", { className: "rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary", children: [
+          attendancePct,
+          "% presentes"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "mt-4 grid grid-cols-2 gap-3", children: [
+        /* @__PURE__ */ jsxs("div", { className: "rounded-xl bg-muted/50 p-4 text-center", children: [
+          /* @__PURE__ */ jsx("div", { className: "font-display text-3xl font-bold text-foreground", children: metrics.attendedAdults }),
+          /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground", children: "Adultos" }),
+          /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-xs text-muted-foreground", children: [
+            "de ",
+            metrics.totalConfirmedAdults,
+            " confirmados"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "rounded-xl bg-muted/50 p-4 text-center", children: [
+          /* @__PURE__ */ jsx("div", { className: "font-display text-3xl font-bold text-foreground", children: metrics.attendedChildren }),
+          /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground", children: "Crianças" }),
+          /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-xs text-muted-foreground", children: [
+            "de ",
+            metrics.totalConfirmedChildren,
+            " confirmadas"
+          ] })
+        ] })
+      ] }),
+      totalAttended === 0 && /* @__PURE__ */ jsxs("p", { className: "mt-3 text-center text-xs text-muted-foreground", children: [
+        "Nenhuma presença marcada ainda. Use a aba ",
+        /* @__PURE__ */ jsx("strong", { className: "text-foreground", children: "Presença" }),
+        " no dia da festa."
+      ] })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
       /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border/60 bg-card p-5 shadow-card", children: [
@@ -812,9 +860,10 @@ function ConfigTab({
     notes: event.notes ?? "",
     adultFreeLimit: event.adultFreeLimit,
     childFreeLimit: event.childFreeLimit,
-    // ✅ NOVO
     adultOveragePrice: event.adultOveragePrice ?? 0,
-    childOveragePrice: event.childOveragePrice ?? 0
+    childOveragePrice: event.childOveragePrice ?? 0,
+    childPayingAge: event.childPayingAge ?? 5
+    // ✅ NOVO v9
   });
   const [inviteLink, setInviteLink] = useState(null);
   const [inviteRole, setInviteRole] = useState("viewer");
@@ -888,6 +937,10 @@ function ConfigTab({
         /* @__PURE__ */ jsx(Field, { label: "Valor por criança excedente (R$)", hint: "Cobrado quando passa do limite", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, step: 0.01, placeholder: "Ex: 30,00", value: f.childOveragePrice, onChange: (e) => setF({
           ...f,
           childOveragePrice: Number(e.target.value)
+        }) }) }),
+        /* @__PURE__ */ jsx(Field, { label: "Crianças pagam a partir de (anos)", hint: "Abaixo dessa idade não entram no excedente", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, max: 18, value: f.childPayingAge, onChange: (e) => setF({
+          ...f,
+          childPayingAge: Number(e.target.value)
         }) }) })
       ] }),
       /* @__PURE__ */ jsx(Field, { label: "Observações", children: /* @__PURE__ */ jsx(TextArea, { rows: 3, value: f.notes, onChange: (e) => setF({

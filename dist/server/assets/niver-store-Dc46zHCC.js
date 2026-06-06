@@ -15,9 +15,10 @@ function rowToEvent(row, myRole) {
     childFreeLimit: row.child_free_limit,
     giftExtraPercentage: row.gift_extra_pct,
     giftManualOverride: row.gift_manual_override,
-    // ✅ NOVO
     adultOveragePrice: row.adult_overage_price ?? 0,
     childOveragePrice: row.child_overage_price ?? 0,
+    childPayingAge: row.child_paying_age ?? 5,
+    // ✅ NOVO v9
     createdAt: row.created_at,
     myRole
   };
@@ -141,6 +142,7 @@ const useNiverStore = create()((set, get) => ({
     if (patch.giftManualOverride !== void 0) dbPatch.gift_manual_override = patch.giftManualOverride ?? null;
     if (patch.adultOveragePrice !== void 0) dbPatch.adult_overage_price = patch.adultOveragePrice;
     if (patch.childOveragePrice !== void 0) dbPatch.child_overage_price = patch.childOveragePrice;
+    if (patch.childPayingAge !== void 0) dbPatch.child_paying_age = patch.childPayingAge;
     const { error } = await supabase.from("events").update(dbPatch).eq("id", id);
     if (error) throw error;
     set((s) => ({
@@ -274,8 +276,12 @@ function getEventMetrics(eventId, state) {
   const childLimit = event?.childFreeLimit ?? 0;
   const adultRemaining = Math.max(0, adultLimit - totalConfirmedAdults);
   const childRemaining = Math.max(0, childLimit - totalConfirmedChildren);
+  const childPayingAge = event?.childPayingAge ?? 5;
+  const payingChildren = confirmedChildren.filter(
+    (c) => c.age != null && c.age >= childPayingAge
+  );
   const adultOverage = Math.max(0, totalConfirmedAdults - adultLimit);
-  const childOverage = Math.max(0, totalConfirmedChildren - childLimit);
+  const childOverage = Math.max(0, payingChildren.length - childLimit);
   const adultOveragePrice = event?.adultOveragePrice ?? 0;
   const childOveragePrice = event?.childOveragePrice ?? 0;
   const adultOverageTotal = adultOverage * adultOveragePrice;
@@ -294,6 +300,9 @@ function getEventMetrics(eventId, state) {
     else if (c.age <= 11) ageBuckets["8-11"]++;
     else ageBuckets["+12"]++;
   }
+  new Set(confirmed.map((g) => g.id));
+  const attendedAdults = confirmed.filter((g) => g.attended === true).length;
+  const attendedChildren = confirmedChildren.filter((c) => c.attended === true).length;
   return {
     event,
     guests,
@@ -312,7 +321,6 @@ function getEventMetrics(eventId, state) {
     childRemaining,
     adultPct: adultLimit ? totalConfirmedAdults / adultLimit : 0,
     childPct: childLimit ? totalConfirmedChildren / childLimit : 0,
-    // ✅ NOVO
     adultOverage,
     childOverage,
     adultOveragePrice,
@@ -320,10 +328,16 @@ function getEventMetrics(eventId, state) {
     adultOverageTotal,
     childOverageTotal,
     totalOverageCost,
+    childPayingAge,
+    // ✅ NOVO v9
     baseGifts,
     extraGifts,
     totalGifts,
-    ageBuckets
+    ageBuckets,
+    attendedAdults,
+    // ✅ NOVO v10
+    attendedChildren
+    // ✅ NOVO v10
   };
 }
 export {

@@ -2,7 +2,7 @@ import { jsx, jsxs } from "react/jsx-runtime";
 import { useNavigate } from "@tanstack/react-router";
 import { A as AppShell } from "./AppShell-i7wg7Nno.js";
 import { B as Button, F as Field, T as TextInput, a as TextArea } from "./Field-DYTZ3m0K.js";
-import { u as useNiverStore } from "./niver-store-BdDQPQQA.js";
+import { u as useNiverStore } from "./niver-store-Dc46zHCC.js";
 import { u as useSession, s as supabase } from "./useSession-DWaWgFr_.js";
 import { useState, useEffect } from "react";
 import { AlertCircle, PartyPopper } from "lucide-react";
@@ -30,7 +30,9 @@ function NewEvent() {
     notes: "",
     adultFreeLimit: 20,
     childFreeLimit: 15,
-    giftExtraPercentage: 10
+    giftExtraPercentage: 10,
+    childPayingAge: 5
+    // ✅ NOVO v9
   });
   const [saving, setSaving] = useState(false);
   const [creditStatus, setCreditStatus] = useState("checking");
@@ -38,29 +40,29 @@ function NewEvent() {
     console.log("[event.new] session status:", session.status, "user:", session.user?.id);
     if (session.status !== "authenticated" || !session.user?.id) return;
     async function checkCredit() {
-      console.log("[event.new] consultando subscriptions para:", session.user.id);
+      console.log("[event.new] consultando get_my_subscription para:", session.user.id);
       const {
         data,
         error
-      } = await supabase.from("subscriptions").select("plan, events_remaining, valid_until").eq("user_id", session.user.id).single();
-      console.log("[event.new] checkCredit →", {
+      } = await supabase.rpc("get_my_subscription");
+      console.log("[event.new] get_my_subscription →", {
         data,
-        error,
-        userId: session.user.id
+        error
       });
-      if (error || !data) {
+      if (error || !data || data.length === 0) {
         console.log("[event.new] bloqueado — sem dados ou erro:", error);
         setCreditStatus("blocked");
         return;
       }
-      if (data.plan === "annual") {
-        const valid = data.valid_until && new Date(data.valid_until) > /* @__PURE__ */ new Date();
-        console.log("[event.new] annual → valid_until:", data.valid_until, "valid:", valid);
+      const sub = data[0];
+      if (sub.plan === "annual") {
+        const valid = sub.valid_until && new Date(sub.valid_until) > /* @__PURE__ */ new Date();
+        console.log("[event.new] annual → valid_until:", sub.valid_until, "valid:", valid);
         setCreditStatus(valid ? "ok" : "blocked");
         return;
       }
-      const hasCredit = typeof data.events_remaining === "number" && data.events_remaining > 0;
-      console.log("[event.new] free/single → hasCredit:", hasCredit, "events_remaining:", data.events_remaining);
+      const hasCredit = typeof sub.events_remaining === "number" && sub.events_remaining > 0;
+      console.log("[event.new] free/single → hasCredit:", hasCredit, "events_remaining:", sub.events_remaining);
       setCreditStatus(hasCredit ? "ok" : "blocked");
     }
     checkCredit();
@@ -148,10 +150,11 @@ function NewEvent() {
       /* @__PURE__ */ jsxs("div", { className: "rounded-2xl bg-muted/50 p-4", children: [
         /* @__PURE__ */ jsx("h3", { className: "font-display font-semibold", children: "Limites de não pagantes" }),
         /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: "Te avisamos antes de estourar." }),
-        /* @__PURE__ */ jsxs("div", { className: "mt-3 grid gap-4 sm:grid-cols-3", children: [
+        /* @__PURE__ */ jsxs("div", { className: "mt-3 grid gap-4 sm:grid-cols-2", children: [
           /* @__PURE__ */ jsx(Field, { label: "Adultos grátis", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, value: form.adultFreeLimit, onChange: onChange("adultFreeLimit") }) }),
           /* @__PURE__ */ jsx(Field, { label: "Crianças grátis", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, value: form.childFreeLimit, onChange: onChange("childFreeLimit") }) }),
-          /* @__PURE__ */ jsx(Field, { label: "% extra de lembranças", hint: "Margem de segurança", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, max: 100, value: form.giftExtraPercentage, onChange: onChange("giftExtraPercentage") }) })
+          /* @__PURE__ */ jsx(Field, { label: "% extra de lembranças", hint: "Margem de segurança", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, max: 100, value: form.giftExtraPercentage, onChange: onChange("giftExtraPercentage") }) }),
+          /* @__PURE__ */ jsx(Field, { label: "Crianças pagam a partir de (anos)", hint: "Abaixo dessa idade não entram no excedente", children: /* @__PURE__ */ jsx(TextInput, { type: "number", min: 0, max: 18, value: form.childPayingAge, onChange: onChange("childPayingAge") }) })
         ] })
       ] }),
       /* @__PURE__ */ jsx(Field, { label: "Observações", children: /* @__PURE__ */ jsx(TextArea, { rows: 3, placeholder: "Tema, dress code, recados...", value: form.notes, onChange: onChange("notes") }) }),
