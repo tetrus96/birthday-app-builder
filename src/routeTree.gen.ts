@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as EventNewRouteImport } from './routes/event.new'
 import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
+import { Route as ConfirmTokenRouteImport } from './routes/confirm.$token'
 
 const PlansRoute = PlansRouteImport.update({
   id: '/plans',
@@ -46,11 +47,17 @@ const EventEventIdRoute = EventEventIdRouteImport.update({
   path: '/event/$eventId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfirmTokenRoute = ConfirmTokenRouteImport.update({
+  id: '/confirm/$token',
+  path: '/confirm/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/plans': typeof PlansRoute
+  '/confirm/$token': typeof ConfirmTokenRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/plans': typeof PlansRoute
+  '/confirm/$token': typeof ConfirmTokenRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/plans': typeof PlansRoute
+  '/confirm/$token': typeof ConfirmTokenRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/plans'
+    | '/confirm/$token'
     | '/event/$eventId'
     | '/event/new'
     | '/invite/$token'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/plans'
+    | '/confirm/$token'
     | '/event/$eventId'
     | '/event/new'
     | '/invite/$token'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/plans'
+    | '/confirm/$token'
     | '/event/$eventId'
     | '/event/new'
     | '/invite/$token'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   PlansRoute: typeof PlansRoute
+  ConfirmTokenRoute: typeof ConfirmTokenRoute
   EventEventIdRoute: typeof EventEventIdRoute
   EventNewRoute: typeof EventNewRoute
   InviteTokenRoute: typeof InviteTokenRoute
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/confirm/$token': {
+      id: '/confirm/$token'
+      path: '/confirm/$token'
+      fullPath: '/confirm/$token'
+      preLoaderRoute: typeof ConfirmTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   PlansRoute: PlansRoute,
+  ConfirmTokenRoute: ConfirmTokenRoute,
   EventEventIdRoute: EventEventIdRoute,
   EventNewRoute: EventNewRoute,
   InviteTokenRoute: InviteTokenRoute,
