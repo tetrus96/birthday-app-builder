@@ -410,8 +410,8 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {g.familyId && event?.date && isOwner && (
-                    <ConfirmLinkBtn familyId={g.familyId} eventId={eventId} eventDate={event.date} />
+                  {g.familyId && isOwner && (
+                    <ConfirmLinkBtn familyId={g.familyId} eventId={eventId} eventDate={event?.date} />
                   )}
                   <button onClick={() => setExpanded(open ? null : g.id)} className="rounded-full p-2 text-muted-foreground hover:bg-muted">
                     {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -772,7 +772,7 @@ function PresencaTab({ eventId }: { eventId: string }) {
   );
 }
 
-function ConfirmLinkBtn({ familyId, eventId, eventDate }: { familyId: string; eventId: string; eventDate: string }) {
+function ConfirmLinkBtn({ familyId, eventId, eventDate }: { familyId: string; eventId: string; eventDate?: string }) {
   const [status, setStatus] = useState("idle");
   const { supabase } = useNiverStore.getState() as any;
 
