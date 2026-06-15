@@ -233,6 +233,8 @@ type FamilyGroup = {
 function ConvidadosTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const { addGuest, updateGuest, deleteGuest, addChild } = state;
+  const event = state.events.find((e) => e.id === eventId);
+  const isOwner = event ? (!event.myRole || event.myRole === "owner" || event.myRole === "editor") : false;
   const guests = state.guests.filter((g) => g.eventId === eventId);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<GuestStatus | "all">("all");
@@ -407,9 +409,14 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
                     {g.phone || "—"}{childCount > 0 && ` • ${childCount} ${childCount === 1 ? "criança" : "crianças"}`}
                   </div>
                 </div>
-                <button onClick={() => setExpanded(open ? null : g.id)} className="rounded-full p-2 text-muted-foreground hover:bg-muted">
-                  {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                </button>
+                <div className="flex items-center gap-2">
+                  {g.familyId && event?.date && isOwner && (
+                    <ConfirmLinkBtn familyId={g.familyId} eventId={eventId} eventDate={event.date} />
+                  )}
+                  <button onClick={() => setExpanded(open ? null : g.id)} className="rounded-full p-2 text-muted-foreground hover:bg-muted">
+                    {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               {open && (
@@ -762,6 +769,55 @@ function PresencaTab({ eventId }: { eventId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+function ConfirmLinkBtn({ familyId, eventId, eventDate }: { familyId: string; eventId: string; eventDate: string }) {
+  const [status, setStatus] = useState("idle");
+  const { supabase } = useNiverStore.getState() as any;
+
+  async function handle() {
+    setStatus("loading");
+    const expiresAt = eventDate ? new Date(eventDate + "T23:59:59-03:00").toISOString() : null;
+
+    const { data: existing } = await supabase
+      .from("confirm_tokens")
+      .select("token")
+      .eq("event_id", eventId)
+      .eq("family_id", familyId)
+      .maybeSingle();
+
+    let token = existing?.token;
+
+    if (!token) {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { data: inserted } = await supabase
+        .from("confirm_tokens")
+        .insert({ event_id: eventId, family_id: familyId, created_by: user?.id, expires_at: expiresAt })
+        .select("token")
+        .single();
+      token = inserted?.token;
+    }
+
+    if (!token) { setStatus("error"); setTimeout(() => setStatus("idle"), 2500); return; }
+
+    const url = `${window.location.origin}/confirm/${token}`;
+    try { await navigator.clipboard.writeText(url); }
+    catch { window.prompt("Copie o link:", url); }
+    setStatus("copied");
+    setTimeout(() => setStatus("idle"), 2500);
+  }
+
+  const label = { idle: "📲 Link", loading: "...", copied: "✓ Copiado!", error: "Erro" };
+
+  return (
+    <button
+      type="button"
+      onClick={handle}
+      className="rounded-full border border-input bg-card px-2.5 py-1.5 text-[11px] font-semibold text-foreground transition hover:border-primary hover:text-primary"
+    >
+      {label[status as keyof typeof label]}
+    </button>
   );
 }
 
