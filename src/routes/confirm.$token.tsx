@@ -91,8 +91,9 @@ function ConfirmPage() {
   useEffect(() => {
     async function load() {
       setLoading(true)
+      const decodedToken = token ? decodeURIComponent(token) : token
       const { data, error: rpcError } = await supabase.rpc('get_family_by_token', {
-        p_token: token,
+        p_token: decodedToken,
       })
 
       if (rpcError || !data?.ok) {

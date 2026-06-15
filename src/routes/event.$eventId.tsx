@@ -809,7 +809,8 @@ function ConfirmLinkBtn({ familyId, eventId, eventDate }: { familyId: string; ev
 
       if (!token) throw new Error("Não foi possível gerar o token de confirmação.");
 
-      const url = `${window.location.origin}/confirm/${token}`;
+      const encodedToken = encodeURIComponent(token);
+      const url = `${window.location.origin}/confirm/${encodedToken}`;
       try {
         await navigator.clipboard.writeText(url);
       } catch {
