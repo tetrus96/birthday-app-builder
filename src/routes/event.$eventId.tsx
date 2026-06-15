@@ -6,6 +6,7 @@ import { StatCard } from "@/components/niver/StatCard";
 import { LimitBar } from "@/components/niver/LimitBar";
 import { AuthGuard } from "@/components/niver/AuthGuard";
 import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child } from "@/store/niver-store";
+import { supabase } from "@/lib/supabase";
 import { useState, useMemo } from "react";
 import { Users, Baby, Gift, CheckCircle2, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign } from "lucide-react";
 import { format, parseISO, isValid } from "date-fns";
@@ -774,47 +775,63 @@ function PresencaTab({ eventId }: { eventId: string }) {
 
 function ConfirmLinkBtn({ familyId, eventId, eventDate }: { familyId: string; eventId: string; eventDate?: string }) {
   const [status, setStatus] = useState("idle");
-  const { supabase } = useNiverStore.getState() as any;
 
   async function handle() {
     setStatus("loading");
     const expiresAt = eventDate ? new Date(eventDate + "T23:59:59-03:00").toISOString() : null;
 
-    const { data: existing } = await supabase
-      .from("confirm_tokens")
-      .select("token")
-      .eq("event_id", eventId)
-      .eq("family_id", familyId)
-      .maybeSingle();
-
-    let token = existing?.token;
-
-    if (!token) {
-      const { data: { user } } = await supabase.auth.getUser();
-      const { data: inserted } = await supabase
+    try {
+      const { data: existing, error: existingError } = await supabase
         .from("confirm_tokens")
-        .insert({ event_id: eventId, family_id: familyId, created_by: user?.id, expires_at: expiresAt })
         .select("token")
-        .single();
-      token = inserted?.token;
+        .eq("event_id", eventId)
+        .eq("family_id", familyId)
+        .maybeSingle();
+
+      if (existingError) throw existingError;
+
+      let token = existing?.token;
+
+      if (!token) {
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+
+        const user = userData?.user;
+        const { data: inserted, error: insertError } = await supabase
+          .from("confirm_tokens")
+          .insert({ event_id: eventId, family_id: familyId, created_by: user?.id, expires_at: expiresAt })
+          .select("token")
+          .single();
+
+        if (insertError) throw insertError;
+        token = inserted?.token;
+      }
+
+      if (!token) throw new Error("Não foi possível gerar o token de confirmação.");
+
+      const url = `${window.location.origin}/confirm/${token}`;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        window.prompt("Copie o link:", url);
+      }
+
+      setStatus("copied");
+      setTimeout(() => setStatus("idle"), 2500);
+    } catch (error) {
+      console.error("Falha ao gerar link de confirmação:", error);
+      setStatus("error");
+      setTimeout(() => setStatus("idle"), 2500);
     }
-
-    if (!token) { setStatus("error"); setTimeout(() => setStatus("idle"), 2500); return; }
-
-    const url = `${window.location.origin}/confirm/${token}`;
-    try { await navigator.clipboard.writeText(url); }
-    catch { window.prompt("Copie o link:", url); }
-    setStatus("copied");
-    setTimeout(() => setStatus("idle"), 2500);
   }
 
-  const label = { idle: "📲 Link", loading: "...", copied: "✓ Copiado!", error: "Erro" };
+  const label = { idle: "📲 Copiar link", loading: "Gerando...", copied: "✓ Copiado!", error: "Erro" };
 
   return (
     <button
       type="button"
       onClick={handle}
-      className="rounded-full border border-input bg-card px-2.5 py-1.5 text-[11px] font-semibold text-foreground transition hover:border-primary hover:text-primary"
+      className="rounded-full border border-input bg-gradient-to-r from-violet-500 to-blue-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm transition hover:brightness-110"
     >
       {label[status as keyof typeof label]}
     </button>
