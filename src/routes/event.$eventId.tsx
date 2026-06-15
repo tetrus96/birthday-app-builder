@@ -798,14 +798,34 @@ function ConfirmLinkBtn({ familyId, eventId, eventDate }: { familyId: string; ev
 
         const user = userData?.user;
         const generatedToken = crypto.randomUUID();
+
         const { data: inserted, error: insertError } = await supabase
           .from("confirm_tokens")
           .insert({ event_id: eventId, family_id: familyId, created_by: user?.id, expires_at: expiresAt, token: generatedToken })
           .select("token")
           .single();
 
-        if (insertError) throw insertError;
-        token = inserted?.token ?? generatedToken;
+        if (insertError && !/duplicate|already exists|23505/i.test(insertError.message || insertError.details || "")) {
+          throw insertError;
+        }
+
+        token = inserted?.token;
+
+        if (!token) {
+          const { data: reloaded, error: reloadError } = await supabase
+            .from("confirm_tokens")
+            .select("token")
+            .eq("event_id", eventId)
+            .eq("family_id", familyId)
+            .maybeSingle();
+
+          if (reloadError) throw reloadError;
+          token = reloaded?.token;
+        }
+
+        if (!token) {
+          throw new Error("Não foi possível carregar o token de confirmação.");
+        }
       }
 
       if (!token) throw new Error("Não foi possível gerar o token de confirmação.");
