@@ -1,7 +1,7 @@
 // src/routes/index.tsx
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { useNiverStore, getEventMetrics } from "@/store/niver-store";
+import { useNiverStore } from "@/store/niver-store";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/lib/supabase";
 import { AuthGuard } from "@/components/niver/AuthGuard";
@@ -11,6 +11,13 @@ import { format, parseISO, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export const Route = createFileRoute("/")({ component: () => <AuthGuard><Index /></AuthGuard> });
+
+// ── Tipo do resumo agregado vindo da RPC get_my_events_summary ──────────────
+type EventSummary = {
+  confirmed_adults: number;
+  confirmed_children: number;
+  total_gifts: number;
+};
 
 // ── Hook: verifica crédito e decide para onde ir ──────────────────────────────
 function useCreateFestaBtnHandler() {
@@ -55,17 +62,57 @@ function useCreateFestaBtnHandler() {
   return { handleClick, checking };
 }
 
+// ── Hook: carrega o resumo agregado (totais por evento) ─────────────────────
+// Substitui o cálculo via getEventMetrics na listagem, que dependia de
+// guests/children já estarem no store (só populados dentro de cada evento).
+function useEventsSummary(enabled: boolean) {
+  const [summaries, setSummaries] = useState<Record<string, EventSummary>>({});
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+
+    async function load() {
+      const { data, error } = await supabase.rpc("get_my_events_summary");
+      if (!active) return;
+
+      if (error) {
+        console.error("Erro ao carregar resumo das festas:", error);
+        setLoaded(true);
+        return;
+      }
+
+      const map: Record<string, EventSummary> = {};
+      for (const row of data ?? []) {
+        map[row.event_id] = {
+          confirmed_adults: row.confirmed_adults,
+          confirmed_children: row.confirmed_children,
+          total_gifts: row.total_gifts,
+        };
+      }
+      setSummaries(map);
+      setLoaded(true);
+    }
+
+    load();
+    return () => { active = false; };
+  }, [enabled]);
+
+  return { summaries, loaded };
+}
+
 function Index() {
   const session = useSession();
   const loadAll = useNiverStore((s) => s.loadAll);
   const events = useNiverStore((s) => s.events);
-  const state = useNiverStore();
   const { handleClick, checking } = useCreateFestaBtnHandler();
 
   const loaded = useRef(false);
+  const isAuthed = session.status === "authenticated";
 
   useEffect(() => {
-    if (session.status === "authenticated" && !loaded.current) {
+    if (isAuthed && !loaded.current) {
       loaded.current = true;
       loadAll();
     }
@@ -73,6 +120,8 @@ function Index() {
       loaded.current = false;
     }
   }, [session.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const { summaries, loaded: summariesLoaded } = useEventsSummary(isAuthed);
 
   return (
     <AppShell>
@@ -118,7 +167,7 @@ function Index() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {events.map((e) => {
-              const m = getEventMetrics(e.id, state);
+              const s = summaries[e.id];
               const dt = e.date && isValid(parseISO(e.date)) ? format(parseISO(e.date), "dd 'de' MMM", { locale: ptBR }) : "Sem data";
               return (
                 <Link key={e.id} to="/event/$eventId" params={{ eventId: e.id }} className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-soft">
@@ -137,9 +186,9 @@ function Index() {
                     {e.locationName && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {e.locationName}</span>}
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <Mini icon={<Users className="h-3.5 w-3.5" />} value={m.totalConfirmedAdults} label="adultos" />
-                    <Mini icon={<Baby className="h-3.5 w-3.5" />} value={m.totalConfirmedChildren} label="crianças" />
-                    <Mini icon={<Gift className="h-3.5 w-3.5" />} value={m.totalGifts} label="lembranças" />
+                    <Mini icon={<Users className="h-3.5 w-3.5" />} value={s?.confirmed_adults ?? 0} loading={!summariesLoaded} label="adultos" />
+                    <Mini icon={<Baby className="h-3.5 w-3.5" />} value={s?.confirmed_children ?? 0} loading={!summariesLoaded} label="crianças" />
+                    <Mini icon={<Gift className="h-3.5 w-3.5" />} value={s?.total_gifts ?? 0} loading={!summariesLoaded} label="lembranças" />
                   </div>
                 </Link>
               );
@@ -162,10 +211,13 @@ function Index() {
   );
 }
 
-function Mini({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
+function Mini({ icon, value, label, loading }: { icon: React.ReactNode; value: number; label: string; loading?: boolean }) {
   return (
     <div className="rounded-xl bg-muted/60 px-2 py-2">
-      <div className="flex items-center justify-center gap-1 text-primary">{icon}<span className="font-display text-sm font-bold text-foreground">{value}</span></div>
+      <div className="flex items-center justify-center gap-1 text-primary">
+        {icon}
+        <span className="font-display text-sm font-bold text-foreground">{loading ? "…" : value}</span>
+      </div>
       <div className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
     </div>
   );
