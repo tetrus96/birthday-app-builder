@@ -76,6 +76,7 @@ function formatDate(dateStr: string): string {
 
 function ConfirmPage() {
   const { token } = Route.useParams()
+  const decodedToken = token ? decodeURIComponent(token) : token
 
   const [family,   setFamily]   = useState<FamilyData | null>(null)
   const [loading,  setLoading]  = useState(true)
@@ -92,29 +93,88 @@ function ConfirmPage() {
     async function load() {
       setLoading(true)
       const decodedToken = token ? decodeURIComponent(token) : token
+
       const { data, error: rpcError } = await supabase.rpc('get_family_by_token', {
         p_token: decodedToken,
       })
 
-      if (rpcError || !data?.ok) {
-        setError(data?.error ?? 'token_invalid')
+      let familyData: FamilyData | null = null
+      let currentError: 'token_invalid' | 'token_expired' | null = null
+
+      if (!rpcError && data?.ok) {
+        familyData = data
+      } else {
+        console.warn('RPC get_family_by_token failed, falling back to direct query', rpcError, data)
+
+        const { data: tokenRow, error: tokenError } = await supabase
+          .from('confirm_tokens')
+          .select('event_id, family_id, expires_at')
+          .eq('token', decodedToken)
+          .maybeSingle()
+
+        if (tokenError || !tokenRow) {
+          console.warn('confirm_tokens lookup failed', tokenError)
+          currentError = 'token_invalid'
+        } else if (tokenRow.expires_at && new Date(tokenRow.expires_at) < new Date()) {
+          currentError = 'token_expired'
+        } else {
+          const [eventRes, guestsRes, childrenRes] = await Promise.all([
+            supabase
+              .from('events')
+              .select('title, date, location_name')
+              .eq('id', tokenRow.event_id)
+              .single(),
+            supabase
+              .from('guests')
+              .select('id, name, role, status')
+              .eq('event_id', tokenRow.event_id)
+              .eq('family_id', tokenRow.family_id),
+            supabase
+              .from('children')
+              .select('id, name, age, needs_gift')
+              .eq('family_id', tokenRow.family_id),
+          ])
+
+          if (eventRes.error || !eventRes.data) {
+            console.warn('Event lookup failed', eventRes.error)
+            currentError = 'token_invalid'
+          } else if (guestsRes.error || !guestsRes.data) {
+            console.warn('Guests lookup failed', guestsRes.error)
+            currentError = 'token_invalid'
+          } else if (childrenRes.error || !childrenRes.data) {
+            console.warn('Children lookup failed', childrenRes.error)
+            currentError = 'token_invalid'
+          } else {
+            familyData = {
+              eventName: eventRes.data.title,
+              eventDate: eventRes.data.date ?? '',
+              eventLocation: eventRes.data.location_name ?? '',
+              adults: guestsRes.data as Adult[],
+              children: childrenRes.data as Child[],
+            }
+          }
+        }
+      }
+
+      if (!familyData) {
+        setError(currentError ?? 'token_invalid')
         setLoading(false)
         return
       }
 
-      setFamily(data)
+      setFamily(familyData)
 
       // Pré-seleciona quem já estava confirmado / com lembrança
       setSelectedAdults(
         new Set(
-          (data.adults as Adult[])
+          familyData.adults
             .filter(a => a.status === 'confirmed')
             .map(a => a.id)
         )
       )
       setSelectedChildren(
         new Set(
-          (data.children as Child[])
+          familyData.children
             .filter(c => c.needs_gift)
             .map(c => c.id)
         )
@@ -127,44 +187,62 @@ function ConfirmPage() {
   // ── Confirma presença ────────────────────────────────────────
   const handleConfirm = useCallback(async () => {
     if (!family) return
+    console.log('handleConfirm', { decodedToken, selectedAdults: [...selectedAdults], selectedChildren: [...selectedChildren] })
     setSaving(true)
 
-    const { data, error: rpcError } = await supabase.rpc('confirm_family_presence', {
-      p_token:     token,
-      p_adult_ids: [...selectedAdults],
-      p_child_ids: [...selectedChildren],
-    })
+    try {
+      const { data, error: rpcError } = await supabase.rpc('confirm_family_presence', {
+        p_token:     decodedToken,
+        p_adult_ids: [...selectedAdults],
+        p_child_ids: [...selectedChildren],
+      })
 
-    if (rpcError || !data?.ok) {
-      alert('Erro ao salvar. Tente novamente.')
+      console.log('confirm_family_presence result', { data, rpcError })
+
+      if (rpcError || !data?.ok) {
+        alert(`Erro ao salvar. ${rpcError?.message ?? data?.error ?? ''}`)
+        setSaving(false)
+        return
+      }
+
+      setSubmitted(true)
+    } catch (error) {
+      console.error('confirm_family_presence exception', error)
+      alert(`Erro ao salvar. ${error}`)
+    } finally {
       setSaving(false)
-      return
     }
-
-    setSubmitted(true)
-    setSaving(false)
   }, [family, token, selectedAdults, selectedChildren])
 
   // ── Recusa todos ─────────────────────────────────────────────
   const handleDecline = useCallback(async () => {
     if (!family) return
     if (!confirm('Deseja confirmar que nenhum membro da família vai comparecer?')) return
+    console.log('handleDecline', { decodedToken })
     setSaving(true)
 
-    const { data, error: rpcError } = await supabase.rpc('confirm_family_presence', {
-      p_token:     token,
-      p_adult_ids: [],   // array vazio → todos declined
-      p_child_ids: [],
-    })
+    try {
+      const { data, error: rpcError } = await supabase.rpc('confirm_family_presence', {
+        p_token:     decodedToken,
+        p_adult_ids: [],   // array vazio → todos declined
+        p_child_ids: [],
+      })
 
-    if (rpcError || !data?.ok) {
-      alert('Erro ao salvar. Tente novamente.')
+      console.log('confirm_family_presence decline result', { data, rpcError })
+
+      if (rpcError || !data?.ok) {
+        alert(`Erro ao salvar. ${rpcError?.message ?? data?.error ?? ''}`)
+        setSaving(false)
+        return
+      }
+
+      setSubmitted(true)
+    } catch (error) {
+      console.error('confirm_family_presence decline exception', error)
+      alert(`Erro ao salvar. ${error}`)
+    } finally {
       setSaving(false)
-      return
     }
-
-    setSubmitted(true)
-    setSaving(false)
   }, [family, token])
 
   // ── Estados de carregamento / erro ───────────────────────────
