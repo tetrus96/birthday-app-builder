@@ -1,7 +1,7 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useState, useEffect, useCallback } from "react";
 import { s as supabase } from "./supabase-Rz7pTfiC.js";
-import { b as Route } from "./router-C4DRTBrF.js";
+import { b as Route } from "./router-DQ6js2-7.js";
 import "@supabase/supabase-js";
 import "@tanstack/react-query";
 import "@tanstack/react-router";

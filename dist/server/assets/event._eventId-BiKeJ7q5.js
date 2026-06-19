@@ -1,7 +1,7 @@
 import { jsxs, jsx } from "react/jsx-runtime";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
-import { A as AppShell } from "./AppShell-B_XMGh8A.js";
+import { A as AppShell } from "./AppShell-D01VUNvw.js";
 import { B as Button, F as Field, T as TextInput, a as TextArea } from "./Field-DYTZ3m0K.js";
 import { A as AuthGuard } from "./AuthGuard-CXV0sAZy.js";
 import { u as useNiverStore, g as getEventMetrics } from "./niver-store-BT-TRCEH.js";
@@ -9,7 +9,7 @@ import { s as supabase } from "./supabase-Rz7pTfiC.js";
 import { ArrowLeft, Calendar, MapPin, BarChart3, Users, Baby, Gift, ClipboardList, Settings, CheckCircle2, Clock, XCircle, DollarSign, Search, Plus, ChevronUp, ChevronDown, Trash2, CircleCheck } from "lucide-react";
 import { isValid, parseISO, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { a as Route } from "./router-C4DRTBrF.js";
+import { a as Route } from "./router-DQ6js2-7.js";
 import "./useSession-3Nsmlub8.js";
 import "zustand";
 import "@supabase/supabase-js";
@@ -82,7 +82,7 @@ function EventPage() {
     return /* @__PURE__ */ jsx(AppShell, { children: /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border/60 bg-card p-8 text-center shadow-card", children: [
       /* @__PURE__ */ jsx("h2", { className: "font-display text-xl font-semibold", children: "Festa não encontrada" }),
       /* @__PURE__ */ jsx("p", { className: "mt-2 text-sm text-muted-foreground", children: "Talvez ela tenha sido excluída." }),
-      /* @__PURE__ */ jsx(Link, { to: "/", className: "mt-4 inline-flex rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft", children: "Voltar" })
+      /* @__PURE__ */ jsx(Link, { to: "/app", className: "mt-4 inline-flex rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft", children: "Voltar" })
     ] }) });
   }
   const metrics = getEventMetrics(eventId, state);
@@ -118,7 +118,7 @@ function EventPage() {
   }];
   const tabs = allTabs.filter((t) => !t.ownerOnly || isOwner);
   return /* @__PURE__ */ jsx(AppShell, { children: /* @__PURE__ */ jsxs("div", { className: "space-y-6", children: [
-    /* @__PURE__ */ jsxs(Link, { to: "/", className: "inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", children: [
+    /* @__PURE__ */ jsxs(Link, { to: "/app", className: "inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", children: [
       /* @__PURE__ */ jsx(ArrowLeft, { className: "h-4 w-4" }),
       " Minhas festas"
     ] }),

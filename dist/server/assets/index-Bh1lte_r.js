@@ -1,11 +1,11 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useEffect, useState, useCallback } from "react";
-import { u as useNiverStore, g as getEventMetrics } from "./niver-store-BT-TRCEH.js";
+import { u as useNiverStore } from "./niver-store-BT-TRCEH.js";
 import { u as useSession } from "./useSession-3Nsmlub8.js";
 import { s as supabase } from "./supabase-Rz7pTfiC.js";
 import { A as AuthGuard } from "./AuthGuard-CXV0sAZy.js";
-import { A as AppShell } from "./AppShell-B_XMGh8A.js";
+import { A as AppShell } from "./AppShell-D01VUNvw.js";
 import { Sparkles, Plus, PartyPopper, Calendar, MapPin, Users, Baby, Gift } from "lucide-react";
 import { isValid, parseISO, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -54,18 +54,56 @@ function useCreateFestaBtnHandler() {
     checking
   };
 }
+function useEventsSummary(enabled) {
+  const [summaries, setSummaries] = useState({});
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    async function load() {
+      const {
+        data,
+        error
+      } = await supabase.rpc("get_my_events_summary");
+      if (!active) return;
+      if (error) {
+        console.error("Erro ao carregar resumo das festas:", error);
+        setLoaded(true);
+        return;
+      }
+      const map = {};
+      for (const row of data ?? []) {
+        map[row.event_id] = {
+          confirmed_adults: row.confirmed_adults,
+          confirmed_children: row.confirmed_children,
+          total_gifts: row.total_gifts
+        };
+      }
+      setSummaries(map);
+      setLoaded(true);
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [enabled]);
+  return {
+    summaries,
+    loaded
+  };
+}
 function Index() {
   const session = useSession();
   const loadAll = useNiverStore((s) => s.loadAll);
   const events = useNiverStore((s) => s.events);
-  const state = useNiverStore();
   const {
     handleClick,
     checking
   } = useCreateFestaBtnHandler();
   const loaded = useRef(false);
+  const isAuthed = session.status === "authenticated";
   useEffect(() => {
-    if (session.status === "authenticated" && !loaded.current) {
+    if (isAuthed && !loaded.current) {
       loaded.current = true;
       loadAll();
     }
@@ -73,6 +111,10 @@ function Index() {
       loaded.current = false;
     }
   }, [session.status]);
+  const {
+    summaries,
+    loaded: summariesLoaded
+  } = useEventsSummary(isAuthed);
   return /* @__PURE__ */ jsx(AppShell, { children: events.length === 0 ? /* @__PURE__ */ jsxs("section", { className: "relative overflow-hidden rounded-3xl bg-gradient-festive p-8 text-primary-foreground shadow-glow sm:p-12", children: [
     /* @__PURE__ */ jsx("div", { className: "absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" }),
     /* @__PURE__ */ jsx("div", { className: "absolute -bottom-12 -left-8 h-48 w-48 rounded-full bg-white/10 blur-2xl" }),
@@ -108,7 +150,7 @@ function Index() {
       ] })
     ] }),
     /* @__PURE__ */ jsx("div", { className: "grid gap-4 sm:grid-cols-2", children: events.map((e) => {
-      const m = getEventMetrics(e.id, state);
+      const s = summaries[e.id];
       const dt = e.date && isValid(parseISO(e.date)) ? format(parseISO(e.date), "dd 'de' MMM", {
         locale: ptBR
       }) : "Sem data";
@@ -137,9 +179,9 @@ function Index() {
           ] })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "mt-4 grid grid-cols-3 gap-2 text-center", children: [
-          /* @__PURE__ */ jsx(Mini, { icon: /* @__PURE__ */ jsx(Users, { className: "h-3.5 w-3.5" }), value: m.totalConfirmedAdults, label: "adultos" }),
-          /* @__PURE__ */ jsx(Mini, { icon: /* @__PURE__ */ jsx(Baby, { className: "h-3.5 w-3.5" }), value: m.totalConfirmedChildren, label: "crianças" }),
-          /* @__PURE__ */ jsx(Mini, { icon: /* @__PURE__ */ jsx(Gift, { className: "h-3.5 w-3.5" }), value: m.totalGifts, label: "lembranças" })
+          /* @__PURE__ */ jsx(Mini, { icon: /* @__PURE__ */ jsx(Users, { className: "h-3.5 w-3.5" }), value: s?.confirmed_adults ?? 0, loading: !summariesLoaded, label: "adultos" }),
+          /* @__PURE__ */ jsx(Mini, { icon: /* @__PURE__ */ jsx(Baby, { className: "h-3.5 w-3.5" }), value: s?.confirmed_children ?? 0, loading: !summariesLoaded, label: "crianças" }),
+          /* @__PURE__ */ jsx(Mini, { icon: /* @__PURE__ */ jsx(Gift, { className: "h-3.5 w-3.5" }), value: s?.total_gifts ?? 0, loading: !summariesLoaded, label: "lembranças" })
         ] })
       ] }, e.id);
     }) }),
@@ -152,12 +194,13 @@ function Index() {
 function Mini({
   icon,
   value,
-  label
+  label,
+  loading
 }) {
   return /* @__PURE__ */ jsxs("div", { className: "rounded-xl bg-muted/60 px-2 py-2", children: [
     /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-1 text-primary", children: [
       icon,
-      /* @__PURE__ */ jsx("span", { className: "font-display text-sm font-bold text-foreground", children: value })
+      /* @__PURE__ */ jsx("span", { className: "font-display text-sm font-bold text-foreground", children: loading ? "…" : value })
     ] }),
     /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground", children: label })
   ] });

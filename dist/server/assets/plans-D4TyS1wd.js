@@ -2,7 +2,7 @@ import { jsx, jsxs } from "react/jsx-runtime";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { u as useSession } from "./useSession-3Nsmlub8.js";
-import { A as AppShell } from "./AppShell-B_XMGh8A.js";
+import { A as AppShell } from "./AppShell-D01VUNvw.js";
 import "./supabase-Rz7pTfiC.js";
 import "@supabase/supabase-js";
 import "lucide-react";

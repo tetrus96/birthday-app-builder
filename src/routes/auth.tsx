@@ -42,7 +42,7 @@ function AuthPage() {
             }
         }
 
-        window.location.href = search.redirect ?? "/";
+        window.location.href = search.redirect ?? "/app";
     }
 
     async function handleSubmit(e: React.FormEvent) {

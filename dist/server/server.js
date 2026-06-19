@@ -22,7 +22,7 @@ function renderErrorPage() {
       <p>Something went wrong on our end. You can try refreshing or head back home.</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <a class="secondary" href="/app">Go home</a>
       </div>
     </div>
   </body>
@@ -31,7 +31,7 @@ function renderErrorPage() {
 let serverEntryPromise;
 async function getServerEntry() {
   if (!serverEntryPromise) {
-    serverEntryPromise = import("./assets/server-DOH7bd0g.js").then(
+    serverEntryPromise = import("./assets/server-D7adgG06.js").then(
       (m) => m.default ?? m
     );
   }

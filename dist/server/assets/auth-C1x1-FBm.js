@@ -27,7 +27,7 @@ function AuthPage() {
         return;
       }
     }
-    window.location.href = search.redirect ?? "/";
+    window.location.href = search.redirect ?? "/app";
   }
   async function handleSubmit(e) {
     e.preventDefault();

@@ -8,7 +8,7 @@ import { useTheme } from "@/hooks/useTheme";
 export function AppShell({ children }: { children: ReactNode }) {
   const { location } = useRouterState();
   const navigate = useNavigate();
-  const isHome = location.pathname === "/";
+  const isHome = location.pathname === "/app";
   const { theme, toggle } = useTheme();
 
   async function handleSignOut() {
@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-gradient-soft">
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center group">
+          <Link to="/app" className="flex items-center group">
             <img
               src="/logo-niver.png"
               alt="Niver"
@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-2">
             {!isHome ? (
-              <Link to="/" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+              <Link to="/app" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
                 <Home className="h-4 w-4" /> Festas
               </Link>
             ) : (

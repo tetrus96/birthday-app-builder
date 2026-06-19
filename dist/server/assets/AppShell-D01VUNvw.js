@@ -28,7 +28,7 @@ function useTheme() {
 function AppShell({ children }) {
   const { location } = useRouterState();
   const navigate = useNavigate();
-  const isHome = location.pathname === "/";
+  const isHome = location.pathname === "/app";
   const { theme, toggle } = useTheme();
   async function handleSignOut() {
     await signOut();
@@ -36,7 +36,7 @@ function AppShell({ children }) {
   }
   return /* @__PURE__ */ jsxs("div", { className: "min-h-screen bg-gradient-soft", children: [
     /* @__PURE__ */ jsx("header", { className: "sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6", children: [
-      /* @__PURE__ */ jsx(Link, { to: "/", className: "flex items-center group", children: /* @__PURE__ */ jsx(
+      /* @__PURE__ */ jsx(Link, { to: "/app", className: "flex items-center group", children: /* @__PURE__ */ jsx(
         "img",
         {
           src: "/logo-niver.png",
@@ -45,7 +45,7 @@ function AppShell({ children }) {
         }
       ) }),
       /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-        !isHome ? /* @__PURE__ */ jsxs(Link, { to: "/", className: "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors", children: [
+        !isHome ? /* @__PURE__ */ jsxs(Link, { to: "/app", className: "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors", children: [
           /* @__PURE__ */ jsx(Home, { className: "h-4 w-4" }),
           " Festas"
         ] }) : /* @__PURE__ */ jsxs(Link, { to: "/event/new", className: "inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow", children: [

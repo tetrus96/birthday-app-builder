@@ -135,11 +135,11 @@ function RootComponent() {
   const { queryClient } = Route$7.useRouteContext();
   return /* @__PURE__ */ jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsx(Outlet, {}) });
 }
-const $$splitComponentImporter$6 = () => import("./plans-DGmqpGsd.js");
+const $$splitComponentImporter$6 = () => import("./plans-D4TyS1wd.js");
 const Route$6 = createFileRoute("/plans")({
   component: lazyRouteComponent($$splitComponentImporter$6, "component")
 });
-const $$splitComponentImporter$5 = () => import("./auth-B4uK1JMV.js");
+const $$splitComponentImporter$5 = () => import("./auth-C1x1-FBm.js");
 const searchSchema = z.object({
   redirect: z.string().optional(),
   invite: z.string().optional()
@@ -148,23 +148,23 @@ const Route$5 = createFileRoute("/auth")({
   validateSearch: searchSchema,
   component: lazyRouteComponent($$splitComponentImporter$5, "component")
 });
-const $$splitComponentImporter$4 = () => import("./index-B_rHMW-n.js");
+const $$splitComponentImporter$4 = () => import("./index-Bh1lte_r.js");
 const Route$4 = createFileRoute("/")({
   component: lazyRouteComponent($$splitComponentImporter$4, "component")
 });
-const $$splitComponentImporter$3 = () => import("./invite._token-hvIUepGJ.js");
+const $$splitComponentImporter$3 = () => import("./invite._token-CV7PfY0D.js");
 const Route$3 = createFileRoute("/invite/$token")({
   component: lazyRouteComponent($$splitComponentImporter$3, "component")
 });
-const $$splitComponentImporter$2 = () => import("./event.new-B9ldFhBu.js");
+const $$splitComponentImporter$2 = () => import("./event.new-BwKcOQX8.js");
 const Route$2 = createFileRoute("/event/new")({
   component: lazyRouteComponent($$splitComponentImporter$2, "component")
 });
-const $$splitComponentImporter$1 = () => import("./event._eventId-DdUK9_5h.js");
+const $$splitComponentImporter$1 = () => import("./event._eventId-BiKeJ7q5.js");
 const Route$1 = createFileRoute("/event/$eventId")({
   component: lazyRouteComponent($$splitComponentImporter$1, "component")
 });
-const $$splitComponentImporter = () => import("./confirm._token-WeMqbPk-.js");
+const $$splitComponentImporter = () => import("./confirm._token-YwNXFfQO.js");
 const Route = createFileRoute("/confirm/$token")({
   component: lazyRouteComponent($$splitComponentImporter, "component")
 });

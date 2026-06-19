@@ -1,761 +1,1848 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Niver — Organize seu evento com inteligência e estilo</title>
-  <meta name="description" content="O app que transforma a organização da sua festa em algo simples, elegante e sem estresse. Lista de convidados, confirmações automáticas e controle de presenças no dia do evento." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Niver</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="/site.webmanifest?v=7" />
+
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.ico?v=7" />
+
+    <link
+        rel="icon"
+        type="image/png"
+        sizes="192x192"
+        href="/maskable-icon-192.png?v=7" />
+
+    <link
+        rel="icon"
+        type="image/png"
+        sizes="512x512"
+        href="/maskable-icon-512.png?v=7" />
+
+    <link
+        rel="apple-touch-icon"
+        sizes="180x180"
+        href="/apple-touch-icon.png?v=7" />
+
+    <!-- Android -->
+    <meta name="theme-color" content="#7c3aed" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- App -->
+    <meta name="application-name" content="Niver" />
+    <meta name="apple-mobile-web-app-title" content="Niver" />
+
+    <!-- iPhone -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        :root {
+            --purple: #7C3AED;
+            --purple-lt: #EDE9FE;
+            --purple-mid: #A78BFA;
+            --teal: #0D9488;
+            --teal-lt: #CCFBF1;
+            --pink: #EC4899;
+            --pink-lt: #FCE7F3;
+            --amber: #F59E0B;
+            --dark: #18181B;
+            --dark2: #27272A;
+            --mid: #52525B;
+            --muted: #A1A1AA;
+            --border: #E4E4E7;
+            --white: #FFFFFF;
+            --bg: #FAFAF9;
+            --radius: 20px;
+            --r-sm: 12px
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            line-height: 1.15
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5vw;
+            height: 64px;
+            background: rgba(250, 250, 249, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            text-decoration: none
+        }
+
+        .logo-text {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            font-size: 24px;
+            color: var(--dark);
+            display: inline-flex;
+            align-items: center;
+            letter-spacing: -0.5px;
+            line-height: 1
+        }
+
+        .logo-candle {
+            display: inline-flex;
+            align-items: flex-end;
+            margin: 0 0px 0 1px;
+            position: relative;
+            top: 1px
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--mid);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--purple)
+        }
+
+        .nav-cta {
+            background: var(--purple);
+            color: white;
+            border: none;
+            border-radius: 99px;
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            text-decoration: none;
+            transition: background .2s, transform .15s
+        }
+
+        .nav-cta:hover {
+            background: #6D28D9;
+            transform: translateY(-1px)
+        }
+
+        @media(max-width:768px) {
+            .nav-links {
+                display: none
+            }
+        }
+
+        .hero {
+            min-height: 100vh;
+            padding: 120px 5vw 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse 70% 60% at 80% 40%, rgba(124, 58, 237, 0.08) 0%, transparent 60%), radial-gradient(ellipse 50% 50% at 20% 80%, rgba(236, 72, 153, 0.07) 0%, transparent 60%), radial-gradient(ellipse 40% 40% at 60% 10%, rgba(13, 148, 136, 0.06) 0%, transparent 60%)
+        }
+
+        .hero-dots {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background-image: radial-gradient(circle, #d4d4d8 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: .35;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent)
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 1;
+            max-width: 560px
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--purple-lt);
+            color: var(--purple);
+            border: 1px solid #C4B5FD;
+            border-radius: 99px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 28px
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--purple);
+            animation: pulse 2s infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        h1 {
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            margin-bottom: 20px
+        }
+
+        .hero-em {
+            background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .hero-sub {
+            font-size: 18px;
+            color: var(--mid);
+            max-width: 440px;
+            line-height: 1.65;
+            margin-bottom: 36px
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            color: white;
+            border: none;
+            border-radius: 99px;
+            padding: 15px 32px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, .3);
+            transition: transform .2s, box-shadow .2s
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(124, 58, 237, .4)
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--dark);
+            border: 1.5px solid var(--border);
+            border-radius: 99px;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: border-color .2s, transform .2s
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--purple);
+            transform: translateY(-2px)
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 48px;
+            flex-wrap: wrap
+        }
+
+        .hero-stat-num {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 28px;
+            font-weight: 800
+        }
+
+        .hero-stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .hero-stat+.hero-stat {
+            border-left: 1px solid var(--border);
+            padding-left: 32px
+        }
+
+        .hero-right {
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0
+        }
+
+        .phone-wrap {
+            position: relative;
+            width: 280px
+        }
+
+        .phone-shell {
+            width: 280px;
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, .18), 0 0 0 8px rgba(124, 58, 237, .08);
+            background: white;
+            border: 1.5px solid rgba(124, 58, 237, .15)
+        }
+
+        .phone-notch {
+            height: 40px;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .phone-notch-pill {
+            width: 60px;
+            height: 14px;
+            background: #000;
+            border-radius: 7px
+        }
+
+        .phone-screen {
+            padding: 20px 16px 24px
+        }
+
+        .phone-app-header {
+            background: linear-gradient(135deg, var(--purple), #9333EA);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            color: white
+        }
+
+        .phone-app-title {
+            font-family: 'Bricolage Grotesque';
+            font-size: 15px;
+            font-weight: 700
+        }
+
+        .phone-app-sub {
+            font-size: 11px;
+            opacity: .75;
+            margin-top: 2px
+        }
+
+        .phone-app-stats {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px
+        }
+
+        .phone-stat-card {
+            flex: 1;
+            background: rgba(255, 255, 255, .18);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center
+        }
+
+        .phone-stat-n {
+            font-weight: 700;
+            font-size: 18px
+        }
+
+        .phone-stat-l {
+            font-size: 9px;
+            opacity: .75;
+            margin-top: 1px
+        }
+
+        .guest-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .05)
+        }
+
+        .g-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Bricolage Grotesque';
+            flex-shrink: 0
+        }
+
+        .g-name {
+            font-size: 12px;
+            font-weight: 500
+        }
+
+        .g-sub {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 1px
+        }
+
+        .g-badge {
+            margin-left: auto;
+            font-size: 9px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 99px
+        }
+
+        .badge-conf {
+            background: #D1FAE5;
+            color: #065F46
+        }
+
+        .badge-pend {
+            background: #FEF3C7;
+            color: #92400E
+        }
+
+        .badge-mae {
+            background: #EDE9FE;
+            color: #5B21B6
+        }
+
+        .badge-pai {
+            background: #DBEAFE;
+            color: #1E40AF
+        }
+
+        .floating-card {
+            position: absolute;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .14);
+            padding: 12px 14px;
+            border: 1px solid var(--border)
+        }
+
+        .fc-top {
+            top: -20px;
+            right: -50px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .fc-bottom {
+            bottom: 60px;
+            left: -60px
+        }
+
+        .fc-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px
+        }
+
+        .fc-text {
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        .fc-sub {
+            font-size: 10px;
+            color: var(--muted)
+        }
+
+        .fc-big {
+            font-family: 'Bricolage Grotesque';
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--purple)
+        }
+
+        @media(max-width:900px) {
+            .hero-right {
+                display: none
+            }
+        }
+
+        @media(max-width:600px) {
+            .hero {
+                padding-top: 100px
+            }
+
+            .hero-stat+.hero-stat {
+                border-left: none;
+                padding-left: 0
+            }
+        }
+
+        section {
+            padding: 100px 5vw
+        }
+
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            color: var(--purple)
+        }
+
+        .section-tag::before {
+            content: '';
+            width: 20px;
+            height: 2px;
+            background: var(--purple);
+            border-radius: 2px
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: -.02em;
+            margin-bottom: 16px
+        }
+
+        .section-sub {
+            font-size: 17px;
+            color: var(--mid);
+            max-width: 520px;
+            line-height: 1.65
+        }
+
+        .centered {
+            text-align: center
+        }
+
+        .centered .section-sub {
+            margin: 0 auto
+        }
+
+        .centered .section-tag {
+            justify-content: center
+        }
+
+        .centered .section-tag::before {
+            display: none
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 56px
+        }
+
+        .feat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+            transition: transform .25s, box-shadow .25s, border-color .25s
+        }
+
+        .feat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, .08);
+            border-color: var(--purple-mid)
+        }
+
+        .feat-card.wide {
+            grid-column: span 2
+        }
+
+        @media(max-width:700px) {
+            .feat-card.wide {
+                grid-column: span 1
+            }
+        }
+
+        .feat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 18px
+        }
+
+        .fi-purple {
+            background: var(--purple-lt)
+        }
+
+        .fi-teal {
+            background: var(--teal-lt)
+        }
+
+        .fi-pink {
+            background: var(--pink-lt)
+        }
+
+        .fi-amber {
+            background: #FEF3C7
+        }
+
+        .feat-title {
+            font-family: 'Bricolage Grotesque';
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .feat-desc {
+            font-size: 14px;
+            color: var(--mid);
+            line-height: 1.6
+        }
+
+        .feat-accent {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            opacity: .06;
+            transform: translate(25%, 25%)
+        }
+
+        .feat-pill {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 99px
+        }
+
+        .pill-purple {
+            background: var(--purple-lt);
+            color: var(--purple)
+        }
+
+        .pill-teal {
+            background: var(--teal-lt);
+            color: var(--teal)
+        }
+
+        .pill-pink {
+            background: var(--pink-lt);
+            color: var(--pink)
+        }
+
+        .pill-amber {
+            background: #FEF3C7;
+            color: #92400E
+        }
+
+        .how {
+            background: var(--dark);
+            color: white
+        }
+
+        .how .section-tag {
+            color: var(--purple-mid)
+        }
+
+        .how .section-tag::before {
+            background: var(--purple-mid)
+        }
+
+        .how .section-title {
+            color: white
+        }
+
+        .how .section-sub {
+            color: #A1A1AA
+        }
+
+        .steps {
+            display: flex;
+            gap: 0;
+            margin-top: 60px;
+            position: relative;
+            flex-wrap: wrap
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 48px;
+            right: 24px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--purple), var(--pink));
+            opacity: .25
+        }
+
+        @media(max-width:700px) {
+            .steps::before {
+                display: none
+            }
+        }
+
+        .step-item {
+            flex: 1;
+            min-width: 200px;
+            padding: 0 24px 0 0;
+            position: relative
+        }
+
+        .step-num {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bricolage Grotesque';
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            color: white;
+            box-shadow: 0 0 0 6px rgba(124, 58, 237, .15)
+        }
+
+        .step-title {
+            font-family: 'Bricolage Grotesque';
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: white
+        }
+
+        .step-desc {
+            font-size: 14px;
+            color: #71717A;
+            line-height: 1.6
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 56px;
+            align-items: start
+        }
+
+        .plan-card {
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            background: white;
+            position: relative;
+            transition: transform .25s, box-shadow .25s
+        }
+
+        .plan-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, .08)
+        }
+
+        .plan-card.featured {
+            border-color: var(--purple);
+            background: linear-gradient(160deg, var(--purple) 0%, #6D28D9 100%);
+            color: white;
+            transform: scale(1.03)
+        }
+
+        .plan-card.featured:hover {
+            transform: scale(1.03) translateY(-4px);
+            box-shadow: 0 20px 60px rgba(124, 58, 237, .35)
+        }
+
+        .plan-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--amber), #F97316);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 99px;
+            white-space: nowrap
+        }
+
+        .plan-name {
+            font-family: 'Bricolage Grotesque';
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .plan-price {
+            font-family: 'Bricolage Grotesque';
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1
+        }
+
+        .plan-price-note {
+            font-size: 13px;
+            opacity: .65;
+            margin-top: 4px
+        }
+
+        .plan-sep {
+            height: 1px;
+            background: rgba(0, 0, 0, .08);
+            margin: 20px 0
+        }
+
+        .plan-card.featured .plan-sep {
+            background: rgba(255, 255, 255, .2)
+        }
+
+        .plan-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 14px;
+            margin-bottom: 10px
+        }
+
+        .plan-feature-check {
+            color: var(--teal);
+            font-size: 16px;
+            margin-top: 1px;
+            flex-shrink: 0
+        }
+
+        .plan-card.featured .plan-feature-check {
+            color: #5EEAD4
+        }
+
+        .plan-card.featured .plan-feature {
+            color: rgba(255, 255, 255, .9)
+        }
+
+        .plan-btn {
+            width: 100%;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            border: none;
+            margin-top: 8px;
+            transition: transform .15s, opacity .15s
+        }
+
+        .plan-btn:hover {
+            transform: translateY(-1px);
+            opacity: .9
+        }
+
+        .plan-btn-light {
+            background: var(--purple-lt);
+            color: var(--purple)
+        }
+
+        .plan-btn-primary {
+            background: white;
+            color: var(--purple)
+        }
+
+        .plan-btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--dark)
+        }
+
+        .testimonials-bg {
+            background: linear-gradient(160deg, #F5F3FF 0%, #FDF2F8 100%)
+        }
+
+        .testimonials-track-wrap {
+            overflow: hidden;
+            margin-top: 52px
+        }
+
+        .testimonials-track {
+            display: flex;
+            gap: 18px;
+            animation: scroll 38s linear infinite;
+            width: max-content
+        }
+
+        .testimonials-track:hover {
+            animation-play-state: paused
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0)
+            }
+
+            100% {
+                transform: translateX(-50%)
+            }
+        }
+
+        .testi-card {
+            width: 300px;
+            flex-shrink: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, .04)
+        }
+
+        .testi-stars {
+            color: var(--amber);
+            font-size: 13px;
+            margin-bottom: 10px;
+            letter-spacing: 2px
+        }
+
+        .testi-text {
+            font-size: 14px;
+            color: var(--dark);
+            line-height: 1.65;
+            margin-bottom: 16px;
+            font-style: italic
+        }
+
+        .testi-author {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .testi-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Bricolage Grotesque'
+        }
+
+        .testi-name {
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .testi-role {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, var(--purple) 0%, #7C3AED 40%, var(--pink) 100%);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(255, 255, 255, .07) 1px, transparent 1px);
+            background-size: 28px 28px
+        }
+
+        .cta-section h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 16px
+        }
+
+        .cta-section p {
+            font-size: 17px;
+            opacity: .85;
+            position: relative;
+            z-index: 1;
+            max-width: 480px;
+            margin: 0 auto 36px
+        }
+
+        .cta-actions {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--purple);
+            border-radius: 99px;
+            padding: 15px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform .2s, box-shadow .2s;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .15)
+        }
+
+        .btn-white:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .2)
+        }
+
+        .btn-outline-white {
+            background: transparent;
+            color: white;
+            border: 1.5px solid rgba(255, 255, 255, .5);
+            border-radius: 99px;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: border-color .2s, background .2s
+        }
+
+        .btn-outline-white:hover {
+            border-color: white;
+            background: rgba(255, 255, 255, .1)
+        }
+
+        .cta-note {
+            margin-top: 20px;
+            font-size: 13px;
+            opacity: .65;
+            position: relative;
+            z-index: 1
+        }
+
+        footer {
+            background: var(--dark);
+            color: #71717A;
+            padding: 56px 5vw 32px
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 48px
+        }
+
+        @media(max-width:768px) {
+            .footer-top {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:480px) {
+            .footer-top {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px
+        }
+
+        .footer-logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bricolage Grotesque';
+            font-weight: 800;
+            font-size: 16px;
+            color: white
+        }
+
+        .footer-logo-text {
+            font-family: 'Bricolage Grotesque';
+            font-weight: 700;
+            font-size: 18px;
+            color: white
+        }
+
+        .footer-desc {
+            font-size: 14px;
+            line-height: 1.65;
+            max-width: 280px
+        }
+
+        .footer-col-title {
+            font-family: 'Bricolage Grotesque';
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 16px
+        }
+
+        .footer-link {
+            display: block;
+            font-size: 13px;
+            color: #71717A;
+            text-decoration: none;
+            margin-bottom: 10px;
+            transition: color .2s
+        }
+
+        .footer-link:hover {
+            color: var(--purple-mid)
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #3F3F46;
+            padding-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px
+        }
+
+        .footer-bottom-text {
+            font-size: 13px
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            gap: 20px
+        }
+
+        .footer-bottom-links a {
+            font-size: 12px;
+            color: #71717A;
+            text-decoration: none
+        }
+
+        .footer-bottom-links a:hover {
+            color: white
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity .6s ease, transform .6s ease
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        .fade-up-d1 {
+            transition-delay: .1s
+        }
+
+        .fade-up-d2 {
+            transition-delay: .2s
+        }
+
+        .fade-up-d3 {
+            transition-delay: .3s
+        }
+
+        .fade-up-d4 {
+            transition-delay: .4s
+        }
+
+        .divider-logos {
+            padding: 40px 5vw;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            text-align: center
+        }
+
+        .divider-logos p {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            margin-bottom: 20px
+        }
+
+        .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            opacity: .4;
+            filter: grayscale(1)
+        }
+
+        .logo-chip {
+            font-family: 'Bricolage Grotesque';
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark)
+        }
+    </style>
 </head>
+
 <body>
 
-  <!-- ══════════════════════════ NAV ══════════════════════════ -->
-  <nav id="navbar">
-    <div class="nav-inner">
-      <a class="nav-logo" href="#"><img src="logo.png" alt="Niver" class="logo-img" /></a>
-      <ul class="nav-links">
-        <li><a href="#beneficios">Benefícios</a></li>
-        <li><a href="#como-funciona">Como Funciona</a></li>
-        <li><a href="#depoimentos">Depoimentos</a></li>
-        <li><a href="#precos">Preços</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-      <a id="nav-cta" class="btn btn-primary btn-sm" href="#precos">Começar Grátis</a>
-      <button class="hamburger" id="hamburger" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ══════════════════════════ HERO ══════════════════════════ -->
-  <section id="hero">
-    <div class="hero-bg">
-      <div class="hero-orb orb-1"></div>
-      <div class="hero-orb orb-2"></div>
-      <div class="hero-orb orb-3"></div>
-    </div>
-    <div class="confetti-container" id="confettiContainer"></div>
-
-    <div class="container hero-content">
-      <div class="hero-badge">
-        <span class="badge-dot"></span>
-        Mais de 12.000 eventos organizados
-      </div>
-      <h1 class="hero-headline">
-        Chega de planilha.<br/>
-        Sua festa merece<br/>
-        <span class="gradient-text">mais inteligência.</span>
-      </h1>
-      <p class="hero-sub">
-        O <strong>Niver</strong> é o app que transforma a bagunça da lista de convidados em uma experiência fluida — confirmações automáticas, registro de presença e controle total na palma da sua mão.
-      </p>
-      <div class="hero-actions">
-        <a id="hero-cta-primary" class="btn btn-primary btn-lg" href="#precos">
-          Começar Grátis Agora
-          <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+    <nav>
+        <a class="nav-logo" href="#">
+            <span class="logo-text">N<span class="logo-candle">
+                    <svg width="11" height="28" viewBox="0 0 11 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- chama -->
+                        <ellipse cx="5.5" cy="3.5" rx="3" ry="4" fill="#F59E0B" />
+                        <ellipse cx="5.5" cy="4.5" rx="1.6" ry="2.6" fill="#FDE68A" />
+                        <!-- mecha -->
+                        <line x1="5.5" y1="7.5" x2="5.5" y2="9" stroke="#78716C" stroke-width="1"
+                            stroke-linecap="round" />
+                        <!-- corpo da vela -->
+                        <rect x="2" y="9" width="7" height="14" rx="3" fill="url(#cg)" />
+                        <!-- listras -->
+                        <rect x="2" y="13" width="7" height="1" rx="0.5" fill="white" opacity="0.35" />
+                        <rect x="2" y="16.5" width="7" height="1" rx="0.5" fill="white" opacity="0.35" />
+                        <!-- base -->
+                        <rect x="0.5" y="22.5" width="10" height="3" rx="1.5" fill="#6D28D9" />
+                        <defs>
+                            <linearGradient id="cg" x1="2" y1="9" x2="9" y2="23" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#A78BFA" />
+                                <stop offset="100%" stop-color="#7C3AED" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </span>ver</span>
         </a>
-        <a id="hero-cta-secondary" class="btn btn-ghost btn-lg" href="#como-funciona">
-          Ver como funciona
-        </a>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-item">
-          <span class="stat-number">12k+</span>
-          <span class="stat-label">Eventos criados</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-number">98%</span>
-          <span class="stat-label">Satisfação</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-number">4.9★</span>
-          <span class="stat-label">Avaliação média</span>
-        </div>
-      </div>
-    </div>
+        <ul class="nav-links">
+            <li><a href="#funcionalidades">Funcionalidades</a></li>
+            <li><a href="#como-funciona">Como funciona</a></li>
+            <li><a href="#precos">Preços</a></li>
+        </ul>
+        <a class="nav-cta" href="/app">Começar grátis →</a>
+    </nav>
 
-    <div class="hero-visual">
-      <div class="phone-wrapper">
-        <div class="iphone-mockup">
-          <div class="iphone-screen">
-            <img src="screen-resumo.png"
-                 alt="App Niver — Tela de resumo do evento" class="hero-phone-img real-screen" loading="eager" />
-          </div>
-        </div>
-        <div class="float-card card-1">
-          <span class="card-icon">✅</span>
-          <div>
-            <div class="card-title">43 confirmados!</div>
-            <div class="card-sub">Hakuna Matata • agora</div>
-          </div>
-        </div>
-        <div class="float-card card-2">
-          <span class="card-icon">🎯</span>
-          <div>
-            <div class="card-title">68 / 68</div>
-            <div class="card-sub">convidados no total</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ LOGOS / PROVA ══════════════════════ -->
-  <section id="social-proof-bar">
-    <div class="container">
-      <p class="proof-label">Usado e adorado por organizadores de:</p>
-      <div class="logos-row">
-        <span class="logo-tag">🎂 Aniversários</span>
-        <span class="logo-tag">💍 Casamentos</span>
-        <span class="logo-tag">🎓 Formaturas</span>
-        <span class="logo-tag">🏢 Eventos Corporativos</span>
-        <span class="logo-tag">🎉 Confraternizações</span>
-        <span class="logo-tag">👶 Chás de Bebê</span>
-        <span class="logo-tag">🎭 Festas Temáticas</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ PROBLEMA → SOLUÇÃO ══════════════════ -->
-  <section id="problema">
-    <div class="container">
-      <div class="section-label">O problema que você conhece</div>
-      <h2 class="section-title">Organizar uma festa <span class="gradient-text">não deveria ser um caos.</span></h2>
-      <div class="problem-grid">
-        <div class="problem-card">
-          <div class="problem-icon">📋</div>
-          <h3>Planilhas que ninguém entende</h3>
-          <p>Quem confirmou? Quem cancelou? Quem você esqueceu de perguntar? Tudo perdido em abas sem fim.</p>
-        </div>
-        <div class="problem-card">
-          <div class="problem-icon">💬</div>
-          <h3>Mensagens no WhatsApp sem controle</h3>
-          <p>Confirmações espalhadas em grupos, conversas individuais e capturas de tela que você nunca encontra.</p>
-        </div>
-        <div class="problem-card">
-          <div class="problem-icon">😰</div>
-          <h3>Estresse na entrada do evento</h3>
-          <p>Fila, confusão, nomes escritos errado, pessoas que "achavam que podiam levar um convidado extra".</p>
-        </div>
-      </div>
-      <div class="arrow-down">↓</div>
-      <div class="solution-badge">✨ Com o Niver, isso acaba.</div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ BENEFÍCIOS ══════════════════════ -->
-  <section id="beneficios">
-    <div class="container">
-      <div class="section-label">Benefícios</div>
-      <h2 class="section-title">Tudo que você precisa,<br/><span class="gradient-text">num só lugar.</span></h2>
-      <p class="section-sub">Criado para quem quer celebrar sem stress — seja uma festa íntima de 20 pessoas ou um evento corporativo com 500.</p>
-
-      <div class="benefits-grid">
-        <div class="benefit-card featured-card">
-          <div class="benefit-icon-wrap">
-            <div class="benefit-icon">📋</div>
-          </div>
-          <h3>Lista de Convidados Inteligente</h3>
-          <p>Adicione convidados individualmente ou importe do Excel. Organize por grupos, mesas ou categorias. Busca instantânea mesmo com 500+ nomes.</p>
-          <div class="benefit-tag">⚡ Importação em 1 clique</div>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-icon-wrap">
-            <div class="benefit-icon">✅</div>
-          </div>
-          <h3>Confirmações Automáticas</h3>
-          <p>Envie convites com link de confirmação pelo WhatsApp ou e-mail. O app atualiza o status automaticamente — sem precisar perguntar um por um.</p>
-          <div class="benefit-tag">🔗 Link personalizado</div>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-icon-wrap">
-            <div class="benefit-icon">📋</div>
-          </div>
-          <h3>Registro de Presença no Dia</h3>
-          <p>No dia do evento, marque quem chegou diretamente na lista de convidados. Veja em tempo real quantos adultos e crianças estão presentes — e o percentual de comparecimento.</p>
-          <div class="benefit-tag">📊 Presença em tempo real</div>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-icon-wrap">
-            <div class="benefit-icon">📊</div>
-          </div>
-          <h3>Dashboard em Tempo Real</h3>
-          <p>Veja de forma visual quantos confirmaram, recusaram, ainda não responderam — e acompanhe as entradas ao vivo durante o evento.</p>
-          <div class="benefit-tag">📡 Atualização em tempo real</div>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-icon-wrap">
-            <div class="benefit-icon">👥</div>
-          </div>
-          <h3>Múltiplos Organizadores</h3>
-          <p>Adicione cônjuge, sócio ou cerimonialista como co-organizador. Todos acessam e atualizam a lista em tempo real, do próprio celular.</p>
-          <div class="benefit-tag">👫 Colaboração em equipe</div>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-icon-wrap">
-            <div class="benefit-icon">🎨</div>
-          </div>
-          <h3>Convites Personalizados</h3>
-          <p>Crie convites digitais com sua identidade visual — foto, cores e texto personalizados. Compartilhe pelo WhatsApp, Instagram ou e-mail.</p>
-          <div class="benefit-tag">🎨 Templates prontos</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ COMO FUNCIONA ══════════════════════ -->
-  <section id="como-funciona">
-    <div class="container">
-      <div class="section-label">Como Funciona</div>
-      <h2 class="section-title">Do caos à celebração<br/><span class="gradient-text">em 3 passos simples.</span></h2>
-
-      <div class="steps-wrapper">
-        <div class="step-card">
-          <div class="step-num">01</div>
-          <div class="step-content">
-            <h3>Crie seu evento em 2 minutos</h3>
-            <p>Nome, data, local, número de vagas — pronto. Você já tem seu evento configurado e pronto para receber convidados. Pode criar quantos eventos quiser.</p>
-            <ul class="step-checklist">
-              <li>✓ Foto de capa personalizada</li>
-              <li>✓ Informações detalhadas do local</li>
-              <li>✓ Limite de vagas configurável</li>
-            </ul>
-          </div>
-          <div class="step-visual step-v1">
-            <div class="mock-screen">
-              <div class="mock-field"></div>
-              <div class="mock-field short"></div>
-              <div class="mock-field medium"></div>
-              <div class="mock-btn">Criar Evento ✓</div>
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-dots"></div>
+        <div class="hero-left">
+            <div class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                A ferramenta que faltava para buffets e organizadores
             </div>
-          </div>
-        </div>
-
-        <div class="step-connector"></div>
-
-        <div class="step-card reverse">
-          <div class="step-num">02</div>
-          <div class="step-content">
-            <h3>Convide e colete confirmações</h3>
-            <p>Compartilhe o link do evento direto no WhatsApp ou pelo convite digital. Cada convidado confirma ou recusa com um toque — e você vê tudo atualizado na hora.</p>
-            <ul class="step-checklist">
-              <li>✓ Link de confirmação único</li>
-              <li>✓ Lembretes automáticos</li>
-              <li>✓ Notificação a cada confirmação</li>
-            </ul>
-          </div>
-          <div class="step-visual step-v2">
-            <div class="mock-screen">
-              <div class="mock-invite-card">
-                <div class="mock-invite-title">🎉 Você está convidado!</div>
-                <div class="mock-invite-sub">Aniversário da Ana • 15 Jul</div>
-                <div class="mock-invite-btns">
-                  <div class="mock-accept">✓ Confirmar</div>
-                  <div class="mock-decline">✗ Recusar</div>
+            <h1>Organize festas de aniversário <span class="hero-em">sem estresse</span></h1>
+            <p class="hero-sub">Cadastre famílias completas, calcule lembranças automaticamente e faça a chamada no dia
+                da festa — tudo em um só lugar.</p>
+            <div class="hero-actions">
+                <a class="btn-primary" href="/app">Começar grátis →</a>
+                <a class="btn-secondary" href="#funcionalidades">Ver funcionalidades</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-num">100%</div>
+                    <div class="hero-stat-label">Focado em aniversários</div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="step-connector"></div>
-
-        <div class="step-card">
-          <div class="step-num">03</div>
-          <div class="step-content">
-            <h3>Marque presenças e acompanhe excedentes</h3>
-            <p>No dia do evento, marque quem chegou diretamente pelo app. Acompanhe adultos e crianças presentes, veja o percentual de comparecimento e calcule automaticamente excedentes — quem foi além do limite contratado.</p>
-            <ul class="step-checklist">
-              <li>✓ Marcar presença com um toque</li>
-              <li>✓ Percentual de comparecimento ao vivo</li>
-              <li>✓ Cálculo automático de excedentes</li>
-            </ul>
-          </div>
-          <div class="step-visual step-v3">
-            <div class="mock-screen">
-              <div class="mock-presence">
-                <div class="mock-presence-bar">
-                  <div class="mock-presence-fill"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-num">R$ 0</div>
+                    <div class="hero-stat-label">Para começar</div>
                 </div>
-                <div class="mock-presence-label">91% presentes</div>
-                <div class="mock-presence-counts">
-                  <span>39 adultos</span>
-                  <span>23 crianças</span>
+                <div class="hero-stat">
+                    <div class="hero-stat-num">5 min</div>
+                    <div class="hero-stat-label">Para criar seu evento</div>
                 </div>
-              </div>
-              <div class="mock-success">✅ 62 presentes de 68</div>
             </div>
-          </div>
         </div>
-      </div>
+        <div class="hero-right">
+            <div class="phone-wrap">
+                <div class="floating-card fc-top">
+                    <div class="fc-icon">🎉</div>
+                    <div>
+                        <div class="fc-text">Ana confirmada!</div>
+                        <div class="fc-sub">+ 2 crianças</div>
+                    </div>
+                </div>
+                <div class="phone-shell">
+                    <div class="phone-notch">
+                        <div class="phone-notch-pill"></div>
+                    </div>
+                    <div class="phone-screen">
+                        <div class="phone-app-header">
+                            <div class="phone-app-title">🎂 Festa da Sofia</div>
+                            <div class="phone-app-sub">12 de julho · Buffet Encantado</div>
+                            <div class="phone-app-stats">
+                                <div class="phone-stat-card">
+                                    <div class="phone-stat-n">24</div>
+                                    <div class="phone-stat-l">Adultos</div>
+                                </div>
+                                <div class="phone-stat-card">
+                                    <div class="phone-stat-n">18</div>
+                                    <div class="phone-stat-l">Crianças</div>
+                                </div>
+                                <div class="phone-stat-card">
+                                    <div class="phone-stat-n">21</div>
+                                    <div class="phone-stat-l">Lembranças</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="guest-row">
+                            <div class="g-avatar" style="background:#EDE9FE;color:#5B21B6">Â</div>
+                            <div>
+                                <div class="g-name">Ágata Lima</div>
+                                <div class="g-sub">• 2 crianças</div>
+                            </div>
+                            <span class="g-badge badge-mae">MÃE</span>
+                            <span class="g-badge badge-conf">✓</span>
+                        </div>
+                        <div class="guest-row">
+                            <div class="g-avatar" style="background:#DBEAFE;color:#1E40AF">C</div>
+                            <div>
+                                <div class="g-name">Carlos Neves</div>
+                                <div class="g-sub">• 1 criança</div>
+                            </div>
+                            <span class="g-badge badge-pai">PAI</span>
+                            <span class="g-badge badge-pend">⏳</span>
+                        </div>
+                        <div class="guest-row">
+                            <div class="g-avatar" style="background:#CCFBF1;color:#0F766E">F</div>
+                            <div>
+                                <div class="g-name">Flávia Rocha</div>
+                                <div class="g-sub">• 2 crianças</div>
+                            </div>
+                            <span class="g-badge badge-mae">MÃE</span>
+                            <span class="g-badge badge-conf">✓</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="floating-card fc-bottom">
+                    <div class="fc-big">21</div>
+                    <div class="fc-sub">lembranças calculadas</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider-logos">
+        <p>Funciona junto com as ferramentas que você já usa</p>
+        <div class="logo-row">
+            <span class="logo-chip">WhatsApp</span>
+            <span class="logo-chip">Google</span>
+            <span class="logo-chip">Stripe</span>
+            <span class="logo-chip">Supabase</span>
+            <span class="logo-chip">Netlify</span>
+        </div>
     </div>
-  </section>
 
-  <!-- ══════════════════════ DEMO VISUAL ══════════════════════ -->
-  <section id="demo-visual">
-    <div class="container">
-      <div class="section-label">Telas Reais do App</div>
-      <h2 class="section-title">O que você vê é<br/><span class="gradient-text">o que você usa.</span></h2>
-      <p class="section-sub" style="margin-left:auto;margin-right:auto;text-align:center;">Sem mockups bonitos que não existem. Essas são as telas reais do Niver — o app que já está funcionando.</p>
-
-      <div class="screens-carousel" id="screensCarousel">
-        <div class="screens-track" id="screensTrack">
-
-          <div class="screen-slide">
-            <div class="screen-frame">
-              <img src="screen-resumo.png" alt="Tela de resumo — confirmados, pendentes e não vão" loading="lazy" />
-            </div>
-            <div class="screen-label">
-              <div class="screen-label-icon">📊</div>
-              <div>
-                <div class="screen-label-title">Resumo em tempo real</div>
-                <div class="screen-label-sub">Confirmados, pendentes, não vão — tudo numa tela só</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="screen-slide">
-            <div class="screen-frame">
-              <img src="screen-convidados.png" alt="Tela de lista de convidados com busca e filtros" loading="lazy" />
-            </div>
-            <div class="screen-label">
-              <div class="screen-label-icon">👥</div>
-              <div>
-                <div class="screen-label-title">Lista de convidados</div>
-                <div class="screen-label-sub">Busca, filtros e status de confirmação para cada um</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="screen-slide">
-            <div class="screen-frame">
-              <img src="screen-excedentes.png" alt="Tela de excedentes com cálculo automático de cobranças" loading="lazy" />
-            </div>
-            <div class="screen-label">
-              <div class="screen-label-icon">💰</div>
-              <div>
-                <div class="screen-label-title">Controle de excedentes</div>
-                <div class="screen-label-sub">Cálculo automático de adultos e crianças além do limite</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="screen-slide">
-            <div class="screen-frame">
-              <img src="screen-ajustes.png" alt="Tela de ajustes e configuração do evento" loading="lazy" />
-            </div>
-            <div class="screen-label">
-              <div class="screen-label-icon">⚙️</div>
-              <div>
-                <div class="screen-label-title">Configuração do evento</div>
-                <div class="screen-label-sub">Nome, data, horário, local e aniversariante em segundos</div>
-              </div>
-            </div>
-          </div>
-
+    <section id="funcionalidades">
+        <div class="centered fade-up">
+            <div class="section-tag">Funcionalidades</div>
+            <h2 class="section-title">Tudo que você precisa,<br>nada que você não precisa</h2>
+            <p class="section-sub">Feito especificamente para quem organiza festas de aniversário infantil — não uma
+                ferramenta genérica adaptada às pressas.</p>
         </div>
-
-        <!-- Navigation -->
-        <button class="carousel-btn carousel-prev" id="carouselPrev" aria-label="Anterior">&#8592;</button>
-        <button class="carousel-btn carousel-next" id="carouselNext" aria-label="Próximo">&#8594;</button>
-
-        <!-- Dots -->
-        <div class="carousel-dots" id="carouselDots">
-          <button class="dot active" data-index="0" aria-label="Slide 1"></button>
-          <button class="dot" data-index="1" aria-label="Slide 2"></button>
-          <button class="dot" data-index="2" aria-label="Slide 3"></button>
-          <button class="dot" data-index="3" aria-label="Slide 4"></button>
+        <div class="features-grid">
+            <div class="feat-card fade-up fade-up-d1">
+                <div class="feat-icon fi-purple">👨‍👩‍👧‍👦</div>
+                <div class="feat-title">Cadastro por família</div>
+                <div class="feat-desc">Pai, mãe e crianças cadastrados juntos, na mesma tela. Cada um com seu papel,
+                    telefone e status de confirmação. Chega de planilha confusa.</div>
+                <span class="feat-pill pill-purple">Exclusivo do Niver</span>
+                <div class="feat-accent" style="background:var(--purple)"></div>
+            </div>
+            <div class="feat-card fade-up fade-up-d2">
+                <div class="feat-icon fi-amber">🎁</div>
+                <div class="feat-title">Cálculo de lembranças</div>
+                <div class="feat-desc">Calcule automaticamente quantas lembranças comprar com base nas crianças
+                    confirmadas + uma margem de segurança configurável.</div>
+                <span class="feat-pill pill-amber">Automático</span>
+                <div class="feat-accent" style="background:var(--amber)"></div>
+            </div>
+            <div class="feat-card fade-up fade-up-d3">
+                <div class="feat-icon fi-teal">📋</div>
+                <div class="feat-title">Lista de presença</div>
+                <div class="feat-desc">Lista de chamada no dia da festa, separada por adultos e crianças. Marque quem
+                    chegou com um toque. Contadores em tempo real.</div>
+                <span class="feat-pill pill-teal">Para o dia da festa</span>
+                <div class="feat-accent" style="background:var(--teal)"></div>
+            </div>
+            <div class="feat-card fade-up fade-up-d1">
+                <div class="feat-icon fi-pink">📊</div>
+                <div class="feat-title">Painel de métricas</div>
+                <div class="feat-desc">Total de convidados, confirmados, pendentes, crianças por faixa etária e controle
+                    de adultos e crianças não pagantes — tudo em tempo real.</div>
+                <span class="feat-pill pill-pink">Tempo real</span>
+                <div class="feat-accent" style="background:var(--pink)"></div>
+            </div>
+            <div class="feat-card wide fade-up fade-up-d2">
+                <div style="display:flex;gap:32px;flex-wrap:wrap;align-items:center">
+                    <div style="flex:1;min-width:240px">
+                        <div class="feat-icon fi-purple">🤝</div>
+                        <div class="feat-title">Multi-organizador</div>
+                        <div class="feat-desc">Convide colaboradores para acessar e editar o mesmo evento. Ideal para
+                            buffets com equipe. Cada um com seu login, todos vendo os mesmos dados.</div>
+                        <span class="feat-pill pill-purple">Plano Buffet</span>
+                    </div>
+                    <div style="flex:1;min-width:200px;background:var(--purple-lt);border-radius:16px;padding:20px">
+                        <div style="font-size:13px;font-weight:600;color:var(--purple);margin-bottom:12px">Permissões
+                            por evento</div>
+                        <div style="font-size:13px;color:var(--mid);line-height:1.8">✓ Dono do evento<br>✓ Editor
+                            (acesso total)<br>✓ Visualizador (somente leitura)<br>✓ Convite por e-mail</div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
+    </section>
 
+    <section class="how" id="como-funciona">
+        <div class="centered fade-up">
+            <div class="section-tag">Como funciona</div>
+            <h2 class="section-title">Do cadastro à festa,<br>em 4 passos</h2>
+            <p class="section-sub" style="color:#A1A1AA">Sem curva de aprendizado. Em menos de 5 minutos seu evento está
+                pronto.</p>
+        </div>
+        <div class="steps">
+            <div class="step-item fade-up fade-up-d1">
+                <div class="step-num">1</div>
+                <div class="step-title">Crie o evento</div>
+                <div class="step-desc">Nome da festa, aniversariante, data, local e os limites do buffet (adultos e
+                    crianças não pagantes).</div>
+            </div>
+            <div class="step-item fade-up fade-up-d2">
+                <div class="step-num">2</div>
+                <div class="step-title">Cadastre as famílias</div>
+                <div class="step-desc">Pai, mãe e até 3 crianças por família, com nome, telefone e status de
+                    confirmação.</div>
+            </div>
+            <div class="step-item fade-up fade-up-d3">
+                <div class="step-num">3</div>
+                <div class="step-title">Acompanhe o resumo</div>
+                <div class="step-desc">Veja em tempo real quantos confirmaram, quantas lembranças comprar e como está o
+                    limite do espaço.</div>
+            </div>
+            <div class="step-item fade-up fade-up-d4">
+                <div class="step-num">4</div>
+                <div class="step-title">Faça a chamada</div>
+                <div class="step-desc">No dia da festa, marque a presença de adultos e crianças com um toque. Simples e
+                    rápido.</div>
+            </div>
+        </div>
+    </section>
 
-    </div>
-  </section>
+    <section id="precos">
+        <div class="centered fade-up">
+            <div class="section-tag">Preços</div>
+            <h2 class="section-title">Simples como deve ser</h2>
+            <p class="section-sub">Pague por evento, sem mensalidade. Ou assine o plano buffet e organize quantas festas
+                quiser.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="plan-card fade-up fade-up-d1">
+                <div class="plan-name">Gratuito</div>
+                <div class="plan-price">R$ 0</div>
+                <div class="plan-price-note">para sempre</div>
+                <div class="plan-sep"></div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>1 evento ativo</span></div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Até 20 convidados</span></div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Cadastro de famílias</span>
+                </div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Cálculo de lembranças</span>
+                </div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Lista de presença</span></div>
+                <a href="/app" class="plan-btn plan-btn-outline">Começar grátis</a>
+            </div>
+            <div class="plan-card featured fade-up fade-up-d2">
+                <div class="plan-badge">Mais popular</div>
+                <div class="plan-name">Evento único</div>
+                <div class="plan-price">R$ 29</div>
+                <div class="plan-price-note">por evento, sem expiração</div>
+                <div class="plan-sep"></div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>1 evento completo</span></div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Convidados ilimitados</span>
+                </div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Crianças ilimitadas</span>
+                </div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Todas as funcionalidades</span>
+                </div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Suporte prioritário</span>
+                </div>
+                <a href="/app" class="plan-btn plan-btn-primary">Comprar evento</a>
+            </div>
+            <div class="plan-card fade-up fade-up-d3">
+                <div class="plan-name">Pack 3 eventos</div>
+                <div class="plan-price">R$ 69</div>
+                <div class="plan-price-note">validade de 1 ano</div>
+                <div class="plan-sep"></div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>3 eventos completos</span>
+                </div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Convidados ilimitados</span>
+                </div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Todas as funcionalidades</span>
+                </div>
+                <div class="plan-feature"><span class="plan-feature-check">✓</span><span>Economia de R$ 18</span></div>
+                <a href="/app" class="plan-btn plan-btn-light">Comprar pack</a>
+            </div>
+            <div class="plan-card fade-up fade-up-d4" style="border-color:#3F3F46;background:var(--dark);color:white">
+                <div class="plan-name" style="color:white">Buffet Anual</div>
+                <div class="plan-price" style="color:white">R$ 299</div>
+                <div class="plan-price-note" style="color:#71717A">por ano, eventos ilimitados</div>
+                <div class="plan-sep" style="background:#3F3F46"></div>
+                <div class="plan-feature" style="color:#D4D4D8"><span class="plan-feature-check">✓</span><span>Eventos
+                        ilimitados</span></div>
+                <div class="plan-feature" style="color:#D4D4D8"><span
+                        class="plan-feature-check">✓</span><span>Multi-organizador</span></div>
+                <div class="plan-feature" style="color:#D4D4D8"><span
+                        class="plan-feature-check">✓</span><span>Colaboradores por evento</span></div>
+                <div class="plan-feature" style="color:#D4D4D8"><span
+                        class="plan-feature-check">✓</span><span>Relatórios exportáveis</span></div>
+                <div class="plan-feature" style="color:#D4D4D8"><span class="plan-feature-check">✓</span><span>Suporte
+                        dedicado</span></div>
+                <a href="/app" class="plan-btn" style="background:white;color:var(--dark)">Assinar anual</a>
+            </div>
+        </div>
+    </section>
 
-  <!-- ══════════════════════ DEPOIMENTOS ══════════════════════ -->
-  <section id="depoimentos">
-    <div class="container">
-      <div class="section-label">Depoimentos</div>
-      <h2 class="section-title">Quem já usou,<br/><span class="gradient-text">não volta atrás.</span></h2>
+    <section class="testimonials-bg">
+        <div class="centered fade-up">
+            <div class="section-tag">Depoimentos</div>
+            <h2 class="section-title">Quem já usou, aprovou</h2>
+            <p class="section-sub">Organizadores e buffets que mudaram a forma de gerir festas de aniversário.</p>
+        </div>
+        <div class="testimonials-track-wrap">
+            <div class="testimonials-track">
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"Antes eu controlava tudo em papel. Agora abro o Niver e em segundos sei
+                        quantas lembranças preciso. Simplesmente incrível."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#EDE9FE;color:#5B21B6">M</div>
+                        <div>
+                            <div class="testi-name">Mariana Costa</div>
+                            <div class="testi-role">Mãe organizadora</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"Gerencio um buffet e já organizei mais de 30 festas com o Niver. A lista de
+                        presença no dia salvou muito tempo."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#CCFBF1;color:#0F766E">R</div>
+                        <div>
+                            <div class="testi-name">Roberto Alves</div>
+                            <div class="testi-role">Buffet Sonhos & Festa</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"O cadastro de pai e mãe separados mudou tudo. Agora sei exatamente com quem
+                        falar para cada confirmação."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#FCE7F3;color:#9D174D">F</div>
+                        <div>
+                            <div class="testi-name">Fernanda Lima</div>
+                            <div class="testi-role">Organizadora de eventos</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"O app é muito intuitivo. Em menos de 10 minutos já tinha todos os convidados
+                        cadastrados e o cálculo de lembranças pronto."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#FEF3C7;color:#92400E">P</div>
+                        <div>
+                            <div class="testi-name">Paulo Henrique</div>
+                            <div class="testi-role">Pai de primeira viagem</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"Usamos o Niver para gerenciar a lista de crianças por faixa etária. Ajudou
+                        demais na hora de comprar os presentes certos."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#DBEAFE;color:#1E40AF">C</div>
+                        <div>
+                            <div class="testi-name">Camila Souza</div>
+                            <div class="testi-role">Buffet Magia Infantil</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"Super recomendo para qualquer buffet que quer parar de usar planilha.
+                        Economizei horas de trabalho na última festa."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#EDE9FE;color:#5B21B6">J</div>
+                        <div>
+                            <div class="testi-name">Juliana Matos</div>
+                            <div class="testi-role">Gestora de eventos</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- duplicado para loop -->
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"Antes eu controlava tudo em papel. Agora abro o Niver e em segundos sei
+                        quantas lembranças preciso. Simplesmente incrível."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#EDE9FE;color:#5B21B6">M</div>
+                        <div>
+                            <div class="testi-name">Mariana Costa</div>
+                            <div class="testi-role">Mãe organizadora</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"Gerencio um buffet e já organizei mais de 30 festas com o Niver. A lista de
+                        presença no dia salvou muito tempo."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#CCFBF1;color:#0F766E">R</div>
+                        <div>
+                            <div class="testi-name">Roberto Alves</div>
+                            <div class="testi-role">Buffet Sonhos & Festa</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"O cadastro de pai e mãe separados mudou tudo. Agora sei exatamente com quem
+                        falar para cada confirmação."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#FCE7F3;color:#9D174D">F</div>
+                        <div>
+                            <div class="testi-name">Fernanda Lima</div>
+                            <div class="testi-role">Organizadora de eventos</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"O app é muito intuitivo. Em menos de 10 minutos já tinha todos os convidados
+                        cadastrados e o cálculo de lembranças pronto."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#FEF3C7;color:#92400E">P</div>
+                        <div>
+                            <div class="testi-name">Paulo Henrique</div>
+                            <div class="testi-role">Pai de primeira viagem</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"Usamos o Niver para gerenciar a lista de crianças por faixa etária. Ajudou
+                        demais na hora de comprar os presentes certos."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#DBEAFE;color:#1E40AF">C</div>
+                        <div>
+                            <div class="testi-name">Camila Souza</div>
+                            <div class="testi-role">Buffet Magia Infantil</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card">
+                    <div class="testi-stars">★★★★★</div>
+                    <p class="testi-text">"Super recomendo para qualquer buffet que quer parar de usar planilha.
+                        Economizei horas de trabalho na última festa."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar" style="background:#EDE9FE;color:#5B21B6">J</div>
+                        <div>
+                            <div class="testi-name">Juliana Matos</div>
+                            <div class="testi-role">Gestora de eventos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-      <div class="testimonials-grid">
-        <div class="testimonial-card featured-t">
-          <div class="stars">★★★★★</div>
-          <p class="t-quote">"Organizei o aniversário de 15 anos da minha filha com 180 convidados. O que antes levava semanas de stress em planilhas, resolvi em 1 hora. O check-in com QR Code foi sensacional — todos ficaram impressionados!"</p>
-          <div class="t-author">
-            <div class="t-avatar" style="background: linear-gradient(135deg, #a855f7, #ec4899);">CM</div>
+    <section class="cta-section">
+        <h2>Pronto para organizar sua próxima festa?</h2>
+        <p>Comece grátis agora. Sem cartão de crédito, sem complicação.</p>
+        <div class="cta-actions">
+            <a class="btn-white" href="/app">Criar meu primeiro evento →</a>
+            <a class="btn-outline-white" href="#funcionalidades">Ver funcionalidades</a>
+        </div>
+        <p class="cta-note">Plano gratuito disponível para sempre · Sem necessidade de cartão</p>
+    </section>
+
+    <footer>
+        <div class="footer-top">
             <div>
-              <div class="t-name">Carla M.</div>
-              <div class="t-role">Mãe de aniversariante — SP</div>
+                <div class="footer-logo">
+                    <span class="logo-text" style="color:white">N<span class="logo-candle">
+                            <svg width="11" height="28" viewBox="0 0 11 28" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <ellipse cx="5.5" cy="3.5" rx="3" ry="4" fill="#F59E0B" />
+                                <ellipse cx="5.5" cy="4.5" rx="1.6" ry="2.6" fill="#FDE68A" />
+                                <line x1="5.5" y1="7.5" x2="5.5" y2="9" stroke="#A1A1AA" stroke-width="1"
+                                    stroke-linecap="round" />
+                                <rect x="2" y="9" width="7" height="14" rx="3" fill="url(#cgf)" />
+                                <rect x="2" y="13" width="7" height="1" rx="0.5" fill="white" opacity="0.3" />
+                                <rect x="2" y="16.5" width="7" height="1" rx="0.5" fill="white" opacity="0.3" />
+                                <rect x="0.5" y="22.5" width="10" height="3" rx="1.5" fill="#6D28D9" />
+                                <defs>
+                                    <linearGradient id="cgf" x1="2" y1="9" x2="9" y2="23"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#C4B5FD" />
+                                        <stop offset="100%" stop-color="#7C3AED" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </span>ver</span>
+                </div>
+                <p class="footer-desc">A plataforma de gestão de festas de aniversário feita para buffets e
+                    organizadores que levam eventos a sério.</p>
             </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card">
-          <div class="stars">★★★★★</div>
-          <p class="t-quote">"Sou cerimonialista há 8 anos. O Niver virou ferramenta obrigatória no meu trabalho. Economizo horas por evento e meu cliente vê tudo em tempo real. Vale cada centavo."</p>
-          <div class="t-author">
-            <div class="t-avatar" style="background: linear-gradient(135deg, #3b82f6, #06b6d4);">RS</div>
             <div>
-              <div class="t-name">Rodrigo S.</div>
-              <div class="t-role">Cerimonialista Profissional — RJ</div>
+                <div class="footer-col-title">Produto</div>
+                <a class="footer-link" href="#funcionalidades">Funcionalidades</a>
+                <a class="footer-link" href="#como-funciona">Como funciona</a>
+                <a class="footer-link" href="#precos">Preços</a>
             </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card">
-          <div class="stars">★★★★★</div>
-          <p class="t-quote">"Casamento com 320 convidados. O link de confirmação via WhatsApp foi incrível — respondi 90% dos convidados sem precisar ligar para ninguém. Recomendo demais!"</p>
-          <div class="t-author">
-            <div class="t-avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">JF</div>
             <div>
-              <div class="t-name">Juliana F.</div>
-              <div class="t-role">Noiva — MG</div>
+                <div class="footer-col-title">Empresa</div>
+                <a class="footer-link" href="#">Sobre o Niver</a>
+                <a class="footer-link" href="#">Blog</a>
+                <a class="footer-link" href="#">Contato</a>
             </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card">
-          <div class="stars">★★★★★</div>
-          <p class="t-quote">"Uso para os eventos da empresa. Interface muito intuitiva, dá pra adicionar toda a equipe como co-organizadora. O dashboard em tempo real durante o evento é show!"</p>
-          <div class="t-author">
-            <div class="t-avatar" style="background: linear-gradient(135deg, #10b981, #3b82f6);">MT</div>
             <div>
-              <div class="t-name">Marcos T.</div>
-              <div class="t-role">Gerente de RH — SC</div>
+                <div class="footer-col-title">Legal</div>
+                <a class="footer-link" href="#">Privacidade</a>
+                <a class="footer-link" href="#">Termos de uso</a>
+                <a class="footer-link" href="#">Cookies</a>
             </div>
-          </div>
         </div>
-
-        <div class="testimonial-card">
-          <div class="stars">★★★★★</div>
-          <p class="t-quote">"Minha mãe organizou uma confraternização de 60 pessoas e nunca tinha usado app assim. Disse que foi super fácil! Se ela conseguiu, qualquer um consegue."</p>
-          <div class="t-author">
-            <div class="t-avatar" style="background: linear-gradient(135deg, #ec4899, #f97316);">LP</div>
-            <div>
-              <div class="t-name">Letícia P.</div>
-              <div class="t-role">Cliente Niver — RS</div>
+        <div class="footer-bottom">
+            <span class="footer-bottom-text">Niver © 2026 · Todos os direitos reservados</span>
+            <div class="footer-bottom-links">
+                <a href="#">Privacidade</a>
+                <a href="#">Termos</a>
+                <a href="#">Cookies</a>
             </div>
-          </div>
         </div>
+    </footer>
 
-        <div class="testimonial-card">
-          <div class="stars">★★★★★</div>
-          <p class="t-quote">"Organizei a formatura da turma (145 alunos + família). Nunca foi tão tranquilo. O relatório de presença no final foi lindo de ver. Aplicativo incrível!"</p>
-          <div class="t-author">
-            <div class="t-avatar" style="background: linear-gradient(135deg, #8b5cf6, #06b6d4);">GA</div>
-            <div>
-              <div class="t-name">Gustavo A.</div>
-              <div class="t-role">Representante de turma — DF</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="rating-bar">
-        <div class="rating-big">4.9</div>
-        <div>
-          <div class="stars large-stars">★★★★★</div>
-          <div class="rating-info">Baseado em +2.400 avaliações na App Store e Google Play</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ PREÇOS ══════════════════════ -->
-  <section id="precos">
-    <div class="container">
-      <div class="section-label">Planos e Preços</div>
-      <h2 class="section-title">Escolha seu plano.<br/><span class="gradient-text">Pague só quando precisar.</span></h2>
-      <p class="section-sub">Sem mensalidade surpresa. Pague só quando precisar.</p>
-
-      <div class="pricing-grid">
-        <!-- GRATUITO -->
-        <div class="price-card" id="plan-free">
-          <div class="plan-name">Gratuito</div>
-          <div class="plan-price-wrap">
-            <div class="plan-price">R$ 0</div>
-            <div class="plan-period">para sempre</div>
-          </div>
-          <p class="plan-desc">Para experimentar o Niver</p>
-          <ul class="plan-features">
-            <li>✓ 1 evento</li>
-            <li>✓ Até 20 convidados</li>
-            <li>✓ Lista de presença</li>
-            <li>✓ Cálculo de lembranças</li>
-          </ul>
-          <a id="cta-free" class="btn btn-outline btn-full" href="#">Começar grátis</a>
-        </div>
-
-        <!-- EVENTO ÚNICO -->
-        <div class="price-card popular" id="plan-evento-unico">
-          <div class="popular-badge">Mais popular</div>
-          <div class="plan-name">Evento Único</div>
-          <div class="plan-price-wrap">
-            <div class="plan-price">R$ 29</div>
-            <div class="plan-period">/por festa</div>
-          </div>
-          <p class="plan-desc">Para quem tem uma festa especial</p>
-          <ul class="plan-features">
-            <li>✓ 1 evento ilimitado</li>
-            <li>✓ Convidados ilimitados</li>
-            <li>✓ Todas as funções</li>
-            <li>✓ Modelo colaborativo</li>
-            <li>✓ Boleto ou cartão</li>
-          </ul>
-          <a id="cta-evento-unico" class="btn btn-primary btn-full" href="#">Comprar agora</a>
-        </div>
-
-        <!-- BUFFET ANUAL -->
-        <div class="price-card" id="plan-buffet-anual">
-          <div class="plan-name">Buffet Anual</div>
-          <div class="plan-price-wrap">
-            <div class="plan-price">R$ 299</div>
-            <div class="plan-period">/por ano</div>
-          </div>
-          <p class="plan-desc">Para buffets e espaços de festa</p>
-          <ul class="plan-features">
-            <li>✓ Eventos ilimitados</li>
-            <li>✓ Convidados ilimitados</li>
-            <li>✓ Todas as funções</li>
-            <li>✓ Modelo colaborativo</li>
-            <li>✓ Suporte prioritário</li>
-          </ul>
-          <a id="cta-buffet-anual" class="btn btn-outline btn-full" href="#">Assinar agora</a>
-        </div>
-      </div>
-
-      <div class="pricing-note">
-        🔒 Pagamentos processados com segurança pelo Stripe. Cancele a assinatura anual a qualquer momento.
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ DIFERENCIAL ══════════════════════ -->
-  <section id="diferenciais">
-    <div class="container">
-      <div class="section-label">Por que o Niver?</div>
-      <h2 class="section-title">Feito para <span class="gradient-text">celebrar.</span><br/>Não para complicar.</h2>
-      <div class="diff-grid">
-        <div class="diff-row header-row">
-          <div class="diff-cell label-cell"></div>
-          <div class="diff-cell niver-cell"><img src="logo.png" alt="Niver" class="logo-img-sm" /></div>
-          <div class="diff-cell other-cell">Planilha / WhatsApp</div>
-          <div class="diff-cell other-cell">Outros apps</div>
-        </div>
-        <div class="diff-row">
-          <div class="diff-cell label-cell">Confirmações automáticas</div>
-          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-          <div class="diff-cell other-cell"><span class="partial">~</span></div>
-        </div>
-        <div class="diff-row">
-          <div class="diff-cell label-cell">Registro de presença no dia</div>
-          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-        </div>
-        <div class="diff-row">
-          <div class="diff-cell label-cell">Dashboard em tempo real</div>
-          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-        </div>
-        <div class="diff-row">
-          <div class="diff-cell label-cell">Co-organizadores</div>
-          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-        </div>
-        <div class="diff-row">
-          <div class="diff-cell label-cell">Interface em português</div>
-          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-          <div class="diff-cell other-cell"><span class="partial">~</span></div>
-        </div>
-        <div class="diff-row">
-          <div class="diff-cell label-cell">Suporte em português</div>
-          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-        </div>
-        <div class="diff-row">
-          <div class="diff-cell label-cell">Plano gratuito real</div>
-          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
-          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
-          <div class="diff-cell other-cell"><span class="partial">~</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ GARANTIA ══════════════════════ -->
-  <section id="garantia">
-    <div class="container">
-      <div class="guarantee-card">
-        <div class="guarantee-icon">🛡️</div>
-        <div class="guarantee-content">
-          <h2>Garantia de 30 Dias<br/><span class="gradient-text">ou seu dinheiro de volta.</span></h2>
-          <p>Se por qualquer motivo você não ficar 100% satisfeito com o Niver nos primeiros 30 dias, devolvemos cada centavo — sem perguntas, sem burocracia. Basta nos contatar por e-mail ou chat.</p>
-          <p class="guarantee-sub">Nossa taxa de reembolso é de <strong>menos de 1%</strong>. Porque quem usa, ama.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ FAQ ══════════════════════ -->
-  <section id="faq">
-    <div class="container">
-      <div class="section-label">Perguntas Frequentes</div>
-      <h2 class="section-title">Ficou alguma <span class="gradient-text">dúvida?</span></h2>
-
-      <div class="faq-list">
-        <div class="faq-item" id="faq-1">
-          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-1" onclick="toggleFaq(this)">
-            O plano grátis é realmente grátis? Tem limite de tempo?
-            <span class="faq-icon">+</span>
-          </button>
-          <div class="faq-answer" id="faq-answer-1" hidden>
-            Sim! O plano Gratuito é gratuito para sempre, sem limite de tempo e sem necessidade de cartão de crédito. Você pode criar 1 evento com até 20 convidados indefinidamente. Para uma festa maior ou sem limites, o plano Evento Único (R$ 29/festa) é a melhor opção.
-          </div>
-        </div>
-
-        <div class="faq-item" id="faq-2">
-          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-2" onclick="toggleFaq(this)">
-            Preciso que meus convidados baixem o app?
-            <span class="faq-icon">+</span>
-          </button>
-          <div class="faq-answer" id="faq-answer-2" hidden>
-            Não! Só você, o organizador, precisa do app. Seus convidados recebem um link e confirmam presença pelo navegador do celular, sem precisar baixar nada. É simples e funciona em qualquer celular.
-          </div>
-        </div>
-
-        <div class="faq-item" id="faq-3">
-          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-3" onclick="toggleFaq(this)">
-            Como funciona o registro de presença no dia do evento?
-            <span class="faq-icon">+</span>
-          </button>
-          <div class="faq-answer" id="faq-answer-3" hidden>
-            No dia da festa, abra a lista de convidados no app e marque cada pessoa que chegou com um toque. O Niver calcula automaticamente o percentual de comparecimento, separa adultos de crianças e aponta quem excedeu o limite contratado com o local — com o valor a ser cobrado já calculado.
-          </div>
-        </div>
-
-        <div class="faq-item" id="faq-4">
-          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-4" onclick="toggleFaq(this)">
-            Posso importar minha lista do Excel ou planilha?
-            <span class="faq-icon">+</span>
-          </button>
-          <div class="faq-answer" id="faq-answer-4" hidden>
-            Sim! Nos planos pagos (Evento Único e Buffet Anual), você pode importar sua lista de convidados a partir de um arquivo Excel (.xlsx) ou CSV. Basta mapear as colunas (nome, telefone, e-mail) e a importação é feita em segundos, mesmo com centenas de convidados.
-          </div>
-        </div>
-
-        <div class="faq-item" id="faq-5">
-          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-5" onclick="toggleFaq(this)">
-            Posso cancelar minha assinatura quando quiser?
-            <span class="faq-icon">+</span>
-          </button>
-          <div class="faq-answer" id="faq-answer-5" hidden>
-            Sim, sem burocracia. Você pode cancelar a qualquer momento pelo próprio app ou entrando em contato com nosso suporte. Você mantém acesso ao plano até o fim do período pago. Não há taxas de cancelamento.
-          </div>
-        </div>
-
-        <div class="faq-item" id="faq-6">
-          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-6" onclick="toggleFaq(this)">
-            O app funciona para eventos com mais de 500 convidados?
-            <span class="faq-icon">+</span>
-          </button>
-          <div class="faq-answer" id="faq-answer-6" hidden>
-            Sim! Os planos Evento Único e Buffet Anual têm convidados ilimitados e foram testados com eventos de até 1.500 pessoas. O check-in pelo app é rápido o suficiente para dar conta de grandes filas — em testes internos, processamos 600 check-ins em 1 hora com apenas 2 celulares.
-          </div>
-        </div>
-
-        <div class="faq-item" id="faq-7">
-          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-7" onclick="toggleFaq(this)">
-            Meus dados são seguros? O que vocês fazem com as informações?
-            <span class="faq-icon">+</span>
-          </button>
-          <div class="faq-answer" id="faq-answer-7" hidden>
-            Seus dados e os dos seus convidados são armazenados com criptografia de ponta a ponta e nunca são compartilhados com terceiros. Seguimos a LGPD (Lei Geral de Proteção de Dados) à risca. Você pode exportar ou deletar todos os seus dados a qualquer momento.
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ CTA FINAL ══════════════════════ -->
-  <section id="cta-final">
-    <div class="cta-bg">
-      <div class="hero-orb orb-1"></div>
-      <div class="hero-orb orb-2"></div>
-    </div>
-    <div class="container cta-final-content">
-      <div class="cta-final-emoji">🎉</div>
-      <h2 class="cta-final-title">Sua próxima festa merece<br/><span class="gradient-text">ser lembrada.</span></h2>
-      <p class="cta-final-sub">Junte-se a mais de 12.000 organizadores que já transformaram o jeito de celebrar. Comece grátis, sem cartão de crédito.</p>
-      <div class="hero-actions">
-        <a id="final-cta-primary" class="btn btn-primary btn-lg" href="#precos">
-          Começar Gratuitamente
-          <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-7-7 7 7-7 7"/></svg>
-        </a>
-        <a id="final-cta-secondary" class="btn btn-ghost btn-lg" href="#precos">Ver planos pagos</a>
-      </div>
-      <div class="cta-trust">
-        <span>✓ Sem cartão de crédito</span>
-        <span>✓ Configuração em 2 min</span>
-        <span>✓ Cancele quando quiser</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════ FOOTER ══════════════════════ -->
-  <footer id="footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <a class="nav-logo" href="#"><img src="logo.png" alt="Niver" class="logo-img" /></a>
-        <p>O app de gestão de eventos feito para o Brasil.</p>
-        <div class="footer-social">
-          <a href="#" aria-label="Instagram">📸</a>
-          <a href="#" aria-label="WhatsApp">💬</a>
-          <a href="#" aria-label="YouTube">▶️</a>
-        </div>
-      </div>
-      <div class="footer-links">
-        <div class="footer-col">
-          <h4>Produto</h4>
-          <a href="#beneficios">Benefícios</a>
-          <a href="#como-funciona">Como Funciona</a>
-          <a href="#precos">Preços</a>
-          <a href="#">Changelog</a>
-        </div>
-        <div class="footer-col">
-          <h4>Empresa</h4>
-          <a href="#">Sobre nós</a>
-          <a href="#">Blog</a>
-          <a href="#">Parceiros</a>
-          <a href="#">Contato</a>
-        </div>
-        <div class="footer-col">
-          <h4>Legal</h4>
-          <a href="#">Termos de uso</a>
-          <a href="#">Privacidade</a>
-          <a href="#">LGPD</a>
-          <a href="#">Cookies</a>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="container">
-        © 2026 Niver App. Todos os direitos reservados. Feito com ❤️ no Brasil.
-      </div>
-    </div>
-  </footer>
-
-  <script src="app.js"></script>
+    <script>
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+    </script>
 </body>
+
 </html>

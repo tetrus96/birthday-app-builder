@@ -49,7 +49,14 @@ from = "/registerSW.js"
 to = "/registerSW.js"
 status = 200
 
-# SSR
+# Landing Page na raiz
+[[redirects]]
+from = "/"
+to = "/landing.html"
+status = 200
+force = true
+
+# SSR para app - todas as outras rotas
 
 [[redirects]]
 from = "/*"

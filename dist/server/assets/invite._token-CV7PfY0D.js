@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { u as useSession } from "./useSession-3Nsmlub8.js";
 import { s as supabase } from "./supabase-Rz7pTfiC.js";
-import { R as Route } from "./router-C4DRTBrF.js";
+import { R as Route } from "./router-DQ6js2-7.js";
 import "@supabase/supabase-js";
 import "@tanstack/react-query";
 import "zod";
