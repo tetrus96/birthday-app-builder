@@ -55,6 +55,14 @@ export interface Child {
   attended?: boolean;
 }
 
+// ✅ NOVO v11 — família convidada por link, ainda sem cadastro preenchido
+export interface PendingFamilyLink {
+  familyId: string;
+  eventId: string;
+  token: string;
+  expiresAt: string | null;
+}
+
 // ── Mapeamento DB → modelo local ──────────────────────────────────────────────
 
 function rowToEvent(row: EventRow, myRole?: MemberRole): NiverEvent {
@@ -118,11 +126,15 @@ interface State {
   events: NiverEvent[];
   guests: Guest[];
   children: Child[];
+  pendingFamilyLinks: PendingFamilyLink[]; // ✅ NOVO v11
   loading: boolean;
   error: string | null;
 
   loadAll: () => Promise<void>;
   loadEvent: (eventId: string) => Promise<void>;
+  loadPendingFamilyLinks: (eventId: string) => Promise<void>; // ✅ NOVO v11
+  createFamilyLink: (eventId: string, familyId?: string) => Promise<{ token: string; familyId: string; expiresAt: string | null }>; // ✅ NOVO v11
+  cancelPendingFamilyLink: (familyId: string) => Promise<void>; // ✅ NOVO v11;
 
   createEvent: (e: Omit<NiverEvent, "id" | "createdAt" | "myRole">) => Promise<string>;
   updateEvent: (id: string, patch: Partial<NiverEvent>) => Promise<void>;
@@ -143,6 +155,7 @@ export const useNiverStore = create<State>()((set, get) => ({
   events: [],
   guests: [],
   children: [],
+  pendingFamilyLinks: [],
   loading: false,
   error: null,
 
@@ -391,6 +404,74 @@ export const useNiverStore = create<State>()((set, get) => ({
 
     if (error) { console.error(error); return null; }
     return (data as { token: string }).token;
+  },
+
+  // ── loadPendingFamilyLinks ✅ NOVO v11 ──────────────────────────────────────
+  // Busca links de confirmação do evento cuja família ainda não tem nenhum
+  // guest cadastrado (ou seja, aguardando o convidado preencher pelo link).
+  loadPendingFamilyLinks: async (eventId) => {
+    const { data, error } = await supabase
+      .from("confirm_tokens")
+      .select("family_id, token, expires_at")
+      .eq("event_id", eventId);
+
+    if (error) { console.error(error); return; }
+
+    const existingFamilyIds = new Set(
+      get().guests.filter((g) => g.eventId === eventId).map((g) => g.familyId).filter(Boolean)
+    );
+
+    const pending: PendingFamilyLink[] = (data ?? [])
+      .filter((row) => !existingFamilyIds.has(row.family_id))
+      .map((row) => ({
+        familyId: row.family_id as string,
+        eventId,
+        token: row.token as string,
+        expiresAt: row.expires_at as string | null,
+      }));
+
+    set((s) => ({
+      pendingFamilyLinks: [
+        ...s.pendingFamilyLinks.filter((p) => p.eventId !== eventId),
+        ...pending,
+      ],
+    }));
+  },
+
+  // ── createFamilyLink ✅ NOVO v11 ─────────────────────────────────────────────
+  // Gera (ou reaproveita) um link de convite. Sem familyId, cria uma família
+  // vazia nova para o convidado preencher tudo pelo link.
+  createFamilyLink: async (eventId, familyId) => {
+    const { data, error } = await supabase.rpc("create_family_link", {
+      p_event_id: eventId,
+      p_family_id: familyId ?? null,
+    });
+
+    if (error) throw error;
+
+    const result = data as { token: string; family_id: string; expires_at: string | null };
+
+    // só vira card "aguardando cadastro" se a família ainda não tem guests
+    const hasGuests = get().guests.some((g) => g.familyId === result.family_id);
+    if (!hasGuests) {
+      set((s) => ({
+        pendingFamilyLinks: [
+          ...s.pendingFamilyLinks.filter((p) => p.familyId !== result.family_id),
+          { familyId: result.family_id, eventId, token: result.token, expiresAt: result.expires_at },
+        ],
+      }));
+    }
+
+    return { token: result.token, familyId: result.family_id, expiresAt: result.expires_at };
+  },
+
+  // ── cancelPendingFamilyLink ✅ NOVO v11 ──────────────────────────────────────
+  // Cancela um convite ainda não preenchido (apaga o token; a família vazia
+  // não tem guests então não sobra nada órfão no banco).
+  cancelPendingFamilyLink: async (familyId) => {
+    const { error } = await supabase.from("confirm_tokens").delete().eq("family_id", familyId);
+    if (error) throw error;
+    set((s) => ({ pendingFamilyLinks: s.pendingFamilyLinks.filter((p) => p.familyId !== familyId) }));
   },
 }));
 
