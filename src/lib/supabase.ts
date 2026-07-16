@@ -171,11 +171,6 @@ export type Database = {
         Args: { p_token: string; p_adults: unknown; p_children: unknown };
         Returns: { ok: boolean; adults_saved: number; children_saved: number };
       };
-      // legado — ainda usada em confirm.$token.tsx até a migração completa (Fase 5)
-      confirm_family_presence: {
-        Args: { p_token: string; p_adult_ids: string[]; p_child_ids: string[] };
-        Returns: { ok: boolean; error?: string };
-      };
     };
   };
 };
