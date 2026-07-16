@@ -20,6 +20,7 @@ export type EventRow = {
   created_at: string;
   adult_overage_price: number;
   child_overage_price: number;
+  child_paying_age: number;
 };
 
 export type EventMemberRow = {
@@ -40,6 +41,7 @@ export type GuestRow = {
   role: "pai" | "mae" | "outro" | null;
   attended: boolean;
   created_at: string;
+  family_id: string | null;
 };
 
 export type ChildRow = {
@@ -52,6 +54,30 @@ export type ChildRow = {
   slot: string | null;
   attended: boolean;
   created_at: string;
+  family_id: string | null;
+};
+
+// ✅ NOVO v11
+export type ConfirmTokenRow = {
+  id: string;
+  token: string;
+  event_id: string;
+  family_id: string;
+  created_by: string | null;
+  expires_at: string | null;
+  created_at: string;
+};
+
+export type SubscriptionRow = {
+  id: string;
+  user_id: string;
+  plan: "free" | "single" | "annual";
+  events_remaining: number | null;
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
+  valid_until: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export type InviteRow = {
@@ -78,31 +104,78 @@ export type Database = {
         Row: EventRow;
         Insert: Omit<EventRow, "id" | "created_at">;
         Update: Partial<Omit<EventRow, "id" | "created_at">>;
+        Relationships: [];
       };
       event_members: {
         Row: EventMemberRow;
         Insert: Omit<EventMemberRow, "id" | "created_at">;
         Update: Partial<Omit<EventMemberRow, "id" | "created_at">>;
+        Relationships: [];
       };
       guests: {
         Row: GuestRow;
         Insert: Omit<GuestRow, "id" | "created_at">;
         Update: Partial<Omit<GuestRow, "id" | "created_at">>;
+        Relationships: [];
       };
       children: {
         Row: ChildRow;
         Insert: Omit<ChildRow, "id" | "created_at">;
         Update: Partial<Omit<ChildRow, "id" | "created_at">>;
+        Relationships: [];
       };
       invites: {
         Row: InviteRow;
         Insert: Omit<InviteRow, "id" | "created_at" | "token" | "used_by" | "used_at">;
         Update: Partial<InviteRow>;
+        Relationships: [];
       };
+      confirm_tokens: {
+        Row: ConfirmTokenRow;
+        Insert: Omit<ConfirmTokenRow, "id" | "created_at">;
+        Update: Partial<Omit<ConfirmTokenRow, "id" | "created_at">>;
+        Relationships: [];
+      };
+      subscriptions: {
+        Row: SubscriptionRow;
+        Insert: Omit<SubscriptionRow, "id" | "created_at" | "updated_at">;
+        Update: Partial<Omit<SubscriptionRow, "id" | "created_at" | "updated_at">>;
+        Relationships: [];
+      };
+    };
+    Views: {
+      [_ in never]: never;
     };
     Functions: {
       create_event: { Args: Record<string, unknown>; Returns: string };
       accept_invite: { Args: { p_token: string }; Returns: AcceptInviteResult };
+      get_my_subscription: { Args: Record<string, never>; Returns: SubscriptionRow[] };
+      consume_event_credit: { Args: { p_user_id: string }; Returns: boolean };
+      get_my_events_summary: { Args: Record<string, never>; Returns: unknown[] };
+      // ✅ NOVO v11
+      create_family_link: {
+        Args: { p_event_id: string; p_family_id: string | null };
+        Returns: { token: string; family_id: string; expires_at: string | null };
+      };
+      get_family_by_token: {
+        Args: { p_token: string };
+        Returns: {
+          event: { event_id: string; title: string; birthday_person: string; date: string; time: string; location_name: string; address: string };
+          family_id: string;
+          adults: { id: string; name: string; role: string; phone: string | null; status: string }[];
+          children: { id: string; name: string; age: number | null; gender: string; needs_gift: boolean }[];
+          expires_at: string | null;
+        };
+      };
+      submit_family_registration: {
+        Args: { p_token: string; p_adults: unknown; p_children: unknown };
+        Returns: { ok: boolean; adults_saved: number; children_saved: number };
+      };
+      // legado — ainda usada em confirm.$token.tsx até a migração completa (Fase 5)
+      confirm_family_presence: {
+        Args: { p_token: string; p_adult_ids: string[]; p_child_ids: string[] };
+        Returns: { ok: boolean; error?: string };
+      };
     };
   };
 };
