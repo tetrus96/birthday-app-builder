@@ -5,7 +5,7 @@ import { Field, TextInput, TextArea, Button } from "@/components/niver/Field";
 import { StatCard } from "@/components/niver/StatCard";
 import { LimitBar } from "@/components/niver/LimitBar";
 import { AuthGuard } from "@/components/niver/AuthGuard";
-import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child } from "@/store/niver-store";
+import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child, type PendingFamilyLink } from "@/store/niver-store";
 import { supabase } from "@/lib/supabase";
 import { useState, useMemo } from "react";
 import { Users, Baby, Gift, CheckCircle2, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign } from "lucide-react";
@@ -233,14 +233,20 @@ type FamilyGroup = {
 
 function ConvidadosTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
-  const { addGuest, updateGuest, deleteGuest, addChild } = state;
+  const { addGuest, updateGuest, deleteGuest, addChild, loadPendingFamilyLinks } = state;
   const event = state.events.find((e) => e.id === eventId);
   const isOwner = event ? (!event.myRole || event.myRole === "owner" || event.myRole === "editor") : false;
   const guests = state.guests.filter((g) => g.eventId === eventId);
+  const pendingLinks = state.pendingFamilyLinks.filter((p) => p.eventId === eventId); // ✅ NOVO v11
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<GuestStatus | "all">("all");
   const [showForm, setShowForm] = useState(guests.length === 0);
   const [expanded, setExpanded] = useState<string | null>(null);
+
+  // ✅ NOVO v11 — carrega famílias convidadas por link que ainda não se cadastraram
+  useEffect(() => {
+    if (isOwner) loadPendingFamilyLinks(eventId);
+  }, [eventId, isOwner, loadPendingFamilyLinks]);
 
   const emptyForm = {
     pai: { name: "", phone: "", status: "pending" as GuestStatus, notes: "" },
@@ -325,6 +331,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
           ))}
         </div>
         <Button onClick={() => setShowForm((v) => !v)}><Plus className="h-4 w-4" /> Convidado</Button>
+        {isOwner && <InviteByLinkBtn eventId={eventId} />}
       </div>
 
       {showForm && (
@@ -379,7 +386,12 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
       )}
 
       <div className="space-y-2">
-        {filtered.length === 0 && (
+        {/* ✅ NOVO v11 — famílias convidadas por link, aguardando o convidado preencher */}
+        {isOwner && pendingLinks.map((p) => (
+          <PendingFamilyCard key={p.familyId} pending={p} />
+        ))}
+
+        {filtered.length === 0 && pendingLinks.length === 0 && (
           <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center text-sm text-muted-foreground">
             Nenhum convidado por aqui ainda.
           </div>
@@ -412,7 +424,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
                 </div>
                 <div className="flex items-center gap-2">
                   {g.familyId && isOwner && (
-                    <ConfirmLinkBtn familyId={g.familyId} eventId={eventId} eventDate={event?.date} />
+                    <ConfirmLinkBtn familyId={g.familyId} eventId={eventId} />
                   )}
                   <button onClick={() => setExpanded(open ? null : g.id)} className="rounded-full p-2 text-muted-foreground hover:bg-muted">
                     {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -773,76 +785,31 @@ function PresencaTab({ eventId }: { eventId: string }) {
   );
 }
 
-function ConfirmLinkBtn({ familyId, eventId, eventDate }: { familyId: string; eventId: string; eventDate?: string }) {
+async function copyLinkToClipboard(url: string) {
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    window.prompt("Copie o link:", url);
+  }
+}
+
+// ✅ v11 — agora chama a RPC create_family_link em vez de mexer direto na tabela.
+// A RPC já cuida de reaproveitar token existente e calcular expires_at no banco.
+function ConfirmLinkBtn({ familyId, eventId }: { familyId: string; eventId: string }) {
+  const { createFamilyLink } = useNiverStore();
   const [status, setStatus] = useState("idle");
 
   async function handle() {
     setStatus("loading");
-    const expiresAt = eventDate ? new Date(eventDate + "T23:59:59-03:00").toISOString() : null;
-
     try {
-      const { data: existing, error: existingError } = await supabase
-        .from("confirm_tokens")
-        .select("token")
-        .eq("event_id", eventId)
-        .eq("family_id", familyId)
-        .maybeSingle();
-
-      if (existingError) throw existingError;
-
-      let token = existing?.token;
-
-      if (!token) {
-        const { data: userData, error: userError } = await supabase.auth.getUser();
-        if (userError) throw userError;
-
-        const user = userData?.user;
-        const generatedToken = crypto.randomUUID();
-
-        const { data: inserted, error: insertError } = await supabase
-          .from("confirm_tokens")
-          .insert({ event_id: eventId, family_id: familyId, created_by: user?.id, expires_at: expiresAt, token: generatedToken })
-          .select("token")
-          .single();
-
-        if (insertError && !/duplicate|already exists|23505/i.test(insertError.message || insertError.details || "")) {
-          throw insertError;
-        }
-
-        token = inserted?.token;
-
-        if (!token) {
-          const { data: reloaded, error: reloadError } = await supabase
-            .from("confirm_tokens")
-            .select("token")
-            .eq("event_id", eventId)
-            .eq("family_id", familyId)
-            .maybeSingle();
-
-          if (reloadError) throw reloadError;
-          token = reloaded?.token;
-        }
-
-        if (!token) {
-          throw new Error("Não foi possível carregar o token de confirmação.");
-        }
-      }
-
-      if (!token) throw new Error("Não foi possível gerar o token de confirmação.");
-
-      const encodedToken = encodeURIComponent(token);
-      const url = `${window.location.origin}/confirm/${encodedToken}`;
-      try {
-        await navigator.clipboard.writeText(url);
-      } catch {
-        window.prompt("Copie o link:", url);
-      }
-
+      const { token } = await createFamilyLink(eventId, familyId);
+      const url = `${window.location.origin}/confirm/${encodeURIComponent(token)}`;
+      await copyLinkToClipboard(url);
       setStatus("copied");
-      setTimeout(() => setStatus("idle"), 2500);
     } catch (error) {
       console.error("Falha ao gerar link de confirmação:", error);
       setStatus("error");
+    } finally {
       setTimeout(() => setStatus("idle"), 2500);
     }
   }
@@ -857,6 +824,104 @@ function ConfirmLinkBtn({ familyId, eventId, eventDate }: { familyId: string; ev
     >
       {label[status as keyof typeof label]}
     </button>
+  );
+}
+
+// ✅ NOVO v11 — botão que cria uma família vazia + link de autocadastro
+function InviteByLinkBtn({ eventId }: { eventId: string }) {
+  const { createFamilyLink } = useNiverStore();
+  const [status, setStatus] = useState("idle");
+
+  async function handle() {
+    setStatus("loading");
+    try {
+      const { token } = await createFamilyLink(eventId); // sem familyId → família nova vazia
+      const url = `${window.location.origin}/confirm/${encodeURIComponent(token)}`;
+      await copyLinkToClipboard(url);
+      setStatus("copied");
+    } catch (error) {
+      console.error("Falha ao gerar link de convite:", error);
+      setStatus("error");
+    } finally {
+      setTimeout(() => setStatus("idle"), 2500);
+    }
+  }
+
+  const label = {
+    idle: "🔗 Convidar família por link",
+    loading: "Gerando...",
+    copied: "✓ Link copiado!",
+    error: "Erro ao gerar link",
+  };
+
+  return (
+    <Button type="button" variant="ghost" onClick={handle}>
+      {label[status as keyof typeof label]}
+    </Button>
+  );
+}
+
+// ✅ NOVO v11 — card de família convidada por link, ainda sem ninguém cadastrado
+function PendingFamilyCard({ pending }: { pending: PendingFamilyLink }) {
+  const { cancelPendingFamilyLink } = useNiverStore();
+  const [status, setStatus] = useState("idle");
+  const [canceling, setCanceling] = useState(false);
+
+  async function copyAgain() {
+    setStatus("loading");
+    const url = `${window.location.origin}/confirm/${encodeURIComponent(pending.token)}`;
+    await copyLinkToClipboard(url);
+    setStatus("copied");
+    setTimeout(() => setStatus("idle"), 2500);
+  }
+
+  async function cancel() {
+    if (!confirm("Cancelar este convite? O link deixará de funcionar.")) return;
+    setCanceling(true);
+    try {
+      await cancelPendingFamilyLink(pending.familyId);
+    } finally {
+      setCanceling(false);
+    }
+  }
+
+  const label = { idle: "📲 Copiar link", loading: "Gerando...", copied: "✓ Copiado!" };
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-dashed border-violet-300 bg-violet-50/50 p-4 shadow-card">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+        <Users className="h-5 w-5" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="font-medium text-muted-foreground">Família convidada</span>
+          <span className="shrink-0 rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700">
+            Aguardando cadastro
+          </span>
+        </div>
+        <div className="mt-0.5 text-xs text-muted-foreground">
+          Envie o link para o convidado preencher os dados e confirmar presença.
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={copyAgain}
+          className="rounded-full border border-input bg-gradient-to-r from-violet-500 to-blue-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm transition hover:brightness-110"
+        >
+          {label[status as keyof typeof label]}
+        </button>
+        <button
+          type="button"
+          onClick={cancel}
+          disabled={canceling}
+          className="rounded-full p-2 text-muted-foreground hover:bg-muted disabled:opacity-50"
+          title="Cancelar convite"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
   );
 }
 
