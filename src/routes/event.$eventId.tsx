@@ -20,12 +20,52 @@ function EventPage() {
   const { eventId } = Route.useParams();
   const state = useNiverStore();
   const loadEvent = useNiverStore((s) => s.loadEvent);
+  const loadPendingFamilyLinks = useNiverStore((s) => s.loadPendingFamilyLinks);
   const event = state.events.find((e) => e.id === eventId);
   const [tab, setTab] = useState<Tab>("resumo");
 
   useEffect(() => {
     loadEvent(eventId);
   }, [eventId, loadEvent]);
+
+  // ✅ NOVO v11 — Realtime: quando o convidado envia o formulário pelo link,
+  // o owner vê a atualização sem precisar dar refresh na página.
+  useEffect(() => {
+    const channel = supabase
+      .channel(`event-${eventId}-realtime`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "guests", filter: `event_id=eq.${eventId}` },
+        () => {
+          loadEvent(eventId);
+          loadPendingFamilyLinks(eventId);
+        }
+      )
+      .on(
+        // children não tem event_id próprio, então filtramos no cliente
+        // conferindo se o family_id pertence a este evento (via guests ou
+        // links pendentes já carregados no store)
+        "postgres_changes",
+        { event: "*", schema: "public", table: "children" },
+        (payload) => {
+          const changed = (payload.new ?? payload.old) as { family_id?: string } | null;
+          const familyId = changed?.family_id;
+          if (!familyId) return;
+
+          const s = useNiverStore.getState();
+          const relevant =
+            s.guests.some((g) => g.eventId === eventId && g.familyId === familyId) ||
+            s.pendingFamilyLinks.some((p) => p.eventId === eventId && p.familyId === familyId);
+
+          if (relevant) loadEvent(eventId);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [eventId, loadEvent, loadPendingFamilyLinks]);
 
   if (!event) {
     return (
