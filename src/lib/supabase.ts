@@ -163,7 +163,7 @@ export type Database = {
           event: { event_id: string; title: string; birthday_person: string; date: string; time: string; location_name: string; address: string };
           family_id: string;
           adults: { id: string; name: string; role: string; phone: string | null; status: string }[];
-          children: { id: string; name: string; age: number | null; gender: string; needs_gift: boolean }[];
+          children: { id: string; name: string; age: number | null; gender: string; needs_gift: boolean; slot: string | null }[];
           expires_at: string | null;
         };
       };
