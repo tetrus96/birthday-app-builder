@@ -100,6 +100,8 @@ function ConfirmPage() {
   const [adults, setAdults] = useState<AdultSlot[]>(EMPTY_ADULTS);
   const [children, setChildren] = useState<ChildSlot[]>(EMPTY_CHILDREN);
   const [isNewFamily, setIsNewFamily] = useState(false); // ✅ v11 — família ainda vazia (autocadastro)
+  const [activeToken, setActiveToken] = useState(decodedToken); // ✅ v11 — troca pro token pessoal após 1º envio via link de grupo
+  const [personalLinkToShow, setPersonalLinkToShow] = useState<string | null>(null); // ✅ v11
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<"token_invalid" | "token_expired" | null>(null);
@@ -112,7 +114,7 @@ function ConfirmPage() {
     setError(null);
 
     const { data, error: rpcError } = await supabase.rpc("get_family_by_token", {
-      p_token: decodedToken,
+      p_token: activeToken,
     });
 
     if (rpcError || !data) {
@@ -131,7 +133,8 @@ function ConfirmPage() {
     const existingAdults = data.adults ?? [];
     const existingChildren = data.children ?? [];
 
-    setIsNewFamily(existingAdults.length === 0);
+    // link de grupo (is_event_link) sempre começa vazio — cada resposta é família nova
+    setIsNewFamily(data.is_event_link || existingAdults.length === 0);
 
     // mapeia adultos existentes para os 3 slots fixos por papel
     setAdults(
@@ -164,7 +167,7 @@ function ConfirmPage() {
 
     setSubmitted(false);
     setLoading(false);
-  }, [decodedToken]);
+  }, [activeToken]);
 
   useEffect(() => {
     load();
@@ -202,7 +205,7 @@ function ConfirmPage() {
         }
 
         const { data, error: rpcError } = await supabase.rpc("submit_family_registration", {
-          p_token: decodedToken,
+          p_token: activeToken,
           p_adults: adultsPayload,
           p_children: childrenPayload,
         });
@@ -213,6 +216,14 @@ function ConfirmPage() {
           return;
         }
 
+        // ✅ v11 — se veio de um link de grupo, passamos a usar o link pessoal
+        // dessa família daqui pra frente (pra "Alterar resposta" editar, não duplicar)
+        if (data.personal_token) {
+          setActiveToken(data.personal_token);
+          setPersonalLinkToShow(data.personal_token);
+          window.history.replaceState(null, "", `/confirm/${encodeURIComponent(data.personal_token)}`);
+        }
+
         setSubmitted(true);
       } catch (err) {
         console.error("submit_family_registration exception", err);
@@ -221,7 +232,7 @@ function ConfirmPage() {
         setSaving(false);
       }
     },
-    [adults, children, decodedToken]
+    [adults, children, activeToken]
   );
 
   function updateAdult(i: number, patch: Partial<AdultSlot>) {
@@ -284,6 +295,33 @@ function ConfirmPage() {
               : "Avisamos aos organizadores que vocês não poderão ir. Até a próxima!"
           }
         />
+
+        {personalLinkToShow && (
+          <div className="mt-4 rounded-xl border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950 p-4">
+            <p className="text-sm font-medium text-violet-900 dark:text-violet-200 mb-2">
+              💾 Salve este link pra alterar sua resposta depois:
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                readOnly
+                value={`${window.location.origin}/confirm/${encodeURIComponent(personalLinkToShow)}`}
+                onFocus={(e) => e.target.select()}
+                className="flex-1 min-w-0 rounded-lg border border-violet-200 dark:border-violet-800 bg-white dark:bg-gray-900 px-2 py-1.5 text-xs text-gray-600 dark:text-gray-300"
+              />
+              <button
+                onClick={async () => {
+                  await navigator.clipboard.writeText(
+                    `${window.location.origin}/confirm/${encodeURIComponent(personalLinkToShow)}`
+                  );
+                }}
+                className="shrink-0 rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700"
+              >
+                Copiar
+              </button>
+            </div>
+          </div>
+        )}
+
         <button onClick={load} className="mt-4 w-full text-center text-sm text-violet-600 underline underline-offset-2">
           Alterar resposta
         </button>
