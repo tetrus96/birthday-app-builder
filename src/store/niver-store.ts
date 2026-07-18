@@ -134,6 +134,7 @@ interface State {
   loadEvent: (eventId: string) => Promise<void>;
   loadPendingFamilyLinks: (eventId: string) => Promise<void>; // ✅ NOVO v11
   createFamilyLink: (eventId: string, familyId?: string) => Promise<{ token: string; familyId: string; expiresAt: string | null }>; // ✅ NOVO v11
+  createEventLink: (eventId: string) => Promise<{ token: string; expiresAt: string | null }>; // ✅ NOVO v11 (link único do grupo)
   cancelPendingFamilyLink: (familyId: string) => Promise<void>; // ✅ NOVO v11;
 
   createEvent: (e: Omit<NiverEvent, "id" | "createdAt" | "myRole">) => Promise<string>;
@@ -463,6 +464,17 @@ export const useNiverStore = create<State>()((set, get) => ({
     }
 
     return { token: result.token, familyId: result.family_id, expiresAt: result.expires_at };
+  },
+
+  // ── createEventLink ✅ NOVO v11 ──────────────────────────────────────────────
+  // Link único do evento (pra mandar no grupo do WhatsApp). Qualquer pessoa
+  // que preencher por esse link cria uma família nova — não edita famílias
+  // existentes. Reaproveitado se já existir um pra este evento.
+  createEventLink: async (eventId) => {
+    const { data, error } = await supabase.rpc("create_event_link", { p_event_id: eventId });
+    if (error) throw error;
+    const result = data as { token: string; expires_at: string | null };
+    return { token: result.token, expiresAt: result.expires_at };
   },
 
   // ── cancelPendingFamilyLink ✅ NOVO v11 ──────────────────────────────────────
