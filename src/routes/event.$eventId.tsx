@@ -357,6 +357,9 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
 
   return (
     <div className="space-y-4">
+      {/* ✅ NOVO v11 — link único pra mandar no grupo (WhatsApp etc) */}
+      {isOwner && <EventGroupLinkCard eventId={eventId} />}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -867,6 +870,57 @@ function ConfirmLinkBtn({ familyId, eventId }: { familyId: string; eventId: stri
   );
 }
 
+// ✅ NOVO v11 — link único do evento, pra mandar num grupo (WhatsApp etc).
+// Cada resposta por esse link vira uma família nova; a família recebe um
+// link pessoal próprio (gerado no submit) pra editar depois.
+function EventGroupLinkCard({ eventId }: { eventId: string }) {
+  const { createEventLink } = useNiverStore();
+  const [status, setStatus] = useState("idle");
+
+  async function handle() {
+    setStatus("loading");
+    try {
+      const { token } = await createEventLink(eventId);
+      const url = `${window.location.origin}/confirm/${encodeURIComponent(token)}`;
+      await copyLinkToClipboard(url);
+      setStatus("copied");
+    } catch (error) {
+      console.error("Falha ao gerar link do grupo:", error);
+      setStatus("error");
+    } finally {
+      setTimeout(() => setStatus("idle"), 2500);
+    }
+  }
+
+  const label = {
+    idle: "📋 Copiar link do grupo",
+    loading: "Gerando...",
+    copied: "✓ Link copiado!",
+    error: "Erro ao gerar link",
+  };
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-card">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+        <Users className="h-5 w-5" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="font-medium text-emerald-900">Link único do evento</div>
+        <div className="mt-0.5 text-xs text-emerald-700/80">
+          Um só link pra mandar no grupo. Cada família que abrir e preencher entra automaticamente na lista.
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={handle}
+        className="shrink-0 rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+      >
+        {label[status as keyof typeof label]}
+      </button>
+    </div>
+  );
+}
+
 // ✅ NOVO v11 — botão que cria uma família vazia + link de autocadastro
 function InviteByLinkBtn({ eventId }: { eventId: string }) {
   const { createFamilyLink } = useNiverStore();
@@ -888,7 +942,7 @@ function InviteByLinkBtn({ eventId }: { eventId: string }) {
   }
 
   const label = {
-    idle: "🔗 Convidar família por link",
+    idle: "🔗 Link pra 1 família específica",
     loading: "Gerando...",
     copied: "✓ Link copiado!",
     error: "Erro ao gerar link",
