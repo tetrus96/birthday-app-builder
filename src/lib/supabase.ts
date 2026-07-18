@@ -62,7 +62,7 @@ export type ConfirmTokenRow = {
   id: string;
   token: string;
   event_id: string;
-  family_id: string;
+  family_id: string | null; // null = link único do evento (grupo)
   created_by: string | null;
   expires_at: string | null;
   created_at: string;
@@ -157,11 +157,16 @@ export type Database = {
         Args: { p_event_id: string; p_family_id: string | null };
         Returns: { token: string; family_id: string; expires_at: string | null };
       };
+      create_event_link: {
+        Args: { p_event_id: string };
+        Returns: { token: string; expires_at: string | null };
+      };
       get_family_by_token: {
         Args: { p_token: string };
         Returns: {
           event: { event_id: string; title: string; birthday_person: string; date: string; time: string; location_name: string; address: string };
-          family_id: string;
+          family_id: string | null;
+          is_event_link: boolean;
           adults: { id: string; name: string; role: string; phone: string | null; status: string }[];
           children: { id: string; name: string; age: number | null; gender: string; needs_gift: boolean; slot: string | null }[];
           expires_at: string | null;
@@ -169,7 +174,7 @@ export type Database = {
       };
       submit_family_registration: {
         Args: { p_token: string; p_adults: unknown; p_children: unknown };
-        Returns: { ok: boolean; adults_saved: number; children_saved: number };
+        Returns: { ok: boolean; adults_saved: number; children_saved: number; family_id: string; personal_token: string | null };
       };
     };
   };
