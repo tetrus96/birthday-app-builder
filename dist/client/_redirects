@@ -1,0 +1,6 @@
+/ /landing.html 200!
+/assets/* /assets/:splat 200
+/manifest.webmanifest /manifest.webmanifest 200
+/sw.js /sw.js 200
+/registerSW.js /registerSW.js 200
+/* /.netlify/functions/server 200
