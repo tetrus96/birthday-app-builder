@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Niver — Organize seu evento com inteligência e estilo</title>
+  <meta name="description" content="O app que transforma a organização da sua festa em algo simples, elegante e sem estresse. Lista de convidados, confirmações automáticas e controle de presenças no dia do evento." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════ NAV ══════════════════════════ -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="#"><img src="logo.png" alt="Niver" class="logo-img" /></a>
+      <ul class="nav-links">
+        <li><a href="#beneficios">Benefícios</a></li>
+        <li><a href="#como-funciona">Como Funciona</a></li>
+        <li><a href="#depoimentos">Depoimentos</a></li>
+        <li><a href="#precos">Preços</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <a id="nav-cta" class="btn btn-primary btn-sm" href="#precos">Começar Grátis</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════ HERO ══════════════════════════ -->
+  <section id="hero">
+    <div class="hero-bg">
+      <div class="hero-orb orb-1"></div>
+      <div class="hero-orb orb-2"></div>
+      <div class="hero-orb orb-3"></div>
+    </div>
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <div class="container hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Mais de 12.000 eventos organizados
+      </div>
+      <h1 class="hero-headline">
+        Chega de planilha.<br/>
+        Sua festa merece<br/>
+        <span class="gradient-text">mais inteligência.</span>
+      </h1>
+      <p class="hero-sub">
+        O <strong>Niver</strong> é o app que transforma a bagunça da lista de convidados em uma experiência fluida — confirmações automáticas, registro de presença e controle total na palma da sua mão.
+      </p>
+      <div class="hero-actions">
+        <a id="hero-cta-primary" class="btn btn-primary btn-lg" href="#precos">
+          Começar Grátis Agora
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a id="hero-cta-secondary" class="btn btn-ghost btn-lg" href="#como-funciona">
+          Ver como funciona
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number">12k+</span>
+          <span class="stat-label">Eventos criados</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number">98%</span>
+          <span class="stat-label">Satisfação</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number">4.9★</span>
+          <span class="stat-label">Avaliação média</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="phone-wrapper">
+        <div class="iphone-mockup">
+          <div class="iphone-screen">
+            <img src="screen-resumo.png"
+                 alt="App Niver — Tela de resumo do evento" class="hero-phone-img real-screen" loading="eager" />
+          </div>
+        </div>
+        <div class="float-card card-1">
+          <span class="card-icon">✅</span>
+          <div>
+            <div class="card-title">43 confirmados!</div>
+            <div class="card-sub">Hakuna Matata • agora</div>
+          </div>
+        </div>
+        <div class="float-card card-2">
+          <span class="card-icon">🎯</span>
+          <div>
+            <div class="card-title">68 / 68</div>
+            <div class="card-sub">convidados no total</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ LOGOS / PROVA ══════════════════════ -->
+  <section id="social-proof-bar">
+    <div class="container">
+      <p class="proof-label">Usado e adorado por organizadores de:</p>
+      <div class="logos-row">
+        <span class="logo-tag">🎂 Aniversários</span>
+        <span class="logo-tag">💍 Casamentos</span>
+        <span class="logo-tag">🎓 Formaturas</span>
+        <span class="logo-tag">🏢 Eventos Corporativos</span>
+        <span class="logo-tag">🎉 Confraternizações</span>
+        <span class="logo-tag">👶 Chás de Bebê</span>
+        <span class="logo-tag">🎭 Festas Temáticas</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ PROBLEMA → SOLUÇÃO ══════════════════ -->
+  <section id="problema">
+    <div class="container">
+      <div class="section-label">O problema que você conhece</div>
+      <h2 class="section-title">Organizar uma festa <span class="gradient-text">não deveria ser um caos.</span></h2>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <div class="problem-icon">📋</div>
+          <h3>Planilhas que ninguém entende</h3>
+          <p>Quem confirmou? Quem cancelou? Quem você esqueceu de perguntar? Tudo perdido em abas sem fim.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">💬</div>
+          <h3>Mensagens no WhatsApp sem controle</h3>
+          <p>Confirmações espalhadas em grupos, conversas individuais e capturas de tela que você nunca encontra.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">😰</div>
+          <h3>Estresse na entrada do evento</h3>
+          <p>Fila, confusão, nomes escritos errado, pessoas que "achavam que podiam levar um convidado extra".</p>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="solution-badge">✨ Com o Niver, isso acaba.</div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ BENEFÍCIOS ══════════════════════ -->
+  <section id="beneficios">
+    <div class="container">
+      <div class="section-label">Benefícios</div>
+      <h2 class="section-title">Tudo que você precisa,<br/><span class="gradient-text">num só lugar.</span></h2>
+      <p class="section-sub">Criado para quem quer celebrar sem stress — seja uma festa íntima de 20 pessoas ou um evento corporativo com 500.</p>
+
+      <div class="benefits-grid">
+        <div class="benefit-card featured-card">
+          <div class="benefit-icon-wrap">
+            <div class="benefit-icon">📋</div>
+          </div>
+          <h3>Lista de Convidados Inteligente</h3>
+          <p>Adicione convidados individualmente ou importe do Excel. Organize por grupos, mesas ou categorias. Busca instantânea mesmo com 500+ nomes.</p>
+          <div class="benefit-tag">⚡ Importação em 1 clique</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon-wrap">
+            <div class="benefit-icon">✅</div>
+          </div>
+          <h3>Confirmações Automáticas</h3>
+          <p>Envie convites com link de confirmação pelo WhatsApp ou e-mail. O app atualiza o status automaticamente — sem precisar perguntar um por um.</p>
+          <div class="benefit-tag">🔗 Link personalizado</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon-wrap">
+            <div class="benefit-icon">📋</div>
+          </div>
+          <h3>Registro de Presença no Dia</h3>
+          <p>No dia do evento, marque quem chegou diretamente na lista de convidados. Veja em tempo real quantos adultos e crianças estão presentes — e o percentual de comparecimento.</p>
+          <div class="benefit-tag">📊 Presença em tempo real</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon-wrap">
+            <div class="benefit-icon">📊</div>
+          </div>
+          <h3>Dashboard em Tempo Real</h3>
+          <p>Veja de forma visual quantos confirmaram, recusaram, ainda não responderam — e acompanhe as entradas ao vivo durante o evento.</p>
+          <div class="benefit-tag">📡 Atualização em tempo real</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon-wrap">
+            <div class="benefit-icon">👥</div>
+          </div>
+          <h3>Múltiplos Organizadores</h3>
+          <p>Adicione cônjuge, sócio ou cerimonialista como co-organizador. Todos acessam e atualizam a lista em tempo real, do próprio celular.</p>
+          <div class="benefit-tag">👫 Colaboração em equipe</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ COMO FUNCIONA ══════════════════════ -->
+  <section id="como-funciona">
+    <div class="container">
+      <div class="section-label">Como Funciona</div>
+      <h2 class="section-title">Do caos à celebração<br/><span class="gradient-text">em 3 passos simples.</span></h2>
+
+      <div class="steps-wrapper">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h3>Crie seu evento em 2 minutos</h3>
+            <p>Nome, data, local, número de vagas — pronto. Você já tem seu evento configurado e pronto para receber convidados. Pode criar quantos eventos quiser.</p>
+            <ul class="step-checklist">
+              <li>✓ Foto de capa personalizada</li>
+              <li>✓ Informações detalhadas do local</li>
+              <li>✓ Limite de vagas configurável</li>
+            </ul>
+          </div>
+          <div class="step-visual step-v1">
+            <div class="mock-screen">
+              <div class="mock-field"></div>
+              <div class="mock-field short"></div>
+              <div class="mock-field medium"></div>
+              <div class="mock-btn">Criar Evento ✓</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-connector"></div>
+
+        <div class="step-card reverse">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h3>Convide e colete confirmações</h3>
+            <p>Compartilhe o link do evento direto no WhatsApp ou pelo convite digital. Cada convidado confirma ou recusa com um toque — e você vê tudo atualizado na hora.</p>
+            <ul class="step-checklist">
+              <li>✓ Link de confirmação único</li>
+              <li>✓ Lembretes automáticos</li>
+              <li>✓ Notificação a cada confirmação</li>
+            </ul>
+          </div>
+          <div class="step-visual step-v2">
+            <div class="mock-screen">
+              <div class="mock-invite-card">
+                <div class="mock-invite-title">🎉 Você está convidado!</div>
+                <div class="mock-invite-sub">Aniversário da Ana • 15 Jul</div>
+                <div class="mock-invite-btns">
+                  <div class="mock-accept">✓ Confirmar</div>
+                  <div class="mock-decline">✗ Recusar</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-connector"></div>
+
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h3>Marque presenças e acompanhe excedentes</h3>
+            <p>No dia do evento, marque quem chegou diretamente pelo app. Acompanhe adultos e crianças presentes, veja o percentual de comparecimento e calcule automaticamente excedentes — quem foi além do limite contratado.</p>
+            <ul class="step-checklist">
+              <li>✓ Marcar presença com um toque</li>
+              <li>✓ Percentual de comparecimento ao vivo</li>
+              <li>✓ Cálculo automático de excedentes</li>
+            </ul>
+          </div>
+          <div class="step-visual step-v3">
+            <div class="mock-screen">
+              <div class="mock-presence">
+                <div class="mock-presence-bar">
+                  <div class="mock-presence-fill"></div>
+                </div>
+                <div class="mock-presence-label">91% presentes</div>
+                <div class="mock-presence-counts">
+                  <span>39 adultos</span>
+                  <span>23 crianças</span>
+                </div>
+              </div>
+              <div class="mock-success">✅ 62 presentes de 68</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ DEMO VISUAL ══════════════════════ -->
+  <section id="demo-visual">
+    <div class="container">
+      <div class="section-label">Telas Reais do App</div>
+      <h2 class="section-title">O que você vê é<br/><span class="gradient-text">o que você usa.</span></h2>
+      <p class="section-sub" style="margin-left:auto;margin-right:auto;text-align:center;">Sem mockups bonitos que não existem. Essas são as telas reais do Niver — o app que já está funcionando.</p>
+
+      <div class="screens-carousel" id="screensCarousel">
+        <div class="screens-track" id="screensTrack">
+
+          <div class="screen-slide">
+            <div class="screen-frame">
+              <img src="screen-resumo.png" alt="Tela de resumo — confirmados, pendentes e não vão" loading="lazy" />
+            </div>
+            <div class="screen-label">
+              <div class="screen-label-icon">📊</div>
+              <div>
+                <div class="screen-label-title">Resumo em tempo real</div>
+                <div class="screen-label-sub">Confirmados, pendentes, não vão — tudo numa tela só</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-slide">
+            <div class="screen-frame">
+              <img src="screen-convidados.png" alt="Tela de lista de convidados com busca e filtros" loading="lazy" />
+            </div>
+            <div class="screen-label">
+              <div class="screen-label-icon">👥</div>
+              <div>
+                <div class="screen-label-title">Lista de convidados</div>
+                <div class="screen-label-sub">Busca, filtros e status de confirmação para cada um</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-slide">
+            <div class="screen-frame">
+              <img src="screen-excedentes.png" alt="Tela de excedentes com cálculo automático de cobranças" loading="lazy" />
+            </div>
+            <div class="screen-label">
+              <div class="screen-label-icon">💰</div>
+              <div>
+                <div class="screen-label-title">Controle de excedentes</div>
+                <div class="screen-label-sub">Cálculo automático de adultos e crianças além do limite</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-slide">
+            <div class="screen-frame">
+              <img src="screen-ajustes.png" alt="Tela de ajustes e configuração do evento" loading="lazy" />
+            </div>
+            <div class="screen-label">
+              <div class="screen-label-icon">⚙️</div>
+              <div>
+                <div class="screen-label-title">Configuração do evento</div>
+                <div class="screen-label-sub">Nome, data, horário, local e aniversariante em segundos</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Navigation -->
+        <button class="carousel-btn carousel-prev" id="carouselPrev" aria-label="Anterior">&#8592;</button>
+        <button class="carousel-btn carousel-next" id="carouselNext" aria-label="Próximo">&#8594;</button>
+
+        <!-- Dots -->
+        <div class="carousel-dots" id="carouselDots">
+          <button class="dot active" data-index="0" aria-label="Slide 1"></button>
+          <button class="dot" data-index="1" aria-label="Slide 2"></button>
+          <button class="dot" data-index="2" aria-label="Slide 3"></button>
+          <button class="dot" data-index="3" aria-label="Slide 4"></button>
+        </div>
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════ DEPOIMENTOS ══════════════════════ -->
+  <section id="depoimentos">
+    <div class="container">
+      <div class="section-label">Depoimentos</div>
+      <h2 class="section-title">Quem já usou,<br/><span class="gradient-text">não volta atrás.</span></h2>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card featured-t">
+          <div class="stars">★★★★★</div>
+          <p class="t-quote">"Organizei o aniversário de 15 anos da minha filha com 180 convidados. O que antes levava semanas de stress em planilhas, resolvi em 1 hora. O check-in com QR Code foi sensacional — todos ficaram impressionados!"</p>
+          <div class="t-author">
+            <div class="t-avatar" style="background: linear-gradient(135deg, #a855f7, #ec4899);">CM</div>
+            <div>
+              <div class="t-name">Carla M.</div>
+              <div class="t-role">Mãe de aniversariante — SP</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="t-quote">"Sou cerimonialista há 8 anos. O Niver virou ferramenta obrigatória no meu trabalho. Economizo horas por evento e meu cliente vê tudo em tempo real. Vale cada centavo."</p>
+          <div class="t-author">
+            <div class="t-avatar" style="background: linear-gradient(135deg, #3b82f6, #06b6d4);">RS</div>
+            <div>
+              <div class="t-name">Rodrigo S.</div>
+              <div class="t-role">Cerimonialista Profissional — RJ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="t-quote">"Casamento com 320 convidados. O link de confirmação via WhatsApp foi incrível — respondi 90% dos convidados sem precisar ligar para ninguém. Recomendo demais!"</p>
+          <div class="t-author">
+            <div class="t-avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">JF</div>
+            <div>
+              <div class="t-name">Juliana F.</div>
+              <div class="t-role">Noiva — MG</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="t-quote">"Uso para os eventos da empresa. Interface muito intuitiva, dá pra adicionar toda a equipe como co-organizadora. O dashboard em tempo real durante o evento é show!"</p>
+          <div class="t-author">
+            <div class="t-avatar" style="background: linear-gradient(135deg, #10b981, #3b82f6);">MT</div>
+            <div>
+              <div class="t-name">Marcos T.</div>
+              <div class="t-role">Gerente de RH — SC</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="t-quote">"Minha mãe organizou uma confraternização de 60 pessoas e nunca tinha usado app assim. Disse que foi super fácil! Se ela conseguiu, qualquer um consegue."</p>
+          <div class="t-author">
+            <div class="t-avatar" style="background: linear-gradient(135deg, #ec4899, #f97316);">LP</div>
+            <div>
+              <div class="t-name">Letícia P.</div>
+              <div class="t-role">Cliente Niver — RS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="t-quote">"Organizei a formatura da turma (145 alunos + família). Nunca foi tão tranquilo. O relatório de presença no final foi lindo de ver. Aplicativo incrível!"</p>
+          <div class="t-author">
+            <div class="t-avatar" style="background: linear-gradient(135deg, #8b5cf6, #06b6d4);">GA</div>
+            <div>
+              <div class="t-name">Gustavo A.</div>
+              <div class="t-role">Representante de turma — DF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rating-bar">
+        <div class="rating-big">4.9</div>
+        <div>
+          <div class="stars large-stars">★★★★★</div>
+          <div class="rating-info">Baseado em +2.400 avaliações</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ PREÇOS ══════════════════════ -->
+  <section id="precos">
+    <div class="container">
+      <div class="section-label">Planos e Preços</div>
+      <h2 class="section-title">Escolha seu plano.<br/><span class="gradient-text">Pague só quando precisar.</span></h2>
+      <p class="section-sub">Sem mensalidade surpresa. Pague só quando precisar.</p>
+
+      <div class="pricing-grid">
+        <!-- GRATUITO -->
+        <div class="price-card" id="plan-free">
+          <div class="plan-name">Gratuito</div>
+          <div class="plan-price-wrap">
+            <div class="plan-price">R$ 9,90</div>
+            <div class="plan-period">/mês</div>
+          </div>
+          <p class="plan-desc">Para experimentar o Niver</p>
+          <ul class="plan-features">
+            <li>✓ 1 evento</li>
+            <li>✓ Até 20 convidados</li>
+            <li>✓ Lista de presença</li>
+            <li>✓ Cálculo de lembranças</li>
+          </ul>
+          <a id="cta-free" class="btn btn-outline btn-full" href="#">Experimentar por R$ 9,90</a>
+        </div>
+
+        <!-- EVENTO ÚNICO -->
+        <div class="price-card popular" id="plan-evento-unico">
+          <div class="popular-badge">Mais popular</div>
+          <div class="plan-name">Evento Único</div>
+          <div class="plan-price-wrap">
+            <div class="plan-price">R$ 19,90</div>
+            <div class="plan-period">/por festa</div>
+          </div>
+          <p class="plan-desc">Para quem tem uma festa especial</p>
+          <ul class="plan-features">
+            <li>✓ 1 evento ilimitado</li>
+            <li>✓ Convidados ilimitados</li>
+            <li>✓ Todas as funções</li>
+            <li>✓ Modelo colaborativo</li>
+          </ul>
+          <a id="cta-evento-unico" class="btn btn-primary btn-full" href="#">Comprar agora</a>
+        </div>
+
+        <!-- BUFFET ANUAL -->
+        <div class="price-card" id="plan-buffet-anual">
+          <div class="plan-name">Buffet Anual</div>
+          <div class="plan-price-wrap">
+            <div class="plan-price">R$ 299</div>
+            <div class="plan-period">/por ano</div>
+          </div>
+          <p class="plan-desc">Para buffets e espaços de festa</p>
+          <ul class="plan-features">
+            <li>✓ Eventos ilimitados</li>
+            <li>✓ Convidados ilimitados</li>
+            <li>✓ Todas as funções</li>
+            <li>✓ Modelo colaborativo</li>
+            <li>✓ Suporte prioritário</li>
+          </ul>
+          <a id="cta-buffet-anual" class="btn btn-outline btn-full" href="#">Assinar agora</a>
+        </div>
+      </div>
+
+      <div class="pricing-note">
+        🔒 Pagamentos processados com segurança pelo Stripe. Cancele a assinatura anual a qualquer momento.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ DIFERENCIAL ══════════════════════ -->
+  <section id="diferenciais">
+    <div class="container">
+      <div class="section-label">Por que o Niver?</div>
+      <h2 class="section-title">Feito para <span class="gradient-text">celebrar.</span><br/>Não para complicar.</h2>
+      <div class="diff-grid">
+        <div class="diff-row header-row">
+          <div class="diff-cell label-cell"></div>
+          <div class="diff-cell niver-cell"><img src="logo.png" alt="Niver" class="logo-img-sm" /></div>
+          <div class="diff-cell other-cell">Planilha / WhatsApp</div>
+          <div class="diff-cell other-cell">Outros apps</div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-cell label-cell">Confirmações automáticas</div>
+          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+          <div class="diff-cell other-cell"><span class="partial">~</span></div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-cell label-cell">Registro de presença no dia</div>
+          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-cell label-cell">Dashboard em tempo real</div>
+          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-cell label-cell">Co-organizadores</div>
+          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-cell label-cell">Interface em português</div>
+          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+          <div class="diff-cell other-cell"><span class="partial">~</span></div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-cell label-cell">Suporte em português</div>
+          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-cell label-cell">Plano gratuito real</div>
+          <div class="diff-cell niver-cell"><span class="check">✓</span></div>
+          <div class="diff-cell other-cell"><span class="cross">✗</span></div>
+          <div class="diff-cell other-cell"><span class="partial">~</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ GARANTIA ══════════════════════ -->
+  <section id="garantia">
+    <div class="container">
+      <div class="guarantee-card">
+        <div class="guarantee-icon">🛡️</div>
+        <div class="guarantee-content">
+          <h2>Garantia de 30 Dias<br/><span class="gradient-text">ou seu dinheiro de volta.</span></h2>
+          <p>Se por qualquer motivo você não ficar 100% satisfeito com o Niver nos primeiros 30 dias, devolvemos cada centavo — sem perguntas, sem burocracia. Basta nos contatar por e-mail ou chat.</p>
+          <p class="guarantee-sub">Nossa taxa de reembolso é de <strong>menos de 1%</strong>. Porque quem usa, ama.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ FAQ ══════════════════════ -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-label">Perguntas Frequentes</div>
+      <h2 class="section-title">Ficou alguma <span class="gradient-text">dúvida?</span></h2>
+
+      <div class="faq-list">
+        <div class="faq-item" id="faq-1">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-1" onclick="toggleFaq(this)">
+            O plano grátis é realmente grátis? Tem limite de tempo?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer" id="faq-answer-1" hidden>
+            Sim! O plano Gratuito é gratuito para sempre, sem limite de tempo e sem necessidade de cartão de crédito. Você pode criar 1 evento com até 20 convidados indefinidamente. Para uma festa maior ou sem limites, o plano Evento Único (R$ 29/festa) é a melhor opção.
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-2">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-2" onclick="toggleFaq(this)">
+            Preciso que meus convidados baixem o app?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer" id="faq-answer-2" hidden>
+            Não! Só você, o organizador, precisa do app. Seus convidados recebem um link e confirmam presença pelo navegador do celular, sem precisar baixar nada. É simples e funciona em qualquer celular.
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-3">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-3" onclick="toggleFaq(this)">
+            Como funciona o registro de presença no dia do evento?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer" id="faq-answer-3" hidden>
+            No dia da festa, abra a lista de convidados no app e marque cada pessoa que chegou com um toque. O Niver calcula automaticamente o percentual de comparecimento, separa adultos de crianças e aponta quem excedeu o limite contratado com o local — com o valor a ser cobrado já calculado.
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-4">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-4" onclick="toggleFaq(this)">
+            Posso importar minha lista do Excel ou planilha?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer" id="faq-answer-4" hidden>
+            Sim! Nos planos pagos (Evento Único e Buffet Anual), você pode importar sua lista de convidados a partir de um arquivo Excel (.xlsx) ou CSV. Basta mapear as colunas (nome, telefone, e-mail) e a importação é feita em segundos, mesmo com centenas de convidados.
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-5">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-5" onclick="toggleFaq(this)">
+            Posso cancelar minha assinatura quando quiser?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer" id="faq-answer-5" hidden>
+            Sim, sem burocracia. Você pode cancelar a qualquer momento pelo próprio app ou entrando em contato com nosso suporte. Você mantém acesso ao plano até o fim do período pago. Não há taxas de cancelamento.
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-6">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-6" onclick="toggleFaq(this)">
+            O app funciona para eventos com mais de 500 convidados?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer" id="faq-answer-6" hidden>
+            Sim! Os planos Evento Único e Buffet Anual têm convidados ilimitados e foram testados com eventos de até 1.500 pessoas. O check-in pelo app é rápido o suficiente para dar conta de grandes filas — em testes internos, processamos 600 check-ins em 1 hora com apenas 2 celulares.
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-7">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-7" onclick="toggleFaq(this)">
+            Meus dados são seguros? O que vocês fazem com as informações?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer" id="faq-answer-7" hidden>
+            Seus dados e os dos seus convidados são armazenados com criptografia de ponta a ponta e nunca são compartilhados com terceiros. Seguimos a LGPD (Lei Geral de Proteção de Dados) à risca. Você pode exportar ou deletar todos os seus dados a qualquer momento.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ CTA FINAL ══════════════════════ -->
+  <section id="cta-final">
+    <div class="cta-bg">
+      <div class="hero-orb orb-1"></div>
+      <div class="hero-orb orb-2"></div>
+    </div>
+    <div class="container cta-final-content">
+      <div class="cta-final-emoji">🎉</div>
+      <h2 class="cta-final-title">Sua próxima festa merece<br/><span class="gradient-text">ser lembrada.</span></h2>
+      <p class="cta-final-sub">Junte-se a mais de 12.000 organizadores que já transformaram o jeito de celebrar. Comece grátis, sem cartão de crédito.</p>
+      <div class="hero-actions">
+        <a id="final-cta-primary" class="btn btn-primary btn-lg" href="#precos">
+          Começar Gratuitamente
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a id="final-cta-secondary" class="btn btn-ghost btn-lg" href="#precos">Ver planos pagos</a>
+      </div>
+      <div class="cta-trust">
+        <span>✓ Sem cartão de crédito</span>
+        <span>✓ Configuração em 2 min</span>
+        <span>✓ Cancele quando quiser</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ FOOTER ══════════════════════ -->
+  <footer id="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="nav-logo" href="#"><img src="logo.png" alt="Niver" class="logo-img" /></a>
+        <p>O app de gestão de eventos feito para o Brasil.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram">📸</a>
+          <a href="#" aria-label="WhatsApp">💬</a>
+          <a href="#" aria-label="YouTube">▶️</a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Produto</h4>
+          <a href="#beneficios">Benefícios</a>
+          <a href="#como-funciona">Como Funciona</a>
+          <a href="#precos">Preços</a>
+          <a href="#">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <h4>Empresa</h4>
+          <a href="#">Sobre nós</a>
+          <a href="#">Blog</a>
+          <a href="#">Parceiros</a>
+          <a href="#">Contato</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#">Termos de uso</a>
+          <a href="#">Privacidade</a>
+          <a href="#">LGPD</a>
+          <a href="#">Cookies</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        © 2026 Niver App. Todos os direitos reservados. Feito com ❤️ no Brasil.
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
