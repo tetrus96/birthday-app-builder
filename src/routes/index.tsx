@@ -136,7 +136,7 @@ function Index() {
             <h1 className="mt-4 font-display text-3xl font-bold leading-tight sm:text-4xl">
               Planeje aniversários<br />sem planilhas, sem estresse 🎉
             </h1>
-            <p className="mt-3 max-w-md text-sm text-primary-foreground/90 sm:text-base">
+            <p className="mt-3 max-w-md text-base text-primary-foreground/90">
               Convidados, crianças, limites e lembranças — tudo calculado automaticamente em um lugar bonito de usar.
             </p>
             <button
@@ -153,8 +153,8 @@ function Index() {
         <div className="space-y-6">
           <div className="flex items-end justify-between">
             <div>
-              <h1 className="font-display text-2xl font-bold sm:text-3xl">Suas festas</h1>
-              <p className="text-sm text-muted-foreground">{events.length} {events.length === 1 ? "festa planejada" : "festas planejadas"}</p>
+              <h1 className="font-display text-[28px] font-bold sm:text-3xl">Suas festas</h1>
+              <p className="text-[15px] text-muted-foreground">{events.length} {events.length === 1 ? "festa planejada" : "festas planejadas"}</p>
             </div>
             <button
               onClick={handleClick}
@@ -174,14 +174,14 @@ function Index() {
                   <div className="absolute right-0 top-0 h-24 w-24 -translate-y-8 translate-x-8 rounded-full bg-gradient-primary opacity-10 blur-2xl group-hover:opacity-20" />
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-display text-lg font-semibold leading-tight">{e.title || "Festa sem nome"}</h3>
+                      <h3 className="font-display text-xl font-semibold leading-tight">{e.title || "Festa sem nome"}</h3>
                       <p className="text-sm text-muted-foreground">{e.birthdayPerson}</p>
                     </div>
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-soft">
                       <PartyPopper className="h-5 w-5" />
                     </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
                     <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {dt}{e.time ? ` • ${e.time}` : ""}</span>
                     {e.locationName && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {e.locationName}</span>}
                   </div>
@@ -199,7 +199,7 @@ function Index() {
             <button
               onClick={handleClick}
               disabled={checking}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-soft disabled:opacity-70"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-primary px-5 py-3 text-[15px] font-medium text-primary-foreground shadow-soft disabled:opacity-70"
             >
               <Plus className="h-4 w-4" />
               {checking ? "Verificando…" : "Nova festa"}
@@ -216,9 +216,9 @@ function Mini({ icon, value, label, loading }: { icon: React.ReactNode; value: n
     <div className="rounded-xl bg-muted/60 px-2 py-2">
       <div className="flex items-center justify-center gap-1 text-primary">
         {icon}
-        <span className="font-display text-sm font-bold text-foreground">{loading ? "…" : value}</span>
+        <span className="font-display text-base font-bold text-foreground">{loading ? "…" : value}</span>
       </div>
-      <div className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-0.5 text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
     </div>
   );
 }
