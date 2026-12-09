@@ -807,6 +807,8 @@ function PresencaTab({ eventId }: { eventId: string }) {
         </button>
       </div>
 
+      <p className="text-base text-muted-foreground">Toque no nome da pessoa para marcar a presença.</p>
+
       {lista === "adultos" && (
         <div className="rounded-2xl border border-border/60 bg-card shadow-card overflow-hidden">
           <div className="border-b border-border/60 px-4 py-3 flex items-center justify-between">
@@ -815,11 +817,11 @@ function PresencaTab({ eventId }: { eventId: string }) {
           </div>
           {guests.length === 0 && <p className="p-6 text-center text-base text-muted-foreground">Nenhum adulto confirmado ainda.</p>}
           {guests.map((g, i) => (
-            <div key={g.id} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${g.attended ? "bg-success/5" : ""} transition-colors`}>
-              <button onClick={() => updateGuest(g.id, { attended: !g.attended })}
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${g.attended ? "border-success bg-success text-white" : "border-border bg-card hover:border-primary"}`}>
+            <div key={g.id} role="button" tabIndex={0} onClick={() => updateGuest(g.id, { attended: !g.attended })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); updateGuest(g.id, { attended: !g.attended }); } }} className={`flex cursor-pointer items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${g.attended ? "bg-success/5" : ""} transition-colors`}>
+              <span
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${g.attended ? "border-success bg-success text-white" : "border-border bg-card"}`}>
                 {g.attended && <CircleCheck className="h-5 w-5" />}
-              </button>
+              </span>
               <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display font-bold text-base ${g.attended ? "bg-success/20 text-success" : "bg-gradient-primary text-primary-foreground"}`}>
                 {g.name.charAt(0).toUpperCase()}
               </div>
@@ -848,11 +850,11 @@ function PresencaTab({ eventId }: { eventId: string }) {
           {children.map((c, i) => {
             const parent = guests.find((g) => c.familyId ? g.familyId === c.familyId : g.id === c.guestId);
             return (
-              <div key={c.id} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${c.attended ? "bg-success/5" : ""} transition-colors`}>
-                <button onClick={() => updateChild(c.id, { attended: !c.attended })}
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${c.attended ? "border-success bg-success text-white" : "border-border bg-card hover:border-primary"}`}>
+              <div key={c.id} role="button" tabIndex={0} onClick={() => updateChild(c.id, { attended: !c.attended })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); updateChild(c.id, { attended: !c.attended }); } }} className={`flex cursor-pointer items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border/40" : ""} ${c.attended ? "bg-success/5" : ""} transition-colors`}>
+                <span
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${c.attended ? "border-success bg-success text-white" : "border-border bg-card"}`}>
                   {c.attended && <CircleCheck className="h-5 w-5" />}
-                </button>
+                </span>
                 <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display font-bold text-base ${c.attended ? "bg-success/20 text-success" : "bg-accent text-accent-foreground"}`}>
                   {c.name.charAt(0).toUpperCase()}
                 </div>
