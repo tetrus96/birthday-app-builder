@@ -3,9 +3,9 @@ import type { InputHTMLAttributes, TextareaHTMLAttributes, ReactNode } from "rea
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>
+      <span className="mb-1.5 block text-base font-medium text-foreground">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+      {hint && <span className="mt-1 block text-sm text-muted-foreground">{hint}</span>}
     </label>
   );
 }
@@ -40,7 +40,7 @@ export function Button({
   return (
     <button
       {...rest}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-medium transition active:scale-[0.98] disabled:opacity-50 lg:px-4 lg:py-2.5 lg:text-sm ${v[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-medium transition active:scale-[0.98] disabled:opacity-50 lg:px-4 lg:py-2.5 lg:text-sm ${v[variant]} ${className}`}
     />
   );
 }
