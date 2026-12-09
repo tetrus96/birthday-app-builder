@@ -405,8 +405,8 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
       {/* ✅ NOVO v11 — link único pra mandar no grupo (WhatsApp etc) */}
       {isOwner && <EventGroupLinkCard eventId={eventId} />}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
+      <div className="flex flex-wrap gap-3 sm:items-center">
+        <div className="relative w-full min-w-0 flex-1 lg:w-auto">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar convidado..." className="w-full rounded-full border border-input bg-card py-3 pl-10 pr-4 text-lg shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm" />
         </div>
