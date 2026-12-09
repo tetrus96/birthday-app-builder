@@ -56,6 +56,12 @@ to = "/landing.html"
 status = 200
 force = true
 
+# Webhook da Kiwify (precisa vir antes do catch-all do SSR)
+[[redirects]]
+from = "/api/kiwify-webhook"
+to = "/.netlify/functions/kiwify-webhook"
+status = 200
+
 # SSR para app - todas as outras rotas
 
 [[redirects]]
