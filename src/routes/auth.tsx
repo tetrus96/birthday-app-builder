@@ -9,6 +9,7 @@ import { z } from "zod";
 const searchSchema = z.object({
     redirect: z.string().optional(),
     invite: z.string().optional(),
+    trial: z.string().optional(),
 }).catch({});
 
 export const Route = createFileRoute("/auth")({
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/auth")({
 type Mode = "login" | "signup" | "forgot";
 
 function AuthPage() {
-    const search = useSearch({ from: "/auth" }) as { redirect?: string; invite?: string };
+    const search = useSearch({ from: "/auth" }) as { redirect?: string; invite?: string; trial?: string };
 
     const [mode, setMode] = useState<Mode>("login");
     const [email, setEmail] = useState("");
@@ -33,13 +34,14 @@ function AuthPage() {
 
     // Quem já está logado não precisa ver o formulário: tocar no ícone
     // do app (start_url /auth) leva direto para as festas. O convite
-    // (?invite=) fica fora daqui para o acceptAndRedirect cuidar dele.
+    // (?invite=) e o teste de 1 dia (?trial=) ficam fora daqui para o
+    // acceptAndRedirect cuidar deles.
     useEffect(() => {
-        if (session.status === "authenticated" && !search.invite) {
+        if (session.status === "authenticated" && !search.invite && !search.trial) {
             const redirect = search.redirect && search.redirect !== "/" ? search.redirect : "/app";
             window.location.href = redirect;
         }
-    }, [session.status, search.invite, search.redirect]);
+    }, [session.status, search.invite, search.trial, search.redirect]);
 
     // Após login/signup bem-sucedido, aceita o convite (se houver) e
     // redireciona via window.location para garantir reload limpo da sessão.
@@ -52,6 +54,12 @@ function AuthPage() {
                 window.location.href = `/event/${inv.event_id}`;
                 return;
             }
+        }
+
+        // Teste de 1 dia: o resgate do código acontece na rota /teste/$code.
+        if (search.trial) {
+            window.location.href = `/teste/${search.trial}`;
+            return;
         }
 
         // "/" nunca pode ser destino de reload: o netlify.toml serve a
@@ -125,7 +133,7 @@ function AuthPage() {
                     />
                     <p className="mt-1 text-base text-muted-foreground">
                         {mode === "login" && "Entre na sua conta"}
-                        {mode === "signup" && "Crie sua conta gratuita"}
+                        {mode === "signup" && (search.trial ? "Crie sua conta para liberar seu teste de 1 dia" : "Crie sua conta")}
                         {mode === "forgot" && "Recuperar senha"}
                     </p>
                 </div>
