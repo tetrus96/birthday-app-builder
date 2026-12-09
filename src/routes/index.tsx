@@ -123,11 +123,6 @@ function Index() {
 
   const { summaries, loaded: summariesLoaded } = useEventsSummary(isAuthed);
 
-  // Totais para a faixa de resumo: confirmados e lembranças de todas as festas
-  const totalConfirmed = Object.values(summaries).reduce((acc, s) => acc + s.confirmed_adults + s.confirmed_children, 0);
-  const totalGifts = Object.values(summaries).reduce((acc, s) => acc + s.total_gifts, 0);
-  const upcomingCount = events.filter((e) => e.date && isValid(parseISO(e.date)) && differenceInCalendarDays(parseISO(e.date), new Date()) >= 0).length;
-
   return (
     <AppShell>
       {events.length === 0 ? (
@@ -169,21 +164,6 @@ function Index() {
               <Plus className="h-4 w-4" />
               {checking ? "Verificando…" : "Nova festa"}
             </button>
-          </div>
-          {/* Faixa de resumo: totais de todas as festas */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
-              <div className="flex items-center gap-1.5 text-primary"><Users className="h-4 w-4" /><span className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Confirmados</span></div>
-              <div className="mt-1.5 font-display text-5xl font-bold leading-none">{summariesLoaded ? totalConfirmed : "…"}</div>
-            </div>
-            <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
-              <div className="flex items-center gap-1.5 text-primary"><Gift className="h-4 w-4" /><span className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Lembranças</span></div>
-              <div className="mt-1.5 font-display text-5xl font-bold leading-none">{summariesLoaded ? totalGifts : "…"}</div>
-            </div>
-            <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
-              <div className="flex items-center gap-1.5 text-primary"><Calendar className="h-4 w-4" /><span className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Próximas</span></div>
-              <div className="mt-1.5 font-display text-5xl font-bold leading-none">{upcomingCount}</div>
-            </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {events.map((e) => {
