@@ -3,9 +3,9 @@ import type { InputHTMLAttributes, TextareaHTMLAttributes, ReactNode } from "rea
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-base font-medium text-foreground">{label}</span>
+      <span className="mb-1.5 block text-lg font-medium text-foreground lg:text-base">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-sm text-muted-foreground">{hint}</span>}
+      {hint && <span className="mt-1 block text-base text-muted-foreground">{hint}</span>}
     </label>
   );
 }
@@ -14,7 +14,7 @@ export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`w-full rounded-xl border border-input bg-card px-4 py-3 text-base shadow-sm outline-none ring-ring transition focus:border-primary focus:ring-2 lg:py-2.5 lg:text-sm ${props.className ?? ""}`}
+      className={`w-full rounded-xl border border-input bg-card px-4 py-3 text-lg shadow-sm outline-none ring-ring transition focus:border-primary focus:ring-2 lg:py-2.5 lg:text-sm ${props.className ?? ""}`}
     />
   );
 }
@@ -23,7 +23,7 @@ export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       {...props}
-      className={`w-full rounded-xl border border-input bg-card px-4 py-3 text-base shadow-sm outline-none ring-ring transition focus:border-primary focus:ring-2 lg:py-2.5 lg:text-sm ${props.className ?? ""}`}
+      className={`w-full rounded-xl border border-input bg-card px-4 py-3 text-lg shadow-sm outline-none ring-ring transition focus:border-primary focus:ring-2 lg:py-2.5 lg:text-sm ${props.className ?? ""}`}
     />
   );
 }
