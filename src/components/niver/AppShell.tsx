@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 lg:pb-24">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 pb-32 pt-6 sm:px-6 lg:pb-28">{children}</main>
 
       {/* Navegação inferior — só em telas de toque / até tablet: o app
           instalado (PWA) pode abrir com viewport largo no celular, então
