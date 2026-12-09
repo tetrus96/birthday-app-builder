@@ -152,7 +152,7 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
   return (
     <div className="space-y-5">
       {/* Bloco 1: totais gerais */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Total" value={metrics.totalPeople} icon={<Users className="h-4 w-4" />} hint={`${metrics.totalConfirmedAdults} adulto${metrics.totalConfirmedAdults === 1 ? "" : "s"} + ${metrics.totalConfirmedChildren} criança${metrics.totalConfirmedChildren === 1 ? "" : "s"}`} tone="primary" />
         <StatCard label="Confirmados" value={metrics.confirmed} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
         <StatCard label="Pendentes" value={metrics.pending} icon={<Clock className="h-4 w-4" />} tone="warning" />
@@ -160,7 +160,7 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
       </div>
 
       {/* Bloco 2: barras de limite */}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <LimitBar label="Adultos não pagantes" used={metrics.totalConfirmedAdults} limit={metrics.adultLimit} />
         <LimitBar label="Crianças não pagantes" used={metrics.totalConfirmedChildren} limit={metrics.childLimit} />
       </div>
@@ -172,7 +172,7 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
 
       {/* Bloco 3: excedente (condicional) */}
       {metrics.totalOverageCost > 0 && (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 lg:grid-cols-3">
           <StatCard
             label="Adultos excedentes"
             value={metrics.adultOverage}
@@ -230,7 +230,7 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
       </div>
 
       {/* Bloco 4: lembranças + faixas etárias */}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
           <div className="flex items-center gap-2 text-primary"><Gift className="h-5 w-5" /><h3 className="font-display font-semibold text-foreground">Lembranças</h3></div>
           <div className="mt-3 flex items-end gap-2">
@@ -402,7 +402,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {papel === "pai" ? "Pai" : papel === "mae" ? "Mãe" : "Outro responsável"}
               </p>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 lg:grid-cols-2">
                 <Field label="Nome">
                   <TextInput placeholder={`Nome ${papel === "pai" ? "do pai" : papel === "mae" ? "da mãe" : ""}`} value={form[papel].name} onChange={(e) => setForm({ ...form, [papel]: { ...form[papel], name: e.target.value } })} />
                 </Field>
@@ -496,7 +496,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
               {open && (
                 <div className="border-t border-border/60 p-4 space-y-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Editar informações</p>
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-3 lg:grid-cols-2">
                     <Field label="Nome">
                       <TextInput value={g.name} onChange={(e) => updateGuest(g.id, { name: e.target.value })} />
                     </Field>
@@ -567,7 +567,7 @@ function ChildrenSubList({ guestId, familyId }: { guestId: string; familyId: str
           <ChildRow key={c.id} child={c} />
         ))}
         {adding && (
-          <form onSubmit={add} className="grid grid-cols-2 gap-2 rounded-lg bg-card p-2 sm:grid-cols-5">
+          <form onSubmit={add} className="grid grid-cols-2 gap-2 rounded-lg bg-card p-2 lg:grid-cols-5">
             <input required placeholder="Nome" value={n.name} onChange={(e) => setN({ ...n, name: e.target.value })} className="col-span-2 rounded-lg border border-input bg-background px-2 py-1.5 text-sm" />
             <input type="number" min={0} max={18} placeholder="Idade" value={n.age} onChange={(e) => setN({ ...n, age: Number(e.target.value) })} className="rounded-lg border border-input bg-background px-2 py-1.5 text-sm" />
             <select value={n.gender} onChange={(e) => setN({ ...n, gender: e.target.value as "" | "M" | "F" })} className="rounded-lg border border-input bg-background px-2 py-1.5 text-sm">
@@ -684,14 +684,14 @@ function LembrancasTab({ eventId }: { eventId: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-3">
         <StatCard label="Lembranças totais" value={m.totalGifts} icon={<Gift className="h-4 w-4" />} tone="primary" />
         <StatCard label="Base (1 por criança)" value={m.baseGifts} hint="Confirmadas e que precisam" />
         <StatCard label="Extras" value={m.extraGifts} hint={`${event.giftExtraPercentage}% margem`} />
       </div>
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
         <h3 className="font-display font-semibold">Configurar lembranças</h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <Field label="% extra de lembranças" hint="Para garantir que sobrem">
             <TextInput type="number" min={0} max={100} value={pct} onChange={(e) => setPct(Number(e.target.value))} />
           </Field>
@@ -1087,7 +1087,7 @@ function ConfigTab({ eventId }: { eventId: string }) {
     <div className="space-y-4">
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
         <h3 className="font-display font-semibold">Dados da festa</h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <Field label="Nome"><TextInput value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <Field label="Aniversariante"><TextInput value={f.birthdayPerson} onChange={(e) => setF({ ...f, birthdayPerson: e.target.value })} /></Field>
           <Field label="Data"><TextInput type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
@@ -1095,7 +1095,7 @@ function ConfigTab({ eventId }: { eventId: string }) {
           <Field label="Local"><TextInput value={f.locationName} onChange={(e) => setF({ ...f, locationName: e.target.value })} /></Field>
           <Field label="Endereço"><TextInput value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field>
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <Field label="Limite adultos não pagantes">
             <TextInput type="number" min={0} value={f.adultFreeLimit} onChange={(e) => setF({ ...f, adultFreeLimit: Number(e.target.value) })} />
           </Field>
