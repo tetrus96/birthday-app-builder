@@ -177,6 +177,11 @@ function RootShell({
             __html: themeScript,
           }}
         />
+
+        {/* Registra o service worker gerado no pós-build
+            (scripts/generate-sw.mjs). O VitePWA emite este arquivo, mas
+            o app é SSR e nada o carregava — sem isso o sw.js nunca ativa. */}
+        <script src="/registerSW.js" defer />
       </head>
 
       <body>
