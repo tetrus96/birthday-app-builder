@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <img
               src="/logo-niver.png"
               alt="Niver"
-              className="h-10 w-auto transition-transform group-hover:scale-105"
+              className="h-12 w-auto transition-transform group-hover:scale-105"
             />
           </Link>
 
@@ -66,17 +66,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           o limite é lg, não sm. Em desktop ela some. */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/90 backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-5xl grid-cols-3 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-          <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-sm font-medium ${isHome ? "text-primary" : "text-muted-foreground"}`}>
-            <Home className="h-5 w-5" /> Festas
+          <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-base font-medium ${isHome ? "text-primary" : "text-muted-foreground"}`}>
+            <Home className="h-6 w-6" /> Festas
           </Link>
-          <Link to="/event/new" className="flex flex-col items-center gap-1 text-sm font-medium text-muted-foreground">
-            <span className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow ring-4 ring-background">
+          <Link to="/event/new" className="flex flex-col items-center gap-1 text-base font-medium text-muted-foreground">
+            <span className="-mt-6 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow ring-4 ring-background">
               <Plus className="h-6 w-6" />
             </span>
             Nova festa
           </Link>
-          <Link to="/plans" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-sm font-medium ${isPlans ? "text-primary" : "text-muted-foreground"}`}>
-            <Crown className="h-5 w-5" /> Planos
+          <Link to="/plans" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-base font-medium ${isPlans ? "text-primary" : "text-muted-foreground"}`}>
+            <Crown className="h-6 w-6" /> Planos
           </Link>
         </div>
       </nav>
