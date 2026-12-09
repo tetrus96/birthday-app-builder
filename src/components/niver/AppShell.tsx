@@ -31,11 +31,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-1.5">
             {!isHome ? (
-              <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+              <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-base text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
                 <Home className="h-4 w-4" /> Festas
               </Link>
             ) : (
-              <Link to="/event/new" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gradient-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow">
+              <Link to="/event/new" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gradient-primary px-4 py-2.5 text-base font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow">
                 <Plus className="h-4 w-4" /> Nova
               </Link>
             )}
@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               onClick={handleSignOut}
               title="Sair"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2.5 text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2.5 text-base text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Sair</span>
@@ -66,16 +66,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           o limite é lg, não sm. Em desktop ela some. */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/90 backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-5xl grid-cols-3 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-          <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-xs font-medium ${isHome ? "text-primary" : "text-muted-foreground"}`}>
+          <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-sm font-medium ${isHome ? "text-primary" : "text-muted-foreground"}`}>
             <Home className="h-5 w-5" /> Festas
           </Link>
-          <Link to="/event/new" className="flex flex-col items-center gap-1 text-xs font-medium text-muted-foreground">
+          <Link to="/event/new" className="flex flex-col items-center gap-1 text-sm font-medium text-muted-foreground">
             <span className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow ring-4 ring-background">
               <Plus className="h-6 w-6" />
             </span>
             Nova festa
           </Link>
-          <Link to="/plans" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-xs font-medium ${isPlans ? "text-primary" : "text-muted-foreground"}`}>
+          <Link to="/plans" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-sm font-medium ${isPlans ? "text-primary" : "text-muted-foreground"}`}>
             <Crown className="h-5 w-5" /> Planos
           </Link>
         </div>
