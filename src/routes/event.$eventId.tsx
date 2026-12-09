@@ -132,7 +132,7 @@ function EventPage() {
         </nav>
 
         <div className="animate-in fade-in-50 duration-300">
-          {tab === "resumo" && <Resumo metrics={metrics} />}
+          {tab === "resumo" && <Resumo metrics={metrics} eventId={eventId} onGoTab={(t) => setTab(t)} />}
           {tab === "convidados" && <ConvidadosTab eventId={eventId} />}
           {tab === "criancas" && <CriancasTab eventId={eventId} />}
           {tab === "lembrancas" && <LembrancasTab eventId={eventId} />}
@@ -144,7 +144,7 @@ function EventPage() {
   );
 }
 
-function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
+function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getEventMetrics>; eventId: string; onGoTab: (t: Tab) => void }) {
   const totalConfirmed = metrics.totalConfirmedAdults + metrics.totalConfirmedChildren;
   const totalAttended = metrics.attendedAdults + metrics.attendedChildren;
   const attendancePct = totalConfirmed > 0 ? Math.round((totalAttended / totalConfirmed) * 100) : 0;
@@ -249,6 +249,24 @@ function Resumo({ metrics }: { metrics: ReturnType<typeof getEventMetrics> }) {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+      {/* Bloco 5: link do grupo + ações rápidas — o Resumo é curto em
+          festas pequenas, e essas são as ações que o organizador mais usa */}
+      <EventGroupLinkCard eventId={eventId} />
+
+      <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
+        <h3 className="font-display font-semibold">Ações rápidas</h3>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <button onClick={() => onGoTab("convidados")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-[13px] font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
+            <UserPlus className="h-5 w-5 text-primary" /> Adicionar convidado
+          </button>
+          <button onClick={() => onGoTab("presenca")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-[13px] font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
+            <ClipboardCheck className="h-5 w-5 text-primary" /> Fazer check-in
+          </button>
+          <button onClick={() => onGoTab("ajustes")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-[13px] font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
+            <Settings className="h-5 w-5 text-primary" /> Editar festa
+          </button>
         </div>
       </div>
     </div>
