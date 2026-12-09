@@ -158,8 +158,8 @@ function Index() {
         <div className="space-y-6">
           <div className="flex items-end justify-between">
             <div>
-              <h1 className="font-display text-[28px] font-bold sm:text-3xl">Suas festas</h1>
-              <p className="text-[15px] text-muted-foreground">{events.length} {events.length === 1 ? "festa planejada" : "festas planejadas"}</p>
+              <h1 className="font-display text-3xl font-bold sm:text-3xl">Suas festas</h1>
+              <p className="text-base text-muted-foreground">{events.length} {events.length === 1 ? "festa planejada" : "festas planejadas"}</p>
             </div>
             <button
               onClick={handleClick}
@@ -174,15 +174,15 @@ function Index() {
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
               <div className="flex items-center gap-1.5 text-primary"><Users className="h-4 w-4" /><span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Confirmados</span></div>
-              <div className="mt-1.5 font-display text-2xl font-bold leading-none">{summariesLoaded ? totalConfirmed : "…"}</div>
+              <div className="mt-1.5 font-display text-4xl font-bold leading-none">{summariesLoaded ? totalConfirmed : "…"}</div>
             </div>
             <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
               <div className="flex items-center gap-1.5 text-primary"><Gift className="h-4 w-4" /><span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Lembranças</span></div>
-              <div className="mt-1.5 font-display text-2xl font-bold leading-none">{summariesLoaded ? totalGifts : "…"}</div>
+              <div className="mt-1.5 font-display text-4xl font-bold leading-none">{summariesLoaded ? totalGifts : "…"}</div>
             </div>
             <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
               <div className="flex items-center gap-1.5 text-primary"><Calendar className="h-4 w-4" /><span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Próximas</span></div>
-              <div className="mt-1.5 font-display text-2xl font-bold leading-none">{upcomingCount}</div>
+              <div className="mt-1.5 font-display text-4xl font-bold leading-none">{upcomingCount}</div>
             </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
@@ -195,21 +195,21 @@ function Index() {
                   <div className="absolute right-0 top-0 h-24 w-24 -translate-y-8 translate-x-8 rounded-full bg-gradient-primary opacity-10 blur-2xl group-hover:opacity-20" />
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-display text-xl font-semibold leading-tight">{e.title || "Festa sem nome"}</h3>
-                      <p className="text-sm text-muted-foreground">{e.birthdayPerson}</p>
+                      <h3 className="font-display text-2xl font-semibold leading-tight">{e.title || "Festa sem nome"}</h3>
+                      <p className="text-base text-muted-foreground">{e.birthdayPerson}</p>
                     </div>
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-soft">
                       <PartyPopper className="h-5 w-5" />
                     </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {dt}{e.time ? ` • ${e.time}` : ""}</span>
                     {e.locationName && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {e.locationName}</span>}
                     {daysLeft !== null && daysLeft > 0 && (
-                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Faltam {daysLeft} {daysLeft === 1 ? "dia" : "dias"}</span>
+                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-semibold text-primary">Faltam {daysLeft} {daysLeft === 1 ? "dia" : "dias"}</span>
                     )}
                     {daysLeft === 0 && (
-                      <span className="inline-flex items-center rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success">É hoje! 🎉</span>
+                      <span className="inline-flex items-center rounded-full bg-success/15 px-2.5 py-0.5 text-sm font-semibold text-success">É hoje! 🎉</span>
                     )}
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -226,8 +226,8 @@ function Index() {
             <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
             <div className="relative flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-display text-lg font-bold leading-tight">Festas toda semana? Use o Niver sem limite</h3>
-                <p className="mt-1 text-sm text-primary-foreground/90">Buffet Anual: eventos ilimitados por R$ 299/ano.</p>
+                <h3 className="font-display text-xl font-bold leading-tight">Festas toda semana? Use o Niver sem limite</h3>
+                <p className="mt-1 text-base text-primary-foreground/90">Buffet Anual: eventos ilimitados por R$ 299/ano.</p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-primary shadow-soft">Ver planos →</span>
             </div>
@@ -254,9 +254,9 @@ function Mini({ icon, value, label, loading }: { icon: React.ReactNode; value: n
     <div className="rounded-xl bg-muted/60 px-2 py-2">
       <div className="flex items-center justify-center gap-1 text-primary">
         {icon}
-        <span className="font-display text-base font-bold text-foreground">{loading ? "…" : value}</span>
+        <span className="font-display text-xl font-bold text-foreground">{loading ? "…" : value}</span>
       </div>
-      <div className="mt-0.5 text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-0.5 text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
     </div>
   );
 }

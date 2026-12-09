@@ -17,15 +17,15 @@ export function LimitBar({ label, used, limit }: { label: string; used: number; 
   return (
     <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
       <div className="flex items-baseline justify-between gap-2">
-        <h4 className="font-display text-[15px] font-semibold">{label}</h4>
-        <span className="text-[15px] tabular-nums text-muted-foreground">
+        <h4 className="font-display text-lg font-semibold">{label}</h4>
+        <span className="text-lg tabular-nums text-muted-foreground">
           <strong className="text-foreground">{used}</strong> / {limit || "∞"}
         </span>
       </div>
-      <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-muted">
+      <div className="mt-3 h-4 w-full overflow-hidden rounded-full bg-muted">
         <div className={`h-full rounded-full transition-all ${colors[tone]}`} style={{ width: `${limit ? pct : 0}%` }} />
       </div>
-      <p className={`mt-2 text-[13px] ${tone === "danger" ? "text-destructive font-medium" : tone === "warning" ? "text-warning font-medium" : "text-muted-foreground"}`}>
+      <p className={`mt-2 text-sm ${tone === "danger" ? "text-destructive font-medium" : tone === "warning" ? "text-warning font-medium" : "text-muted-foreground"}`}>
         {labels[tone]}
       </p>
     </div>
