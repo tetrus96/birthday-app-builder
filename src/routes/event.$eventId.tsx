@@ -73,7 +73,7 @@ function EventPage() {
         <div className="rounded-2xl border border-border/60 bg-card p-8 text-center shadow-card">
           <h2 className="font-display text-xl font-semibold">Festa não encontrada</h2>
           <p className="mt-2 text-sm text-muted-foreground">Talvez ela tenha sido excluída.</p>
-          <Link to="/app" className="mt-4 inline-flex rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft">Voltar</Link>
+          <Link to="/" className="mt-4 inline-flex rounded-full bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft">Voltar</Link>
         </div>
       </AppShell>
     );
@@ -97,7 +97,7 @@ function EventPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <Link to="/app" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Minhas festas
         </Link>
 
