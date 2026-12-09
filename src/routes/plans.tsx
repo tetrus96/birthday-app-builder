@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "../hooks/useSession";
 import { AppShell } from "../components/niver/AppShell";
+import { supabase } from "../lib/supabase";
+import type { TrialCodeRow } from "../lib/supabase";
 
 export const Route = createFileRoute("/plans")({
   component: PlansPage,
@@ -9,24 +11,25 @@ export const Route = createFileRoute("/plans")({
 
 const PLANS = [
   {
-    id: "free",
-    name: "Gratuito",
-    price: "R$ 0",
-    period: "",
-    description: "Para experimentar o Niver",
+    id: "basic",
+    name: "Básico",
+    price: "R$ 9,90",
+    period: "mês",
+    description: "Para testar numa festa pequena",
     features: [
       "1 evento",
       "Até 20 convidados",
       "Lista de presença",
       "Cálculo de lembranças",
     ],
-    cta: "Começar grátis",
+    cta: "Assinar Básico",
     highlight: false,
+    kiwify: "https://pay.kiwify.com.br/8mUkDVf",
   },
   {
     id: "single",
-    name: "Evento Único",
-    price: "R$ 29",
+    name: "Plus",
+    price: "R$ 19,90",
     period: "por festa",
     description: "Para quem tem uma festa especial",
     features: [
@@ -34,10 +37,10 @@ const PLANS = [
       "Convidados ilimitados",
       "Todas as funções",
       "Modelo colaborativo",
-      "Boleto ou cartão",
     ],
-    cta: "Comprar agora",
+    cta: "Comprar Plus",
     highlight: true,
+    kiwify: "https://pay.kiwify.com.br/Jk2E9vV",
   },
   {
     id: "annual",
@@ -52,56 +55,27 @@ const PLANS = [
       "Modelo colaborativo",
       "Suporte prioritário",
     ],
-    cta: "Assinar agora",
+    cta: "Assinar Buffet Anual",
     highlight: false,
+    kiwify: "https://pay.kiwify.com.br/kNXHB67",
   },
 ];
 
 function PlansPage() {
   const session = useSession();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  // Lê ?canceled=true vindo do Stripe
-  const canceled = new URLSearchParams(window.location.search).get("canceled");
+  const isAngelo =
+    session.status === "authenticated" && session.user?.email === "tetrus96@gmail.com";
 
-  async function handleSelect(planId: string) {
-    if (!session) {
+  function handleSelect(plan: (typeof PLANS)[number]) {
+    if (session.status !== "authenticated") {
       navigate({ to: "/auth" });
       return;
     }
 
-    // Gratuito: vai direto criar evento
-    if (planId === "free") {
-      navigate({ to: "/event/new", search: { plan: "free" } });
-      return;
-    }
-
-    setLoading(planId);
-    setError(null);
-
-    try {
-      const res = await fetch("/api/create-checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          plan: planId,
-          userId: session.user.id,
-          userEmail: session.user.email,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.error || "Erro ao iniciar pagamento");
-
-      // Redireciona para o Stripe Checkout
-      window.location.href = data.url;
-    } catch (err: any) {
-      setError(err.message);
-      setLoading(null);
-    }
+    // Pagamento pela Kiwify (Pix Automático e cartão).
+    window.open(plan.kiwify, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -117,20 +91,6 @@ function PlansPage() {
             Sem mensalidade surpresa. Pague só quando precisar.
           </p>
         </div>
-
-        {/* Banner de cancelamento */}
-        {canceled && (
-          <div className="mb-8 p-4 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 text-yellow-800 dark:text-yellow-300 text-sm text-center">
-            Pagamento cancelado. Escolha um plano para continuar.
-          </div>
-        )}
-
-        {/* Erro */}
-        {error && (
-          <div className="mb-8 p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 text-red-700 dark:text-red-300 text-sm text-center">
-            {error}
-          </div>
-        )}
 
         {/* Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -184,16 +144,15 @@ function PlansPage() {
 
               {/* Botão */}
               <button
-                onClick={() => handleSelect(plan.id)}
-                disabled={loading === plan.id}
+                onClick={() => handleSelect(plan)}
                 className={`w-full py-3 rounded-xl font-semibold text-sm transition-all
                   ${plan.highlight
                     ? "bg-pink-500 hover:bg-pink-600 text-white"
                     : "bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-900 dark:text-white"
                   }
-                  disabled:opacity-50 disabled:cursor-not-allowed`}
+                `}
               >
-                {loading === plan.id ? "Aguarde..." : plan.cta}
+                {plan.cta}
               </button>
             </div>
           ))}
@@ -201,10 +160,150 @@ function PlansPage() {
 
         {/* Rodapé */}
         <p className="text-center text-xs text-gray-400 dark:text-gray-600 mt-10">
-          Pagamentos processados com segurança pelo Stripe.
-          Cancele a assinatura anual a qualquer momento.
+          Pagamentos processados com segurança pela Kiwify — Pix e cartão.
+          Garantia de 30 dias.
         </p>
+
+        <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
+          No checkout, use o mesmo e-mail da sua conta Niver para o plano liberar automaticamente.
+        </p>
+
+        {/* Área do teste de 1 dia — só o Angelo vê */}
+        {isAngelo && <TrialAdmin />}
       </div>
     </AppShell>
+  );
+}
+
+// ── Teste de 1 dia: gerar links e gerenciar códigos (só Angelo) ─────────────
+function TrialAdmin() {
+  const [note, setNote] = useState("");
+  const [codes, setCodes] = useState<TrialCodeRow[]>([]);
+  const [newLink, setNewLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [adminError, setAdminError] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+
+  async function loadCodes() {
+    const { data, error } = await supabase.rpc("list_trial_codes");
+    if (!error && data) setCodes(data);
+  }
+
+  useEffect(() => {
+    loadCodes();
+  }, []);
+
+  async function handleGenerate() {
+    setAdminError(null);
+    setCopied(false);
+    setGenerating(true);
+    try {
+      const { data, error } = await supabase.rpc("create_trial_code", { p_note: note.trim() });
+      if (error || !data) {
+        setAdminError("Não foi possível gerar o link. Tente de novo.");
+        return;
+      }
+      setNewLink(`https://niverfest.netlify.app/teste/${data}`);
+      setNote("");
+      await loadCodes();
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  async function handleCopy() {
+    if (!newLink) return;
+    try {
+      await navigator.clipboard.writeText(newLink);
+      setCopied(true);
+    } catch {
+      setAdminError("Não consegui copiar automaticamente — copie o link acima.");
+    }
+  }
+
+  async function handleDeactivate(code: string) {
+    const { error } = await supabase.rpc("deactivate_trial_code", { p_code: code });
+    if (!error) await loadCodes();
+  }
+
+  return (
+    <div className="mt-12 rounded-2xl border border-primary/30 bg-card p-6 shadow-card">
+      <h2 className="font-display text-xl font-bold text-gray-900 dark:text-white">
+        Teste de 1 dia (só para você, Angelo)
+      </h2>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        Gere um link e mande para o buffet ou pai que vai testar. Quem abrir o link
+        cria a conta e ganha 24 horas com todas as funções. Cada conta só testa uma vez.
+      </p>
+
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Para quem é este teste? (ex.: Faz de Conta)"
+          className="w-full flex-1 rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
+        />
+        <button
+          onClick={handleGenerate}
+          disabled={generating}
+          className="rounded-xl bg-gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition hover:opacity-90 disabled:opacity-60"
+        >
+          {generating ? "Gerando…" : "Gerar link de teste"}
+        </button>
+      </div>
+
+      {adminError && (
+        <div className="mt-3 rounded-xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+          {adminError}
+        </div>
+      )}
+
+      {newLink && (
+        <div className="mt-4 rounded-xl bg-muted/60 px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Link gerado — envie para quem vai testar
+          </p>
+          <p className="mt-1 break-all text-base font-medium text-primary">{newLink}</p>
+          <button
+            onClick={handleCopy}
+            className="mt-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-soft hover:opacity-90"
+          >
+            {copied ? "Copiado!" : "Copiar link"}
+          </button>
+        </div>
+      )}
+
+      {codes.length > 0 && (
+        <div className="mt-6">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Links gerados
+          </h3>
+          <ul className="mt-2 space-y-2">
+            {codes.map((c) => (
+              <li
+                key={c.code}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 px-4 py-3 text-sm"
+              >
+                <div className="min-w-0">
+                  <span className="font-mono font-bold">{c.code}</span>
+                  {c.note && <span className="text-muted-foreground"> — {c.note}</span>}
+                  <span className="block text-xs text-muted-foreground">
+                    {c.uses} {c.uses === 1 ? "uso" : "usos"} • {c.active ? "ativo" : "desativado"}
+                  </span>
+                </div>
+                {c.active && (
+                  <button
+                    onClick={() => handleDeactivate(c.code)}
+                    className="rounded-full border border-destructive/40 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                  >
+                    Desativar
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }
