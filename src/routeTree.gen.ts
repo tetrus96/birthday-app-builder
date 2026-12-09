@@ -13,6 +13,7 @@ import { Route as PlansRouteImport } from './routes/plans'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TesteCodeRouteImport } from './routes/teste.$code'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as EventNewRouteImport } from './routes/event.new'
 import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
@@ -36,6 +37,11 @@ const AppRoute = AppRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TesteCodeRoute = TesteCodeRouteImport.update({
+  id: '/teste/$code',
+  path: '/teste/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/teste/$code': typeof TesteCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/teste/$code': typeof TesteCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/event/$eventId': typeof EventEventIdRoute
   '/event/new': typeof EventNewRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/teste/$code': typeof TesteCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/event/$eventId'
     | '/event/new'
     | '/invite/$token'
+    | '/teste/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/event/$eventId'
     | '/event/new'
     | '/invite/$token'
+    | '/teste/$code'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/event/$eventId'
     | '/event/new'
     | '/invite/$token'
+    | '/teste/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   EventEventIdRoute: typeof EventEventIdRoute
   EventNewRoute: typeof EventNewRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  TesteCodeRoute: typeof TesteCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teste/$code': {
+      id: '/teste/$code'
+      path: '/teste/$code'
+      fullPath: '/teste/$code'
+      preLoaderRoute: typeof TesteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invite/$token': {
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventEventIdRoute: EventEventIdRoute,
   EventNewRoute: EventNewRoute,
   InviteTokenRoute: InviteTokenRoute,
+  TesteCodeRoute: TesteCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
