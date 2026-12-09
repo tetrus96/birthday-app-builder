@@ -42,7 +42,12 @@ function AuthPage() {
             }
         }
 
-        window.location.href = search.redirect ?? "/";
+        // "/" nunca pode ser destino de reload: o netlify.toml serve a
+        // landing estática na raiz, então recarregar "/" volta para a
+        // landing em vez do app. "/app" existe e redireciona (no cliente)
+        // para a home do app.
+        const redirect = search.redirect && search.redirect !== "/" ? search.redirect : "/app";
+        window.location.href = redirect;
     }
 
     async function handleSubmit(e: React.FormEvent) {
@@ -63,9 +68,10 @@ function AuthPage() {
             }
 
             if (mode === "signup") {
-                const redirectTo = search.redirect
-                    ? `${window.location.origin}${search.redirect}`
-                    : `${window.location.origin}/`;
+                // Mesmo motivo do acceptAndRedirect: "/" como destino
+                // recarregaria a landing, não o app.
+                const redirectPath = search.redirect && search.redirect !== "/" ? search.redirect : "/app";
+                const redirectTo = `${window.location.origin}${redirectPath}`;
 
                 const { data, error } = await signUp(email, password, name, redirectTo);
                 if (error) throw error;
