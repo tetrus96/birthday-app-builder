@@ -155,7 +155,7 @@ function NewEvent() {
         )}
 
         <form onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-border/60 bg-card p-5 shadow-card sm:p-7">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             <Field label="Nome da festa">
               <TextInput required placeholder="Ex: Festa do Pedro 5 anos" value={form.title} onChange={onChange("title")} />
             </Field>
@@ -179,7 +179,7 @@ function NewEvent() {
           <div className="rounded-2xl bg-muted/50 p-4">
             <h3 className="font-display font-semibold">Limites de não pagantes</h3>
             <p className="text-xs text-muted-foreground">Te avisamos antes de estourar.</p>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div className="mt-3 grid gap-4 lg:grid-cols-2">
               <Field label="Adultos grátis">
                 <TextInput type="number" min={0} value={form.adultFreeLimit} onChange={onChange("adultFreeLimit")} />
               </Field>

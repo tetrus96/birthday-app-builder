@@ -165,7 +165,7 @@ function Index() {
               {checking ? "Verificando…" : "Nova festa"}
             </button>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             {events.map((e) => {
               const s = summaries[e.id];
               const dt = e.date && isValid(parseISO(e.date)) ? format(parseISO(e.date), "dd 'de' MMM", { locale: ptBR }) : "Sem data";
