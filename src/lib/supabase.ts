@@ -97,6 +97,27 @@ export type AcceptInviteResult = {
   error?: string;
 };
 
+// ✅ Teste de 1 dia (v12)
+export type TrialCodeRow = {
+  code: string;
+  note: string | null;
+  created_at: string;
+  active: boolean;
+  uses: number;
+};
+
+export type RedeemTrialResult = {
+  ok: boolean;
+  valid_until?: string;
+  error?: string;
+};
+
+// ✅ Webhook da Kiwify (v13)
+export type ClaimPendingResult = {
+  ok: boolean;
+  claimed: number;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -176,6 +197,13 @@ export type Database = {
         Args: { p_token: string; p_adults: unknown; p_children: unknown };
         Returns: { ok: boolean; adults_saved: number; children_saved: number; family_id: string; personal_token: string | null };
       };
+      // ✅ Teste de 1 dia (v12)
+      create_trial_code: { Args: { p_note: string }; Returns: string };
+      redeem_trial_code: { Args: { p_code: string }; Returns: RedeemTrialResult };
+      list_trial_codes: { Args: Record<string, never>; Returns: TrialCodeRow[] };
+      deactivate_trial_code: { Args: { p_code: string }; Returns: boolean };
+      // ✅ Webhook da Kiwify (v13)
+      claim_pending_purchases: { Args: Record<string, never>; Returns: ClaimPendingResult };
     };
   };
 };
