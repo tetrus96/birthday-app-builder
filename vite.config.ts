@@ -18,6 +18,10 @@ export default defineConfig({
     }),
 
     react(),
+    // Atenção: o VitePWA NÃO gera o sw.js aqui (bug com o build em dois
+    // ambientes do TanStack Start — ver scripts/generate-sw.mjs). Ele só
+    // emite o manifest e o registerSW.js; o sw.js é gerado no pós-build
+    // pelo script acima, via `npm run build`.
     VitePWA({
       injectRegister: "auto",
       strategies: "generateSW",
