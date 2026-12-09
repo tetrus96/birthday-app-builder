@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // App instalado (PWA): abrir direto no login, nunca na página de vendas.
+    // Só vale quando a página roda como app instalado; no navegador comum
+    // a página de vendas continua normal.
+    (function () {
+      try {
+        var standalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator && window.navigator.standalone);
+        if (standalone) window.location.replace("/auth");
+      } catch (e) {}
+    })();
+  </script>
   <title>Niver — Organize seu evento com inteligência e estilo</title>
   <meta name="description" content="O app que transforma a organização da sua festa em algo simples, elegante e sem estresse. Lista de convidados, confirmações automáticas e controle de presenças no dia do evento." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
