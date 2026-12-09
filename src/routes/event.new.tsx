@@ -32,6 +32,8 @@ function NewEvent() {
   });
   const [saving, setSaving] = useState(false);
   const [creditStatus, setCreditStatus] = useState<"checking" | "ok" | "blocked">("checking");
+  // Assinatura consultada, para a tela de bloqueado diferenciar teste vencido.
+  const [sub, setSub] = useState<{ plan: string; valid_until: string | null } | null>(null);
 
   useEffect(() => {
     console.log("[event.new] session status:", session.status, "user:", session.user?.id);
@@ -50,6 +52,7 @@ function NewEvent() {
       }
 
       const sub = data[0];
+      setSub({ plan: sub.plan, valid_until: sub.valid_until });
 
       if (sub.plan === "annual") {
         const valid = sub.valid_until && new Date(sub.valid_until) > new Date();
@@ -59,8 +62,11 @@ function NewEvent() {
       }
 
       const hasCredit = typeof sub.events_remaining === "number" && sub.events_remaining > 0;
-      console.log("[event.new] free/single → hasCredit:", hasCredit, "events_remaining:", sub.events_remaining);
-      setCreditStatus(hasCredit ? "ok" : "blocked");
+      // Teste de 1 dia: validade preenchida e vencida = sem acesso,
+      // mesmo com crédito restante.
+      const notExpired = !sub.valid_until || new Date(sub.valid_until) > new Date();
+      console.log("[event.new] free/single → hasCredit:", hasCredit, "events_remaining:", sub.events_remaining, "notExpired:", notExpired);
+      setCreditStatus(hasCredit && notExpired ? "ok" : "blocked");
     }
 
     checkCredit();
@@ -113,6 +119,10 @@ function NewEvent() {
   }
 
   if (creditStatus === "blocked") {
+    // Teste de 1 dia vencido: plano free com valid_until no passado.
+    const trialExpired =
+      sub?.plan === "free" && !!sub?.valid_until && new Date(sub.valid_until) <= new Date();
+
     return (
       <AppShell>
         <div className="mx-auto max-w-md text-center py-20 space-y-4">
@@ -121,10 +131,13 @@ function NewEvent() {
               <AlertCircle className="h-7 w-7" />
             </div>
           </div>
-          <h2 className="font-display text-xl font-bold">Sem créditos disponíveis</h2>
+          <h2 className="font-display text-xl font-bold">
+            {trialExpired ? "Seu teste de 1 dia acabou" : "Sem acesso para criar festas"}
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Você usou todos os seus eventos disponíveis.
-            Escolha um plano para criar mais festas.
+            {trialExpired
+              ? "Suas 24 horas de teste terminaram. O que você criou continua salvo — assine um plano para criar novas festas."
+              : "Peça o link de teste de 1 dia ao Angelo ou assine um plano para criar festas."}
           </p>
           <Button onClick={() => navigate({ to: "/plans" })}>
             Ver planos
