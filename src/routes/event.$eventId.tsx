@@ -585,22 +585,22 @@ function ChildrenSubList({ guestId, familyId }: { guestId: string; familyId: str
   return (
     <div className="rounded-xl bg-muted/40 p-3">
       <div className="flex items-center justify-between">
-        <h5 className="font-display text-lg font-semibold">Crianças vinculadas</h5>
-        <button onClick={() => setAdding((v) => !v)} className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-1 text-base font-medium text-primary shadow-sm hover:shadow"><Plus className="h-3 w-3" /> Criança</button>
+        <h5 className="font-display text-xl font-semibold">Crianças vinculadas</h5>
+        <button onClick={() => setAdding((v) => !v)} className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-1 text-lg font-medium text-primary shadow-sm hover:shadow"><Plus className="h-3 w-3" /> Criança</button>
       </div>
       <div className="mt-2 space-y-1.5">
-        {children.length === 0 && <p className="text-base text-muted-foreground">Sem crianças vinculadas.</p>}
+        {children.length === 0 && <p className="text-lg text-muted-foreground">Sem crianças vinculadas.</p>}
         {children.map((c) => (
           <ChildRow key={c.id} child={c} />
         ))}
         {adding && (
           <form onSubmit={add} className="grid grid-cols-2 gap-2 rounded-lg bg-card p-2 lg:grid-cols-5">
-            <input required placeholder="Nome" value={n.name} onChange={(e) => setN({ ...n, name: e.target.value })} className="col-span-2 rounded-lg border border-input bg-background px-2 py-2 text-base" />
-            <input type="number" min={0} max={18} placeholder="Idade" value={n.age} onChange={(e) => setN({ ...n, age: Number(e.target.value) })} className="rounded-lg border border-input bg-background px-2 py-2 text-base" />
-            <select value={n.gender} onChange={(e) => setN({ ...n, gender: e.target.value as "" | "M" | "F" })} className="rounded-lg border border-input bg-background px-2 py-2 text-base">
+            <input required placeholder="Nome" value={n.name} onChange={(e) => setN({ ...n, name: e.target.value })} className="col-span-2 rounded-lg border border-input bg-background px-2 py-2 text-lg" />
+            <input type="number" min={0} max={18} placeholder="Idade" value={n.age} onChange={(e) => setN({ ...n, age: Number(e.target.value) })} className="rounded-lg border border-input bg-background px-2 py-2 text-lg" />
+            <select value={n.gender} onChange={(e) => setN({ ...n, gender: e.target.value as "" | "M" | "F" })} className="rounded-lg border border-input bg-background px-2 py-2 text-lg">
               <option value="">—</option><option value="F">F</option><option value="M">M</option>
             </select>
-            <button className="rounded-lg bg-primary px-2 py-2 text-sm font-medium text-primary-foreground">Add</button>
+            <button className="rounded-lg bg-primary px-2 py-2 text-base font-medium text-primary-foreground">Add</button>
           </form>
         )}
       </div>
@@ -611,10 +611,10 @@ function ChildrenSubList({ guestId, familyId }: { guestId: string; familyId: str
 function ChildRow({ child }: { child: Child }) {
   const { updateChild, deleteChild } = useNiverStore();
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-card px-3 py-2.5 text-base">
+    <div className="flex items-center gap-2 rounded-lg bg-card px-3 py-2.5 text-lg">
       <input value={child.name} onChange={(e) => updateChild(child.id, { name: e.target.value })} className="flex-1 min-w-0 bg-transparent outline-none" />
-      <input type="number" min={0} max={18} value={child.age ?? 0} onChange={(e) => updateChild(child.id, { age: Number(e.target.value) })} className="w-14 rounded bg-muted px-1.5 py-0.5 text-base" />
-      <label className="inline-flex items-center gap-1 text-base text-muted-foreground">
+      <input type="number" min={0} max={18} value={child.age ?? 0} onChange={(e) => updateChild(child.id, { age: Number(e.target.value) })} className="w-14 rounded bg-muted px-1.5 py-0.5 text-lg" />
+      <label className="inline-flex items-center gap-1 text-lg text-muted-foreground">
         <input type="checkbox" checked={child.needsGift} onChange={(e) => updateChild(child.id, { needsGift: e.target.checked })} className="accent-primary" />
         lembrança
       </label>
@@ -653,11 +653,11 @@ function CriancasTab({ eventId }: { eventId: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border border-border/60 bg-card p-4 text-base text-muted-foreground shadow-card">
+      <div className="rounded-2xl border border-border/60 bg-card p-4 text-lg text-muted-foreground shadow-card">
         Visão geral de todas as crianças. Para adicionar, vá até a aba <strong className="text-foreground">Convidados</strong> e expanda o adulto responsável.
       </div>
       {children.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center text-base text-muted-foreground">
+        <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center text-lg text-muted-foreground">
           Nenhuma criança cadastrada.
         </div>
       ) : (
@@ -677,12 +677,12 @@ function CriancasTab({ eventId }: { eventId: string }) {
               <div key={c.id} className={`flex items-center gap-3 p-3 sm:p-4 ${i > 0 ? "border-t border-border/60" : ""}`}>
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-accent-foreground"><Baby className="h-5 w-5" /></div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">{c.name}</div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="font-medium text-lg truncate">{c.name}</div>
+                  <div className="text-base text-muted-foreground">
                     {c.age ?? "?"} anos{parentLabel ? ` • ${parentLabel}` : ""}
                   </div>
                 </div>
-                {c.needsGift && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-base font-medium text-primary"><Gift className="inline h-3 w-3" /> lembrança</span>}
+                {c.needsGift && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-lg font-medium text-primary"><Gift className="inline h-4 w-4" /> lembrança</span>}
               </div>
             );
           })}
@@ -786,34 +786,34 @@ function PresencaTab({ eventId }: { eventId: string }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center">
           <div className="font-display text-6xl font-bold text-primary">{adultosPresentes}</div>
-          <div className="mt-1 text-base text-muted-foreground uppercase tracking-wider">Adultos presentes</div>
-          <div className="text-sm text-muted-foreground">de {guests.length} confirmado{guests.length === 1 ? "" : "s"}</div>
+          <div className="mt-1 text-lg text-muted-foreground uppercase tracking-wider">Adultos presentes</div>
+          <div className="text-base text-muted-foreground">de {guests.length} confirmado{guests.length === 1 ? "" : "s"}</div>
         </div>
         <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center">
           <div className="font-display text-6xl font-bold text-accent-foreground">{criancasPresentes}</div>
-          <div className="mt-1 text-base text-muted-foreground uppercase tracking-wider">Crianças presentes</div>
-          <div className="text-sm text-muted-foreground">de {children.length} confirmada{children.length === 1 ? "" : "s"}</div>
+          <div className="mt-1 text-lg text-muted-foreground uppercase tracking-wider">Crianças presentes</div>
+          <div className="text-base text-muted-foreground">de {children.length} confirmada{children.length === 1 ? "" : "s"}</div>
         </div>
       </div>
 
       <div className="flex gap-2 rounded-full bg-card/70 p-1.5 shadow-card w-fit">
         <button onClick={() => setLista("adultos")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-base font-medium transition ${lista === "adultos" ? "bg-gradient-primary text-primary-foreground shadow-soft" : "text-muted-foreground hover:bg-muted"}`}>
+          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-lg font-medium transition ${lista === "adultos" ? "bg-gradient-primary text-primary-foreground shadow-soft" : "text-muted-foreground hover:bg-muted"}`}>
           <Users className="h-4 w-4" /> Adultos
         </button>
         <button onClick={() => setLista("criancas")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-base font-medium transition ${lista === "criancas" ? "bg-gradient-primary text-primary-foreground shadow-soft" : "text-muted-foreground hover:bg-muted"}`}>
+          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-lg font-medium transition ${lista === "criancas" ? "bg-gradient-primary text-primary-foreground shadow-soft" : "text-muted-foreground hover:bg-muted"}`}>
           <Baby className="h-4 w-4" /> Crianças
         </button>
       </div>
 
-      <p className="text-base text-muted-foreground">Toque no nome da pessoa para marcar a presença.</p>
+      <p className="text-lg text-muted-foreground">Toque no nome da pessoa para marcar a presença.</p>
 
       {lista === "adultos" && (
         <div className="rounded-2xl border border-border/60 bg-card shadow-card overflow-hidden">
           <div className="border-b border-border/60 px-4 py-3 flex items-center justify-between">
-            <h3 className="font-display text-lg font-semibold flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> Lista de Adultos</h3>
-            <span className="text-sm text-muted-foreground">{adultosPresentes}/{guests.length} presentes</span>
+            <h3 className="font-display text-xl font-semibold flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> Lista de Adultos</h3>
+            <span className="text-base text-muted-foreground">{adultosPresentes}/{guests.length} presentes</span>
           </div>
           {guests.length === 0 && <p className="p-6 text-center text-base text-muted-foreground">Nenhum adulto confirmado ainda.</p>}
           {guests.map((g, i) => (
@@ -822,19 +822,19 @@ function PresencaTab({ eventId }: { eventId: string }) {
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${g.attended ? "border-success bg-success text-white" : "border-border bg-card"}`}>
                 {g.attended && <CircleCheck className="h-5 w-5" />}
               </span>
-              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display font-bold text-base ${g.attended ? "bg-success/20 text-success" : "bg-gradient-primary text-primary-foreground"}`}>
+              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display font-bold text-lg ${g.attended ? "bg-success/20 text-success" : "bg-gradient-primary text-primary-foreground"}`}>
                 {g.name.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
-                <div className={`font-medium truncate ${g.attended ? "line-through text-muted-foreground" : ""}`}>{g.name}</div>
+                <div className={`font-medium text-lg truncate ${g.attended ? "line-through text-muted-foreground" : ""}`}>{g.name}</div>
                 {g.phone && <div className="text-sm text-muted-foreground">{g.phone}</div>}
               </div>
               {g.role && (
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-base font-semibold uppercase tracking-wide ${roleBg[g.role] ?? "bg-muted text-muted-foreground"}`}>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-lg font-semibold uppercase tracking-wide ${roleBg[g.role] ?? "bg-muted text-muted-foreground"}`}>
                   {roleLabel[g.role] ?? g.role}
                 </span>
               )}
-              {g.attended && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-base font-semibold text-success uppercase tracking-wide">✓ Presente</span>}
+              {g.attended && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-lg font-semibold text-success uppercase tracking-wide">✓ Presente</span>}
             </div>
           ))}
         </div>
@@ -843,8 +843,8 @@ function PresencaTab({ eventId }: { eventId: string }) {
       {lista === "criancas" && (
         <div className="rounded-2xl border border-border/60 bg-card shadow-card overflow-hidden">
           <div className="border-b border-border/60 px-4 py-3 flex items-center justify-between">
-            <h3 className="font-display text-lg font-semibold flex items-center gap-2"><Baby className="h-4 w-4 text-primary" /> Lista de Crianças</h3>
-            <span className="text-sm text-muted-foreground">{criancasPresentes}/{children.length} presentes</span>
+            <h3 className="font-display text-xl font-semibold flex items-center gap-2"><Baby className="h-4 w-4 text-primary" /> Lista de Crianças</h3>
+            <span className="text-base text-muted-foreground">{criancasPresentes}/{children.length} presentes</span>
           </div>
           {children.length === 0 && <p className="p-6 text-center text-base text-muted-foreground">Nenhuma criança confirmada ainda.</p>}
           {children.map((c, i) => {
@@ -855,17 +855,17 @@ function PresencaTab({ eventId }: { eventId: string }) {
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${c.attended ? "border-success bg-success text-white" : "border-border bg-card"}`}>
                   {c.attended && <CircleCheck className="h-5 w-5" />}
                 </span>
-                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display font-bold text-base ${c.attended ? "bg-success/20 text-success" : "bg-accent text-accent-foreground"}`}>
+                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display font-bold text-lg ${c.attended ? "bg-success/20 text-success" : "bg-accent text-accent-foreground"}`}>
                   {c.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className={`font-medium truncate ${c.attended ? "line-through text-muted-foreground" : ""}`}>{c.name}</div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className={`font-medium text-lg truncate ${c.attended ? "line-through text-muted-foreground" : ""}`}>{c.name}</div>
+                  <div className="text-base text-muted-foreground">
                     {c.age != null ? `${c.age} anos` : "Idade não informada"}
                     {parent ? ` • filho(a) de ${parent.name}` : ""}
                   </div>
                 </div>
-                {c.attended && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-base font-semibold text-success uppercase tracking-wide">✓ Presente</span>}
+                {c.attended && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-lg font-semibold text-success uppercase tracking-wide">✓ Presente</span>}
               </div>
             );
           })}
@@ -1148,10 +1148,10 @@ function ConfigTab({ eventId }: { eventId: string }) {
 
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
         <h3 className="font-display text-2xl font-semibold">Compartilhar com a família</h3>
-        <p className="mt-1 text-base text-muted-foreground">Gere um link para que a família possa acompanhar a festa.</p>
+        <p className="mt-1 text-lg text-muted-foreground">Gere um link para que a família possa acompanhar a festa.</p>
         <div className="mt-4 flex items-center gap-3">
           <select value={inviteRole} onChange={(e) => { setInviteLink(null); setInviteRole(e.target.value as "viewer" | "editor"); }}
-            className="rounded-xl border border-input bg-card px-3 py-2.5 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring lg:text-sm">
+            className="rounded-xl border border-input bg-card px-3 py-2.5 text-lg shadow-sm focus:border-primary focus:ring-2 focus:ring-ring">
             <option value="viewer">Visualizar</option>
             <option value="editor">Editar</option>
           </select>
@@ -1161,8 +1161,8 @@ function ConfigTab({ eventId }: { eventId: string }) {
         </div>
         {inviteLink && (
           <div className="mt-3 flex items-center gap-2 rounded-xl bg-muted/60 px-4 py-3">
-            <input readOnly value={inviteLink} className="flex-1 min-w-0 bg-transparent text-sm outline-none text-muted-foreground" />
-            <button onClick={copiarLink} className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-base font-semibold text-primary-foreground transition hover:opacity-90">
+            <input readOnly value={inviteLink} className="flex-1 min-w-0 bg-transparent text-base outline-none text-muted-foreground" />
+            <button onClick={copiarLink} className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-lg font-semibold text-primary-foreground transition hover:opacity-90">
               {copied ? "✓ Copiado!" : "Copiar"}
             </button>
           </div>
@@ -1171,7 +1171,7 @@ function ConfigTab({ eventId }: { eventId: string }) {
 
       <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
         <h3 className="font-display text-2xl font-semibold text-destructive">Zona perigosa</h3>
-        <p className="mt-1 text-base text-muted-foreground">Excluir a festa remove convidados e crianças vinculados.</p>
+        <p className="mt-1 text-lg text-muted-foreground">Excluir a festa remove convidados e crianças vinculados.</p>
         <Button variant="danger" className="mt-3" onClick={remove}><Trash2 className="h-4 w-4" /> Excluir festa</Button>
       </div>
     </div>
