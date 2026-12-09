@@ -32,7 +32,7 @@ export default defineConfig({
         name: "Niver",
         short_name: "Niver",
         description: "Organização de festas infantis",
-        start_url: "/",
+        start_url: "/auth",
         scope: "/",
         display: "standalone",
         orientation: "portrait",
