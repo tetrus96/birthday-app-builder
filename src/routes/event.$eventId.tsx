@@ -8,7 +8,7 @@ import { AuthGuard } from "@/components/niver/AuthGuard";
 import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child, type PendingFamilyLink } from "@/store/niver-store";
 import { supabase } from "@/lib/supabase";
 import { useState, useMemo } from "react";
-import { Users, Baby, Gift, CheckCircle2, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign } from "lucide-react";
+import { Users, Baby, Gift, CheckCircle2, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign, UserPlus, ClipboardCheck } from "lucide-react";
 import { format, parseISO, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -153,7 +153,7 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
     <div className="space-y-5">
       {/* Bloco 1: totais gerais */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="Total" value={metrics.totalPeople} icon={<Users className="h-4 w-4" />} hint={`${metrics.totalConfirmedAdults} adultos + ${metrics.totalConfirmedChildren} crianças`} tone="primary" />
+        <StatCard label="Total" value={metrics.totalPeople} icon={<Users className="h-4 w-4" />} hint={`${metrics.totalConfirmedAdults} adulto${metrics.totalConfirmedAdults === 1 ? "" : "s"} + ${metrics.totalConfirmedChildren} criança${metrics.totalConfirmedChildren === 1 ? "" : "s"}`} tone="primary" />
         <StatCard label="Confirmados" value={metrics.confirmed} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
         <StatCard label="Pendentes" value={metrics.pending} icon={<Clock className="h-4 w-4" />} tone="warning" />
         <StatCard label="Não vão" value={metrics.declined} icon={<XCircle className="h-4 w-4" />} />
@@ -167,7 +167,7 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
 
       {/* Aviso sobre faixa etária pagante */}
       <div className="rounded-2xl border border-border/60 bg-muted/40 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
-        🧒 Crianças pagantes consideradas a partir de <strong className="text-foreground">{metrics.childPayingAge} anos</strong>. Crianças abaixo dessa idade ou sem idade informada não entram no cálculo de excedente.
+        🧒 Crianças pagantes consideradas a partir de{" "}<strong className="text-foreground">{metrics.childPayingAge} anos</strong>. Crianças abaixo dessa idade ou sem idade informada não entram no cálculo de excedente.
       </div>
 
       {/* Bloco 3: excedente (condicional) */}
@@ -214,12 +214,12 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
           <div className="rounded-xl bg-muted/50 p-4 text-center">
             <div className="font-display text-4xl font-bold text-foreground">{metrics.attendedAdults}</div>
             <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Adultos</div>
-            <div className="mt-0.5 text-[13px] text-muted-foreground">de {metrics.totalConfirmedAdults} confirmados</div>
+            <div className="mt-0.5 text-[13px] text-muted-foreground">de {metrics.totalConfirmedAdults} confirmado{metrics.totalConfirmedAdults === 1 ? "" : "s"}</div>
           </div>
           <div className="rounded-xl bg-muted/50 p-4 text-center">
             <div className="font-display text-4xl font-bold text-foreground">{metrics.attendedChildren}</div>
             <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Crianças</div>
-            <div className="mt-0.5 text-[13px] text-muted-foreground">de {metrics.totalConfirmedChildren} confirmadas</div>
+            <div className="mt-0.5 text-[13px] text-muted-foreground">de {metrics.totalConfirmedChildren} confirmada{metrics.totalConfirmedChildren === 1 ? "" : "s"}</div>
           </div>
         </div>
         {totalAttended === 0 && (
@@ -264,8 +264,8 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
           <button onClick={() => onGoTab("presenca")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-[13px] font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
             <ClipboardCheck className="h-5 w-5 text-primary" /> Fazer check-in
           </button>
-          <button onClick={() => onGoTab("ajustes")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-[13px] font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
-            <Settings className="h-5 w-5 text-primary" /> Editar festa
+          <button onClick={() => onGoTab("config")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-[13px] font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
+            <SettingsIcon className="h-5 w-5 text-primary" /> Editar festa
           </button>
         </div>
       </div>
@@ -760,12 +760,12 @@ function PresencaTab({ eventId }: { eventId: string }) {
         <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center">
           <div className="font-display text-4xl font-bold text-primary">{adultosPresentes}</div>
           <div className="mt-1 text-xs text-muted-foreground uppercase tracking-wider">Adultos presentes</div>
-          <div className="text-xs text-muted-foreground">de {guests.length} confirmados</div>
+          <div className="text-xs text-muted-foreground">de {guests.length} confirmado{guests.length === 1 ? "" : "s"}</div>
         </div>
         <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center">
           <div className="font-display text-4xl font-bold text-accent-foreground">{criancasPresentes}</div>
           <div className="mt-1 text-xs text-muted-foreground uppercase tracking-wider">Crianças presentes</div>
-          <div className="text-xs text-muted-foreground">de {children.length} confirmadas</div>
+          <div className="text-xs text-muted-foreground">de {children.length} confirmada{children.length === 1 ? "" : "s"}</div>
         </div>
       </div>
 
