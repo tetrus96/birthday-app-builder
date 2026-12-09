@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { AuthGuard } from "@/components/niver/AuthGuard";
 import { AppShell } from "@/components/niver/AppShell";
 import { Calendar, MapPin, Plus, Users, Baby, Gift, PartyPopper, Sparkles } from "lucide-react";
-import { format, parseISO, isValid } from "date-fns";
+import { format, parseISO, isValid, differenceInCalendarDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export const Route = createFileRoute("/")({ component: () => <AuthGuard><Index /></AuthGuard> });
@@ -123,6 +123,11 @@ function Index() {
 
   const { summaries, loaded: summariesLoaded } = useEventsSummary(isAuthed);
 
+  // Totais para a faixa de resumo: confirmados e lembranças de todas as festas
+  const totalConfirmed = Object.values(summaries).reduce((acc, s) => acc + s.confirmed_adults + s.confirmed_children, 0);
+  const totalGifts = Object.values(summaries).reduce((acc, s) => acc + s.total_gifts, 0);
+  const upcomingCount = events.filter((e) => e.date && isValid(parseISO(e.date)) && differenceInCalendarDays(parseISO(e.date), new Date()) >= 0).length;
+
   return (
     <AppShell>
       {events.length === 0 ? (
@@ -165,10 +170,26 @@ function Index() {
               {checking ? "Verificando…" : "Nova festa"}
             </button>
           </div>
+          {/* Faixa de resumo: totais de todas as festas */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
+              <div className="flex items-center gap-1.5 text-primary"><Users className="h-4 w-4" /><span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Confirmados</span></div>
+              <div className="mt-1.5 font-display text-2xl font-bold leading-none">{summariesLoaded ? totalConfirmed : "…"}</div>
+            </div>
+            <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
+              <div className="flex items-center gap-1.5 text-primary"><Gift className="h-4 w-4" /><span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Lembranças</span></div>
+              <div className="mt-1.5 font-display text-2xl font-bold leading-none">{summariesLoaded ? totalGifts : "…"}</div>
+            </div>
+            <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
+              <div className="flex items-center gap-1.5 text-primary"><Calendar className="h-4 w-4" /><span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Próximas</span></div>
+              <div className="mt-1.5 font-display text-2xl font-bold leading-none">{upcomingCount}</div>
+            </div>
+          </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {events.map((e) => {
               const s = summaries[e.id];
               const dt = e.date && isValid(parseISO(e.date)) ? format(parseISO(e.date), "dd 'de' MMM", { locale: ptBR }) : "Sem data";
+              const daysLeft = e.date && isValid(parseISO(e.date)) ? differenceInCalendarDays(parseISO(e.date), new Date()) : null;
               return (
                 <Link key={e.id} to="/event/$eventId" params={{ eventId: e.id }} className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-soft">
                   <div className="absolute right-0 top-0 h-24 w-24 -translate-y-8 translate-x-8 rounded-full bg-gradient-primary opacity-10 blur-2xl group-hover:opacity-20" />
@@ -184,6 +205,12 @@ function Index() {
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
                     <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {dt}{e.time ? ` • ${e.time}` : ""}</span>
                     {e.locationName && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {e.locationName}</span>}
+                    {daysLeft !== null && daysLeft > 0 && (
+                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Faltam {daysLeft} {daysLeft === 1 ? "dia" : "dias"}</span>
+                    )}
+                    {daysLeft === 0 && (
+                      <span className="inline-flex items-center rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success">É hoje! 🎉</span>
+                    )}
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <Mini icon={<Users className="h-3.5 w-3.5" />} value={s?.confirmed_adults ?? 0} loading={!summariesLoaded} label="adultos" />
@@ -194,6 +221,17 @@ function Index() {
               );
             })}
           </div>
+          {/* Cartão Buffet Anual: preenche a tela e apresenta o plano */}
+          <Link to="/plans" className="relative block overflow-hidden rounded-2xl bg-gradient-festive p-5 text-primary-foreground shadow-glow">
+            <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
+            <div className="relative flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-bold leading-tight">Festas toda semana? Use o Niver sem limite</h3>
+                <p className="mt-1 text-sm text-primary-foreground/90">Buffet Anual: eventos ilimitados por R$ 299/ano.</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-primary shadow-soft">Ver planos →</span>
+            </div>
+          </Link>
           {/* Botão mobile */}
           <div className="sm:hidden flex justify-center">
             <button
