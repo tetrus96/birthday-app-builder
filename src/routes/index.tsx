@@ -51,15 +51,42 @@ function useCreateFestaBtnHandler() {
         return;
       }
 
-      // Free / single: verifica créditos
+      // Free / single: verifica créditos e validade (teste de 1 dia)
       const hasCredit = typeof data.events_remaining === "number" && data.events_remaining > 0;
-      navigate({ to: hasCredit ? "/event/new" : "/plans" });
+      const notExpired = !data.valid_until || new Date(data.valid_until) > new Date();
+      navigate({ to: hasCredit && notExpired ? "/event/new" : "/plans" });
     } finally {
       setChecking(false);
     }
   }, [session, navigate]);
 
   return { handleClick, checking };
+}
+
+// ── Hook: carrega a assinatura do usuário (para o banner de teste) ──────────
+function useMySubscription(userId: string | null) {
+  const [sub, setSub] = useState<{ plan: string; valid_until: string | null } | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    const id = userId;
+    let active = true;
+
+    async function load() {
+      const { data, error } = await supabase
+        .from("subscriptions")
+        .select("plan, valid_until")
+        .eq("user_id", id)
+        .single();
+      if (!active) return;
+      if (!error && data) setSub({ plan: data.plan, valid_until: data.valid_until });
+    }
+
+    load();
+    return () => { active = false; };
+  }, [userId]);
+
+  return sub;
 }
 
 // ── Hook: carrega o resumo agregado (totais por evento) ─────────────────────
@@ -115,6 +142,16 @@ function Index() {
     if (isAuthed && !loaded.current) {
       loaded.current = true;
       loadAll();
+      // Resgata compras Kiwify pendentes feitas com este e-mail antes de a
+      // conta existir (ex.: pagou no checkout e criou a conta depois).
+      // Silencioso: não mostra nada ao usuário; só registra no console.
+      supabase.rpc("claim_pending_purchases").then(({ data, error }) => {
+        if (error) {
+          console.log("claim_pending_purchases:", error.message);
+        } else if (data && data.claimed > 0) {
+          console.log(`claim_pending_purchases: ${data.claimed} compra(s) liberada(s).`);
+        }
+      });
     }
     if (session.status === "unauthenticated") {
       loaded.current = false;
@@ -123,8 +160,26 @@ function Index() {
 
   const { summaries, loaded: summariesLoaded } = useEventsSummary(isAuthed);
 
+  // Banner de teste ativo: plano free com validade futura (teste de 1 dia).
+  const userId = session.status === "authenticated" ? session.user.id : null;
+  const mySub = useMySubscription(userId);
+  const trialActive =
+    mySub?.plan === "free" && !!mySub?.valid_until && new Date(mySub.valid_until) > new Date();
+  const trialUntilLabel =
+    trialActive && mySub?.valid_until && isValid(parseISO(mySub.valid_until))
+      ? format(parseISO(mySub.valid_until), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
+      : null;
+
   return (
     <AppShell>
+      {trialActive && (
+        <div className="mb-6 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
+          Teste ativo até <strong>{trialUntilLabel}</strong> — aproveite para criar sua festa.{" "}
+          <Link to="/event/new" className="font-semibold text-primary hover:underline">
+            Criar festa →
+          </Link>
+        </div>
+      )}
       {events.length === 0 ? (
         <section className="relative overflow-hidden rounded-3xl bg-gradient-festive p-8 text-primary-foreground shadow-glow sm:p-12">
           <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
