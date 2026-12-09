@@ -97,7 +97,7 @@ function EventPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <Link to="/" className="inline-flex items-center gap-1.5 py-1 text-base text-muted-foreground hover:text-foreground">
+        <Link to="/" className="inline-flex items-center gap-1.5 py-1 text-lg text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Minhas festas
         </Link>
 
@@ -105,7 +105,7 @@ function EventPage() {
           <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="font-display text-3xl font-bold leading-[1.15] sm:text-4xl">{event.title}</h1>
+              <h1 className="font-display text-4xl font-bold leading-[1.15] sm:text-4xl">{event.title}</h1>
               <p className="mt-1.5 text-base text-primary-foreground/90">🎂 {event.birthdayPerson}</p>
             </div>
             {event.myRole === "viewer" && (
@@ -124,7 +124,7 @@ function EventPage() {
           <div className="flex w-max min-w-full gap-1.5 rounded-full bg-card/70 p-1.5 shadow-card backdrop-blur sm:w-full sm:justify-center">
             {tabs.map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-base font-medium transition ${tab === t.id ? "bg-gradient-primary text-primary-foreground shadow-soft" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-lg font-medium transition ${tab === t.id ? "bg-gradient-primary text-primary-foreground shadow-soft" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                 {t.icon}{t.label}
               </button>
             ))}
@@ -202,7 +202,7 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ClipboardList className="h-5 w-5 text-primary" />
-            <h3 className="font-display font-semibold text-foreground">Presença no dia</h3>
+            <h3 className="font-display text-xl font-semibold text-foreground">Presença no dia</h3>
           </div>
           {totalConfirmed > 0 && (
             <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
@@ -212,12 +212,12 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-muted/50 p-4 text-center">
-            <div className="font-display text-5xl font-bold text-foreground">{metrics.attendedAdults}</div>
+            <div className="font-display text-6xl font-bold text-foreground">{metrics.attendedAdults}</div>
             <div className="mt-1 text-sm font-medium uppercase tracking-wider text-muted-foreground">Adultos</div>
             <div className="mt-0.5 text-sm text-muted-foreground">de {metrics.totalConfirmedAdults} confirmado{metrics.totalConfirmedAdults === 1 ? "" : "s"}</div>
           </div>
           <div className="rounded-xl bg-muted/50 p-4 text-center">
-            <div className="font-display text-5xl font-bold text-foreground">{metrics.attendedChildren}</div>
+            <div className="font-display text-6xl font-bold text-foreground">{metrics.attendedChildren}</div>
             <div className="mt-1 text-sm font-medium uppercase tracking-wider text-muted-foreground">Crianças</div>
             <div className="mt-0.5 text-sm text-muted-foreground">de {metrics.totalConfirmedChildren} confirmada{metrics.totalConfirmedChildren === 1 ? "" : "s"}</div>
           </div>
@@ -232,19 +232,19 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
       {/* Bloco 4: lembranças + faixas etárias */}
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
-          <div className="flex items-center gap-2 text-primary"><Gift className="h-5 w-5" /><h3 className="font-display font-semibold text-foreground">Lembranças</h3></div>
+          <div className="flex items-center gap-2 text-primary"><Gift className="h-5 w-5" /><h3 className="font-display text-xl font-semibold text-foreground">Lembranças</h3></div>
           <div className="mt-3 flex items-end gap-2">
-            <span className="font-display text-5xl font-bold">{metrics.totalGifts}</span>
+            <span className="font-display text-6xl font-bold">{metrics.totalGifts}</span>
             <span className="pb-1 text-base text-muted-foreground">unidades</span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">Base {metrics.baseGifts} + {metrics.extraGifts} extras</p>
         </div>
         <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
-          <h3 className="font-display font-semibold">Crianças por faixa etária</h3>
+          <h3 className="font-display text-xl font-semibold">Crianças por faixa etária</h3>
           <div className="mt-3 grid grid-cols-5 gap-2 text-center">
             {Object.entries(metrics.ageBuckets).map(([k, v]) => (
               <div key={k} className="rounded-xl bg-muted/60 p-2.5">
-                <div className="font-display text-2xl font-bold">{v}</div>
+                <div className="font-display text-4xl font-bold">{v}</div>
                 <div className="text-xs uppercase tracking-wider text-muted-foreground">{k}</div>
               </div>
             ))}
@@ -256,16 +256,16 @@ function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getE
       <EventGroupLinkCard eventId={eventId} />
 
       <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
-        <h3 className="font-display font-semibold">Ações rápidas</h3>
+        <h3 className="font-display text-xl font-semibold">Ações rápidas</h3>
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <button onClick={() => onGoTab("convidados")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-sm font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
-            <UserPlus className="h-5 w-5 text-primary" /> Adicionar convidado
+          <button onClick={() => onGoTab("convidados")} className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-base font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
+            <UserPlus className="h-6 w-6 text-primary" /> Adicionar convidado
           </button>
-          <button onClick={() => onGoTab("presenca")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-sm font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
-            <ClipboardCheck className="h-5 w-5 text-primary" /> Fazer check-in
+          <button onClick={() => onGoTab("presenca")} className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-base font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
+            <ClipboardCheck className="h-6 w-6 text-primary" /> Fazer check-in
           </button>
-          <button onClick={() => onGoTab("config")} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-sm font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
-            <SettingsIcon className="h-5 w-5 text-primary" /> Editar festa
+          <button onClick={() => onGoTab("config")} className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-2 py-3 text-base font-medium text-foreground transition hover:bg-muted active:scale-[0.98]">
+            <SettingsIcon className="h-6 w-6 text-primary" /> Editar festa
           </button>
         </div>
       </div>
@@ -381,7 +381,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar convidado..." className="w-full rounded-full border border-input bg-card py-3 pl-10 pr-4 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar convidado..." className="w-full rounded-full border border-input bg-card py-3 pl-10 pr-4 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm" />
         </div>
         <div className="flex gap-1.5 overflow-x-auto">
           {(["all", "confirmed", "pending", "declined"] as const).map((s) => (
@@ -411,7 +411,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
                 </Field>
                 <Field label="Status">
                   <select value={form[papel].status} onChange={(e) => setForm({ ...form, [papel]: { ...form[papel], status: e.target.value as GuestStatus } })}
-                    className="w-full rounded-xl border border-input bg-card px-4 py-3 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm">
+                    className="w-full rounded-xl border border-input bg-card px-4 py-3 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm">
                     <option value="pending">Pendente</option><option value="confirmed">Confirmado</option><option value="declined">Não vai</option>
                   </select>
                 </Field>
@@ -502,7 +502,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
                     </Field>
                     <Field label="Papel">
                       <select value={g.role ?? "outro"} onChange={(e) => updateGuest(g.id, { role: e.target.value as GuestRole })}
-                        className="w-full rounded-xl border border-input bg-card px-4 py-3 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm">
+                        className="w-full rounded-xl border border-input bg-card px-4 py-3 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm">
                         <option value="pai">Pai</option>
                         <option value="mae">Mãe</option>
                         <option value="outro">Outro</option>
@@ -513,7 +513,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
                     </Field>
                     <Field label="Status">
                       <select value={g.status} onChange={(e) => updateGuest(g.id, { status: e.target.value as GuestStatus })}
-                        className="w-full rounded-xl border border-input bg-card px-4 py-3 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm">
+                        className="w-full rounded-xl border border-input bg-card px-4 py-3 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm">
                         <option value="pending">Pendente</option>
                         <option value="confirmed">Confirmado</option>
                         <option value="declined">Não vai</option>
@@ -711,7 +711,7 @@ function LembrancasTab({ eventId }: { eventId: string }) {
         <div className="mt-3 grid grid-cols-5 gap-2 text-center">
           {Object.entries(m.ageBuckets).map(([k, v]) => (
             <div key={k} className="rounded-xl bg-muted/60 p-3">
-              <div className="font-display text-3xl font-bold">{v}</div>
+              <div className="font-display text-4xl font-bold">{v}</div>
               <div className="mt-1 text-sm text-muted-foreground">{k} anos</div>
             </div>
           ))}
@@ -758,12 +758,12 @@ function PresencaTab({ eventId }: { eventId: string }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center">
-          <div className="font-display text-5xl font-bold text-primary">{adultosPresentes}</div>
+          <div className="font-display text-6xl font-bold text-primary">{adultosPresentes}</div>
           <div className="mt-1 text-sm text-muted-foreground uppercase tracking-wider">Adultos presentes</div>
           <div className="text-sm text-muted-foreground">de {guests.length} confirmado{guests.length === 1 ? "" : "s"}</div>
         </div>
         <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card text-center">
-          <div className="font-display text-5xl font-bold text-accent-foreground">{criancasPresentes}</div>
+          <div className="font-display text-6xl font-bold text-accent-foreground">{criancasPresentes}</div>
           <div className="mt-1 text-sm text-muted-foreground uppercase tracking-wider">Crianças presentes</div>
           <div className="text-sm text-muted-foreground">de {children.length} confirmada{children.length === 1 ? "" : "s"}</div>
         </div>
@@ -919,19 +919,19 @@ function EventGroupLinkCard({ eventId }: { eventId: string }) {
 
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-card">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
-        <Users className="h-5 w-5" />
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+        <Users className="h-6 w-6" />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="font-medium text-base text-emerald-900">Link único do evento</div>
-        <div className="mt-0.5 text-sm text-emerald-700/80">
+        <div className="font-medium text-lg text-emerald-900">Link único do evento</div>
+        <div className="mt-0.5 text-base text-emerald-700/80">
           Um só link pra mandar no grupo. Cada família que abrir e preencher entra automaticamente na lista.
         </div>
       </div>
       <button
         type="button"
         onClick={handle}
-        className="shrink-0 rounded-full bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+        className="shrink-0 rounded-full bg-emerald-600 px-3 py-1.5 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700"
       >
         {label[status as keyof typeof label]}
       </button>
@@ -1122,7 +1122,7 @@ function ConfigTab({ eventId }: { eventId: string }) {
         <p className="mt-1 text-sm text-muted-foreground">Gere um link para que a família possa acompanhar a festa.</p>
         <div className="mt-4 flex items-center gap-3">
           <select value={inviteRole} onChange={(e) => { setInviteLink(null); setInviteRole(e.target.value as "viewer" | "editor"); }}
-            className="rounded-xl border border-input bg-card px-3 py-2.5 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring sm:text-sm">
+            className="rounded-xl border border-input bg-card px-3 py-2.5 text-base shadow-sm focus:border-primary focus:ring-2 focus:ring-ring lg:text-sm">
             <option value="viewer">Visualizar</option>
             <option value="editor">Editar</option>
           </select>
