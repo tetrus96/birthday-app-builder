@@ -19,7 +19,7 @@ export function StatCard({
         <span className={`text-sm font-medium uppercase tracking-wider ${tone === "primary" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{label}</span>
         {icon && <span className={tone === "primary" ? "text-primary-foreground/90" : "text-primary"}>{icon}</span>}
       </div>
-      <div className="mt-2 font-display text-5xl font-bold leading-none">{value}</div>
+      <div className="mt-2 font-display text-6xl font-bold leading-none">{value}</div>
       {hint && <div className={`mt-1.5 text-sm leading-snug ${tone === "primary" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{hint}</div>}
     </div>
   );

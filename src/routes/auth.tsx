@@ -100,14 +100,14 @@ function AuthPage() {
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4">
-            <div className="w-full max-w-sm">
+            <div className="w-full max-w-md">
                 <div className="mb-8 text-center">
                     <img
                        src="/logo-niver.png"
                        alt="Niver"
                        className="h-24 w-auto mx-auto"
                     />
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-base text-muted-foreground">
                         {mode === "login" && "Entre na sua conta"}
                         {mode === "signup" && "Crie sua conta gratuita"}
                         {mode === "forgot" && "Recuperar senha"}
@@ -117,35 +117,35 @@ function AuthPage() {
                 <form onSubmit={handleSubmit} className="rounded-3xl border border-border/60 bg-card p-6 shadow-card space-y-4">
                     {mode === "signup" && (
                         <div className="space-y-1.5">
-                            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Seu nome</label>
+                            <label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Seu nome</label>
                             <input
                                 required
                                 placeholder="Maria Silva"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm"
+                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
                             />
                         </div>
                     )}
 
                     <div className="space-y-1.5">
-                        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">E-mail</label>
+                        <label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">E-mail</label>
                         <input
                             required
                             type="email"
                             placeholder="voce@email.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm"
+                            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
                         />
                     </div>
 
                     {mode !== "forgot" && (
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Senha</label>
+                                <label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Senha</label>
                                 {mode === "login" && (
-                                    <button type="button" onClick={() => setMode("forgot")} className="text-xs text-primary hover:underline">
+                                    <button type="button" onClick={() => setMode("forgot")} className="text-sm text-primary hover:underline">
                                         Esqueceu?
                                     </button>
                                 )}
@@ -157,7 +157,7 @@ function AuthPage() {
                                 minLength={6}
                                 value={password}
                                 onChange={(e) => setPass(e.target.value)}
-                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm"
+                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
                             />
                         </div>
                     )}
@@ -172,13 +172,13 @@ function AuthPage() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full rounded-xl bg-gradient-primary py-3 text-[15px] font-semibold sm:py-2.5 sm:text-sm text-primary-foreground shadow-soft transition hover:opacity-90 disabled:opacity-60"
+                        className="w-full rounded-xl bg-gradient-primary py-3 text-base font-semibold lg:py-2.5 lg:text-sm text-primary-foreground shadow-soft transition hover:opacity-90 disabled:opacity-60"
                     >
                         {loading ? "Aguarde…" : mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Enviar e-mail"}
                     </button>
                 </form>
 
-                <p className="mt-4 text-center text-sm text-muted-foreground">
+                <p className="mt-4 text-center text-base text-muted-foreground">
                     {mode === "login" ? (
                         <>Não tem conta?{" "}
                             <button onClick={() => { setMode("signup"); setError(null); }} className="font-medium text-primary hover:underline">Cadastre-se</button>

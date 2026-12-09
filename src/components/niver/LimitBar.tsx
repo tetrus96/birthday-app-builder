@@ -22,7 +22,7 @@ export function LimitBar({ label, used, limit }: { label: string; used: number; 
           <strong className="text-foreground">{used}</strong> / {limit || "∞"}
         </span>
       </div>
-      <div className="mt-3 h-4 w-full overflow-hidden rounded-full bg-muted">
+      <div className="mt-3 h-5 w-full overflow-hidden rounded-full bg-muted">
         <div className={`h-full rounded-full transition-all ${colors[tone]}`} style={{ width: `${limit ? pct : 0}%` }} />
       </div>
       <p className={`mt-2 text-sm ${tone === "danger" ? "text-destructive font-medium" : tone === "warning" ? "text-warning font-medium" : "text-muted-foreground"}`}>
