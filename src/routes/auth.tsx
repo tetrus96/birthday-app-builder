@@ -1,7 +1,7 @@
 // src/routes/auth.tsx
 import { createFileRoute, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
-import { signIn, signUp } from "@/hooks/useSession";
+import { useEffect, useState } from "react";
+import { signIn, signUp, useSession } from "@/hooks/useSession";
 import { supabase } from "@/lib/supabase";
 import type { AcceptInviteResult } from "@/lib/supabase";
 import { z } from "zod";
@@ -28,6 +28,18 @@ function AuthPage() {
     const [error, setError] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+
+    const session = useSession();
+
+    // Quem já está logado não precisa ver o formulário: tocar no ícone
+    // do app (start_url /auth) leva direto para as festas. O convite
+    // (?invite=) fica fora daqui para o acceptAndRedirect cuidar dele.
+    useEffect(() => {
+        if (session.status === "authenticated" && !search.invite) {
+            const redirect = search.redirect && search.redirect !== "/" ? search.redirect : "/app";
+            window.location.href = redirect;
+        }
+    }, [session.status, search.invite, search.redirect]);
 
     // Após login/signup bem-sucedido, aceita o convite (se houver) e
     // redireciona via window.location para garantir reload limpo da sessão.
@@ -98,6 +110,10 @@ function AuthPage() {
         }
     }
 
+    // Enquanto a sessão carrega ou o redirecionamento acima acontece,
+    // não mostra o formulário de login.
+    if (session.status !== "unauthenticated") return null;
+
     return (
         <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4">
             <div className="w-full max-w-md">
@@ -123,7 +139,7 @@ function AuthPage() {
                                 placeholder="Maria Silva"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
+                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-lg shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
                             />
                         </div>
                     )}
@@ -136,7 +152,7 @@ function AuthPage() {
                             placeholder="voce@email.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
+                            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-lg shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
                         />
                     </div>
 
@@ -157,7 +173,7 @@ function AuthPage() {
                                 minLength={6}
                                 value={password}
                                 onChange={(e) => setPass(e.target.value)}
-                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
+                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-lg shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring lg:py-2.5 lg:text-sm"
                             />
                         </div>
                     )}
