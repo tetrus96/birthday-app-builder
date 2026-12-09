@@ -1,6 +1,6 @@
 // src/components/niver/AppShell.tsx
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Plus, LogOut, Sun, Moon } from "lucide-react";
+import { Home, Plus, LogOut, Sun, Moon, Crown } from "lucide-react";
 import type { ReactNode } from "react";
 import { signOut } from "@/hooks/useSession";
 import { useTheme } from "@/hooks/useTheme";
@@ -9,6 +9,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { location } = useRouterState();
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
+  const isPlans = location.pathname === "/plans";
   const { theme, toggle } = useTheme();
 
   async function handleSignOut() {
@@ -28,13 +29,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {!isHome ? (
-              <Link to="/" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+              <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
                 <Home className="h-4 w-4" /> Festas
               </Link>
             ) : (
-              <Link to="/event/new" className="inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow">
+              <Link to="/event/new" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gradient-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-glow transition-shadow">
                 <Plus className="h-4 w-4" /> Nova
               </Link>
             )}
@@ -42,15 +43,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               onClick={toggle}
               title={theme === "dark" ? "Modo claro" : "Modo escuro"}
-              className="inline-flex items-center justify-center rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full p-2.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
 
             <button
               onClick={handleSignOut}
               title="Sair"
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2.5 text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Sair</span>
@@ -58,7 +59,26 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 sm:pb-24">{children}</main>
+
+      {/* Navegação inferior — só no celular: atalhos sempre à mão e sem
+          depender do botão "Nova" no topo, que some ao rolar a página. */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/90 backdrop-blur-xl sm:hidden">
+        <div className="mx-auto grid max-w-5xl grid-cols-3 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+          <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-xs font-medium ${isHome ? "text-primary" : "text-muted-foreground"}`}>
+            <Home className="h-5 w-5" /> Festas
+          </Link>
+          <Link to="/event/new" className="flex flex-col items-center gap-1 text-xs font-medium text-muted-foreground">
+            <span className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow ring-4 ring-background">
+              <Plus className="h-6 w-6" />
+            </span>
+            Nova festa
+          </Link>
+          <Link to="/plans" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-xs font-medium ${isPlans ? "text-primary" : "text-muted-foreground"}`}>
+            <Crown className="h-5 w-5" /> Planos
+          </Link>
+        </div>
+      </nav>
     </div>
   );
 }

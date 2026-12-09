@@ -123,7 +123,7 @@ function AuthPage() {
                                 placeholder="Maria Silva"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm"
                             />
                         </div>
                     )}
@@ -136,7 +136,7 @@ function AuthPage() {
                             placeholder="voce@email.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+                            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm"
                         />
                     </div>
 
@@ -157,7 +157,7 @@ function AuthPage() {
                                 minLength={6}
                                 value={password}
                                 onChange={(e) => setPass(e.target.value)}
-                                className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+                                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring sm:py-2.5 sm:text-sm"
                             />
                         </div>
                     )}
@@ -172,7 +172,7 @@ function AuthPage() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full rounded-xl bg-gradient-primary py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:opacity-90 disabled:opacity-60"
+                        className="w-full rounded-xl bg-gradient-primary py-3 text-[15px] font-semibold sm:py-2.5 sm:text-sm text-primary-foreground shadow-soft transition hover:opacity-90 disabled:opacity-60"
                     >
                         {loading ? "Aguarde…" : mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Enviar e-mail"}
                     </button>

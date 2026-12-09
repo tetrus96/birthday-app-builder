@@ -73,7 +73,10 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
+  * {
+    border-color: var(--color-border);
+    -webkit-tap-highlight-color: transparent;
+  }
   html { font-family: var(--font-sans); }
   body {
     background: var(--background);
@@ -82,6 +85,14 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, h4, h5 { font-family: var(--font-display); letter-spacing: -0.02em; }
+}
+
+/* Esconde a barra de rolagem de trilhos horizontais (abas) sem tirar o scroll */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @utility bg-gradient-primary { background: var(--gradient-primary); }
