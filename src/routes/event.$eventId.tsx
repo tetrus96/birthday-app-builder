@@ -132,7 +132,7 @@ function EventPage() {
         </nav>
 
         <div className="animate-in fade-in-50 duration-300">
-          {tab === "resumo" && <Resumo metrics={metrics} eventId={eventId} onGoTab={(t) => setTab(t)} />}
+          {tab === "resumo" && <Resumo metrics={metrics} eventId={eventId} loading={state.loading && metrics.guests.length === 0} onGoTab={(t) => setTab(t)} />}
           {tab === "convidados" && <ConvidadosTab eventId={eventId} />}
           {tab === "criancas" && <CriancasTab eventId={eventId} />}
           {tab === "lembrancas" && <LembrancasTab eventId={eventId} />}
@@ -144,10 +144,37 @@ function EventPage() {
   );
 }
 
-function Resumo({ metrics, eventId, onGoTab }: { metrics: ReturnType<typeof getEventMetrics>; eventId: string; onGoTab: (t: Tab) => void }) {
+function Resumo({ metrics, eventId, loading, onGoTab }: { metrics: ReturnType<typeof getEventMetrics>; eventId: string; loading?: boolean; onGoTab: (t: Tab) => void }) {
   const totalConfirmed = metrics.totalConfirmedAdults + metrics.totalConfirmedChildren;
   const totalAttended = metrics.attendedAdults + metrics.attendedChildren;
   const attendancePct = totalConfirmed > 0 ? Math.round((totalAttended / totalConfirmed) * 100) : 0;
+
+  // Enquanto os dados da festa ainda estão carregando, mostra esqueletos
+  // em vez de zeros — zeros antes do carregamento parecem contagem errada.
+  if (loading) {
+    return (
+      <div className="space-y-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="animate-pulse rounded-2xl border border-border/60 bg-card p-4 shadow-card">
+              <div className="h-4 w-16 rounded bg-muted" />
+              <div className="mt-3 h-14 w-20 rounded bg-muted" />
+              <div className="mt-2 h-4 w-24 rounded bg-muted" />
+            </div>
+          ))}
+        </div>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="animate-pulse rounded-2xl border border-border/60 bg-card p-4 shadow-card">
+              <div className="h-4 w-36 rounded bg-muted" />
+              <div className="mt-3 h-3 w-full rounded bg-muted" />
+            </div>
+          ))}
+        </div>
+        <p className="text-center text-base text-muted-foreground">Carregando dados da festa…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
