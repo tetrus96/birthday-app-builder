@@ -30,6 +30,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-1.5">
+            {/* Planos no cabeçalho — só no desktop, onde a navegação
+                inferior some (lg:hidden). No celular/tablet o acesso
+                a Planos já existe na navegação inferior. */}
+            <Link to="/plans" className={`hidden lg:inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-base font-medium transition-colors ${isPlans ? "text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+              <Crown className="h-4 w-4" /> Planos
+            </Link>
+
             {!isHome ? (
               <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-base text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
                 <Home className="h-4 w-4" /> Festas
