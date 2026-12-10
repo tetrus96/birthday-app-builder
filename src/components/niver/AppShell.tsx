@@ -69,8 +69,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="mx-auto max-w-5xl px-4 pb-32 pt-6 sm:px-6 lg:pb-28">{children}</main>
 
       {/* Navegação inferior — só em telas de toque / até tablet: o app
-instalado (PWA) pode abrir com viewport largo no celular, então
-o limite é lg, não sm. Em desktop ela some. */}
+          instalado (PWA) pode abrir com viewport largo no celular, então
+          o limite é lg, não sm. Em desktop ela some. */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/90 backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-5xl grid-cols-3 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
           <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-base font-medium ${isHome ? "text-primary" : "text-muted-foreground"}`}>
