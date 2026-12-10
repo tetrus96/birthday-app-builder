@@ -181,7 +181,7 @@ function Resumo({ metrics, eventId, loading, onGoTab }: { metrics: ReturnType<ty
       {/* Bloco 1: totais gerais */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Adultos confirmados" value={metrics.totalConfirmedAdults} icon={<Users className="h-4 w-4" />} tone="primary" />
-        <StatCard label="Crianças confirmadas" value={metrics.totalConfirmedChildren} icon={<Baby className="h-4 w-4" />} tone="success" />
+        <StatCard label="Crianças confirmadas" value={metrics.totalConfirmedChildren} icon={<Baby className="h-4 w-4" />} tone="primary" />
         <StatCard label="Pendentes" value={metrics.pending} icon={<Clock className="h-4 w-4" />} tone="warning" />
         <StatCard label="Não vão" value={metrics.declined} icon={<XCircle className="h-4 w-4" />} />
       </div>
