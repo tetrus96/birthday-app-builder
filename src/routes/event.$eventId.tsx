@@ -8,7 +8,7 @@ import { AuthGuard } from "@/components/niver/AuthGuard";
 import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child, type PendingFamilyLink } from "@/store/niver-store";
 import { supabase } from "@/lib/supabase";
 import { useState, useMemo } from "react";
-import { Users, Baby, Gift, CheckCircle2, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign, UserPlus, ClipboardCheck } from "lucide-react";
+import { Users, Baby, Gift, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign, UserPlus, ClipboardCheck } from "lucide-react";
 import { format, parseISO, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -180,8 +180,8 @@ function Resumo({ metrics, eventId, loading, onGoTab }: { metrics: ReturnType<ty
     <div className="space-y-5">
       {/* Bloco 1: totais gerais */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Total" value={metrics.totalPeople} icon={<Users className="h-4 w-4" />} hint={`${metrics.totalConfirmedAdults} adulto${metrics.totalConfirmedAdults === 1 ? "" : "s"} + ${metrics.totalConfirmedChildren} criança${metrics.totalConfirmedChildren === 1 ? "" : "s"}`} tone="primary" />
-        <StatCard label="Confirmados" value={metrics.confirmed} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
+        <StatCard label="Adultos confirmados" value={metrics.totalConfirmedAdults} icon={<Users className="h-4 w-4" />} tone="primary" />
+        <StatCard label="Crianças confirmadas" value={metrics.totalConfirmedChildren} icon={<Baby className="h-4 w-4" />} tone="success" />
         <StatCard label="Pendentes" value={metrics.pending} icon={<Clock className="h-4 w-4" />} tone="warning" />
         <StatCard label="Não vão" value={metrics.declined} icon={<XCircle className="h-4 w-4" />} />
       </div>
