@@ -30,6 +30,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-1.5">
+            {/* Planos no cabeçalho — só no desktop, onde a navegação
+                inferior some (lg:hidden). No celular/tablet o acesso
+                a Planos já existe na navegação inferior. */}
+            <Link to="/plans" className={`hidden lg:inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-base font-medium transition-colors ${isPlans ? "text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+              <Crown className="h-4 w-4" /> Planos
+            </Link>
+
             {!isHome ? (
               <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-base text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
                 <Home className="h-4 w-4" /> Festas
@@ -62,8 +69,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="mx-auto max-w-5xl px-4 pb-32 pt-6 sm:px-6 lg:pb-28">{children}</main>
 
       {/* Navegação inferior — só em telas de toque / até tablet: o app
-          instalado (PWA) pode abrir com viewport largo no celular, então
-          o limite é lg, não sm. Em desktop ela some. */}
+        instalado (PWA) pode abrir com viewport largo no celular, então
+        o limite é lg, não sm. Em desktop ela some. */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/90 backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-5xl grid-cols-3 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
           <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-base font-medium ${isHome ? "text-primary" : "text-muted-foreground"}`}>
