@@ -468,6 +468,9 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => { setForm(emptyForm); setShowForm(false); }}>Cancelar</Button>
             <Button type="submit">Adicionar</Button>
+          </div>
+        </form>
+      )}
       <div className="space-y-2">
         {filtered.length === 0 && (
           <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center text-base text-muted-foreground">
