@@ -5,7 +5,7 @@ import { Field, TextInput, TextArea, Button } from "@/components/niver/Field";
 import { StatCard } from "@/components/niver/StatCard";
 import { LimitBar } from "@/components/niver/LimitBar";
 import { AuthGuard } from "@/components/niver/AuthGuard";
-import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child, type PendingFamilyLink } from "@/store/niver-store";
+import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child } from "@/store/niver-store";
 import { supabase } from "@/lib/supabase";
 import { useState, useMemo } from "react";
 import { Users, Baby, Gift, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign, UserPlus, ClipboardCheck } from "lucide-react";
@@ -322,7 +322,6 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
   const event = state.events.find((e) => e.id === eventId);
   const isOwner = event ? (!event.myRole || event.myRole === "owner" || event.myRole === "editor") : false;
   const guests = state.guests.filter((g) => g.eventId === eventId);
-  const pendingLinks = state.pendingFamilyLinks.filter((p) => p.eventId === eventId); // ✅ NOVO v11
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<GuestStatus | "all">("all");
   const [showForm, setShowForm] = useState(guests.length === 0);
@@ -469,17 +468,8 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => { setForm(emptyForm); setShowForm(false); }}>Cancelar</Button>
             <Button type="submit">Adicionar</Button>
-          </div>
-        </form>
-      )}
-
       <div className="space-y-2">
-        {/* ✅ NOVO v11 — famílias convidadas por link, aguardando o convidado preencher */}
-        {isOwner && pendingLinks.map((p) => (
-          <PendingFamilyCard key={p.familyId} pending={p} />
-        ))}
-
-        {filtered.length === 0 && pendingLinks.length === 0 && (
+        {filtered.length === 0 && (
           <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center text-base text-muted-foreground">
             Nenhum convidado por aqui ainda.
           </div>
@@ -999,70 +989,6 @@ function InviteByLinkBtn({ eventId }: { eventId: string }) {
     <Button type="button" variant="ghost" onClick={handle}>
       {label[status as keyof typeof label]}
     </Button>
-  );
-}
-
-// ✅ NOVO v11 — card de família convidada por link, ainda sem ninguém cadastrado
-function PendingFamilyCard({ pending }: { pending: PendingFamilyLink }) {
-  const { cancelPendingFamilyLink } = useNiverStore();
-  const [status, setStatus] = useState("idle");
-  const [canceling, setCanceling] = useState(false);
-
-  async function copyAgain() {
-    setStatus("loading");
-    const url = `${window.location.origin}/confirm/${encodeURIComponent(pending.token)}`;
-    await copyLinkToClipboard(url);
-    setStatus("copied");
-    setTimeout(() => setStatus("idle"), 2500);
-  }
-
-  async function cancel() {
-    if (!confirm("Cancelar este convite? O link deixará de funcionar.")) return;
-    setCanceling(true);
-    try {
-      await cancelPendingFamilyLink(pending.familyId);
-    } finally {
-      setCanceling(false);
-    }
-  }
-
-  const label = { idle: "📲 Copiar link", loading: "Gerando...", copied: "✓ Copiado!" };
-
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border border-dashed border-violet-300 bg-violet-50/50 p-4 shadow-card">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
-        <Users className="h-5 w-5" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-medium text-muted-foreground">Família convidada</span>
-          <span className="shrink-0 rounded-full bg-violet-100 px-2 py-0.5 text-base font-semibold uppercase tracking-wide text-violet-700">
-            Aguardando cadastro
-          </span>
-        </div>
-        <div className="mt-0.5 text-base text-muted-foreground">
-          Envie o link para o convidado preencher os dados e confirmar presença.
-        </div>
-      </div>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={copyAgain}
-          className="rounded-full border border-input bg-gradient-to-r from-violet-500 to-blue-500 px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
-        >
-          {label[status as keyof typeof label]}
-        </button>
-        <button
-          type="button"
-          onClick={cancel}
-          disabled={canceling}
-          className="rounded-full p-2 text-muted-foreground hover:bg-muted disabled:opacity-50"
-          title="Cancelar convite"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
-      </div>
-    </div>
   );
 }
 
