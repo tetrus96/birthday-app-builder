@@ -6,7 +6,7 @@
 // owner tenha cadastrado ninguém antes. Reenvio/edição continuam liberados
 // até o link expirar.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "../lib/supabase";
 
@@ -108,9 +108,13 @@ function ConfirmPage() {
   const [saving, setSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Pula o proximo load apos o envio para nao voltar ao formulario.
+  const skipNextLoadRef = useRef(false);
   // ── Carrega família pelo token (reaproveitado também no "Alterar resposta") ──
   const load = useCallback(async () => {
     setLoading(true);
+
+  
     setError(null);
 
     const { data, error: rpcError } = await supabase.rpc("get_family_by_token", {
@@ -165,12 +169,12 @@ function ConfirmPage() {
       })
     );
 
-    setSubmitted(false);
+     
     setLoading(false);
   }, [activeToken]);
 
   useEffect(() => {
-    load();
+    if (skipNextLoadRef.current) { skipNextLoadRef.current = false; return; } load();
   }, [load]);
 
   // ── Monta o payload e envia ──────────────────────────────────
@@ -218,8 +222,8 @@ function ConfirmPage() {
 
         // ✅ v11 — se veio de um link de grupo, passamos a usar o link pessoal
         // dessa família daqui pra frente (pra "Alterar resposta" editar, não duplicar)
-        if (data.personal_token) {
-          setActiveToken(data.personal_token);
+        if (forceDeclineAll) { setAdults((prev) => prev.map((a) => ({ ...a, confirmed: false }))); setChildren((prev) => prev.map((c) => ({ ...c, confirmed: false }))); } if (data.personal_token) {
+          if (data.personal_token !== activeToken) skipNextLoadRef.current = true; setActiveToken(data.personal_token);
           setPersonalLinkToShow(data.personal_token);
           window.history.replaceState(null, "", `/confirm/${encodeURIComponent(data.personal_token)}`);
         }
@@ -322,7 +326,7 @@ function ConfirmPage() {
           </div>
         )}
 
-        <button onClick={load} className="mt-4 w-full text-center text-sm text-violet-600 underline underline-offset-2">
+        <button onClick={() => { setSubmitted(false); load(); }} className="mt-4 w-full text-center text-sm text-violet-600 underline underline-offset-2">
           Alterar resposta
         </button>
       </Screen>
