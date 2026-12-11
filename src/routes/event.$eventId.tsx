@@ -81,7 +81,7 @@ function EventPage() {
 
   const metrics = getEventMetrics(eventId, state);
   const dt = event.date && isValid(parseISO(event.date)) ? format(parseISO(event.date), "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : "Sem data";
-  const isOwner = !event.myRole || event.myRole === "owner" || event.myRole === "editor";
+  const isOwner = event.myRole === "owner" || event.myRole === "editor";
 
   const allTabs: { id: Tab; label: string; icon: React.ReactNode; ownerOnly?: boolean }[] = [
     { id: "resumo", label: "Resumo", icon: <BarChart3 className="h-4 w-4" /> },
@@ -320,7 +320,7 @@ function ConvidadosTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const { addGuest, updateGuest, deleteGuest, addChild, loadPendingFamilyLinks } = state;
   const event = state.events.find((e) => e.id === eventId);
-  const isOwner = event ? (!event.myRole || event.myRole === "owner" || event.myRole === "editor") : false;
+  const isOwner = event ? (event.myRole === "owner" || event.myRole === "editor") : false;
   const guests = state.guests.filter((g) => g.eventId === eventId);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<GuestStatus | "all">("all");
