@@ -8,7 +8,7 @@ import { AuthGuard } from "@/components/niver/AuthGuard";
 import { useNiverStore, getEventMetrics, type GuestStatus, type GuestRole, type ChildSlot, type Child } from "@/store/niver-store";
 import { supabase } from "@/lib/supabase";
 import { useState, useMemo } from "react";
-import { Users, Baby, Gift, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign, UserPlus, ClipboardCheck } from "lucide-react";
+import { Users, Baby, Gift, Clock, XCircle, Plus, Search, Trash2, ChevronDown, ChevronUp, MapPin, Calendar, Settings as SettingsIcon, BarChart3, ArrowLeft, ClipboardList, CircleCheck, DollarSign, UserPlus, ClipboardCheck, Printer } from "lucide-react";
 import { format, parseISO, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -995,6 +995,103 @@ function InviteByLinkBtn({ eventId }: { eventId: string }) {
   );
 }
 
+// ✅ Lista de presença para imprimir/salvar em PDF (botão na aba Ajustes).
+// Na tela fica escondida; só aparece na impressão (ver .presenca-print em styles.css).
+// Mesmo recorte da aba Presença: só adultos e crianças com status "confirmed".
+function ListaPresencaPrint({ eventId }: { eventId: string }) {
+  const state = useNiverStore();
+  const event = state.events.find((e) => e.id === eventId)!;
+
+  const guests = state.guests
+    .filter((g) => g.eventId === eventId && g.status === "confirmed")
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const confirmedGuestIds = new Set(guests.map((g) => g.id));
+  const confirmedFamilyIds = new Set(
+    guests.map((g) => g.familyId).filter(Boolean) as string[]
+  );
+  const children = state.children
+    .filter((c) => {
+      if (c.familyId) return confirmedFamilyIds.has(c.familyId);
+      return confirmedGuestIds.has(c.guestId);
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const adultosPresentes = guests.filter((g) => g.attended).length;
+  const criancasPresentes = children.filter((c) => c.attended).length;
+  const dataFmt =
+    event.date && isValid(parseISO(event.date))
+      ? format(parseISO(event.date), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
+      : event.date ?? "";
+  const geradoEm = format(new Date(), "dd/MM/yyyy 'às' HH:mm");
+
+  return (
+    <div id="lista-presenca-print" className="presenca-print" aria-hidden="true">
+      <h1>Lista de presença — {event.title}</h1>
+      <p>
+        {event.birthdayPerson ? `Aniversariante: ${event.birthdayPerson}` : ""}
+        {dataFmt ? ` • ${dataFmt}` : ""}
+        {event.time ? ` às ${event.time}` : ""}
+      </p>
+      <p>
+        {event.locationName ?? ""}
+        {event.address ? ` — ${event.address}` : ""}
+      </p>
+      <p>
+        Adultos confirmados: {guests.length} ({adultosPresentes} presentes) • Crianças
+        confirmadas: {children.length} ({criancasPresentes} presentes)
+      </p>
+      <p>Gerado em {geradoEm} pelo Niver</p>
+
+      <h2>Adultos ({guests.length})</h2>
+      {guests.length === 0 ? (
+        <p>Nenhum adulto confirmado ainda.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr><th>#</th><th>Nome</th><th>Telefone</th><th>Presente</th><th>Assinatura</th></tr>
+          </thead>
+          <tbody>
+            {guests.map((g, i) => (
+              <tr key={g.id}>
+                <td>{i + 1}</td>
+                <td>{g.name}{g.attended ? " ✓" : ""}</td>
+                <td>{g.phone ?? "—"}</td>
+                <td>☐</td>
+                <td></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h2>Crianças ({children.length})</h2>
+      {children.length === 0 ? (
+        <p>Nenhuma criança confirmada ainda.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr><th>#</th><th>Nome</th><th>Idade</th><th>Responsável</th><th>Presente</th><th>Assinatura</th></tr>
+          </thead>
+          <tbody>
+            {children.map((c, i) => {
+              const parent = guests.find((g) => c.familyId ? g.familyId === c.familyId : g.id === c.guestId);
+              return (
+                <tr key={c.id}>
+                  <td>{i + 1}</td>
+                  <td>{c.name}{c.attended ? " ✓" : ""}</td>
+                  <td>{c.age != null ? `${c.age} anos` : "—"}</td>
+                  <td>{parent ? parent.name : "—"}</td>
+                  <td>☐</td>
+                  <td></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
 function ConfigTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const navigate = useNavigate();
@@ -1034,6 +1131,19 @@ function ConfigTab({ eventId }: { eventId: string }) {
   }
 
   function save() { state.updateEvent(eventId, f); }
+  // ✅ Gera a lista de presença em PDF: abre a impressão do navegador com só
+  // a lista (ver .presenca-print em styles.css) — no celular e no desktop a
+  // opção "Salvar como PDF" aparece na janela de impressão.
+  function gerarListaPresenca() {
+    const tituloAnterior = document.title;
+    document.title = `Lista de presença - ${event.title}`;
+    const restaurar = () => {
+      document.title = tituloAnterior;
+      window.removeEventListener("afterprint", restaurar);
+    };
+    window.addEventListener("afterprint", restaurar);
+    window.print();
+  }
   async function remove() {
     if (confirm("Excluir esta festa? Essa ação não pode ser desfeita.")) {
       await state.deleteEvent(eventId);
@@ -1098,6 +1208,17 @@ function ConfigTab({ eventId }: { eventId: string }) {
         )}
       </div>
 
+            <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
+        <h3 className="font-display text-2xl font-semibold">Lista de presença</h3>
+        <p className="mt-1 text-2xl text-muted-foreground">
+          Gere a lista de presença em PDF com os adultos e as crianças confirmados, pronta para imprimir no dia da festa.
+        </p>
+        <Button className="mt-3" onClick={gerarListaPresenca}>
+          <Printer className="h-4 w-4" /> Gerar lista de presença (PDF)
+        </Button>
+        <p className="mt-2 text-xl text-muted-foreground">Abre a impressão do navegador — escolha “Salvar como PDF”.</p>
+        <ListaPresencaPrint eventId={eventId} />
+      </div>
       <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
         <h3 className="font-display text-2xl font-semibold text-destructive">Zona perigosa</h3>
         <p className="mt-1 text-2xl text-muted-foreground">Excluir a festa remove convidados e crianças vinculados.</p>
