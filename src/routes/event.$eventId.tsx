@@ -1054,16 +1054,14 @@ function ListaPresencaPrint({ eventId }: { eventId: string }) {
       ) : (
         <table>
           <thead>
-            <tr><th>#</th><th>Nome</th><th>Telefone</th><th>Presente</th><th>Assinatura</th></tr>
+            <tr><th>#</th><th>Nome</th><th>Presente</th></tr>
           </thead>
           <tbody>
             {guests.map((g, i) => (
               <tr key={g.id}>
                 <td>{i + 1}</td>
                 <td>{g.name}{g.attended ? " ✓" : ""}</td>
-                <td>{g.phone ?? "—"}</td>
                 <td>☐</td>
-                <td></td>
               </tr>
             ))}
           </tbody>
@@ -1076,7 +1074,7 @@ function ListaPresencaPrint({ eventId }: { eventId: string }) {
       ) : (
         <table>
           <thead>
-            <tr><th>#</th><th>Nome</th><th>Idade</th><th>Responsável</th><th>Presente</th><th>Assinatura</th></tr>
+            <tr><th>#</th><th>Nome</th><th>Idade</th><th>Responsável</th><th>Presente</th></tr>
           </thead>
           <tbody>
             {children.map((c, i) => {
@@ -1088,7 +1086,6 @@ function ListaPresencaPrint({ eventId }: { eventId: string }) {
                   <td>{c.age != null ? `${c.age} anos` : "—"}</td>
                   <td>{parent ? parent.name : "—"}</td>
                   <td>☐</td>
-                  <td></td>
                 </tr>
               );
             })}
