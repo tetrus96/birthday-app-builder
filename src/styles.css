@@ -101,3 +101,27 @@
 @utility shadow-soft { box-shadow: var(--shadow-soft); }
 @utility shadow-card { box-shadow: var(--shadow-card); }
 @utility shadow-glow { box-shadow: var(--shadow-glow); }
+
+/* Lista de presença — só aparece na impressão (botão na aba Ajustes).
+   Na tela fica escondida; ao imprimir, só a lista vai para o papel/PDF. */
+.presenca-print { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  #lista-presenca-print, #lista-presenca-print * { visibility: visible; }
+  #lista-presenca-print {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: #000;
+    background: #fff;
+    font-size: 12pt;
+  }
+  #lista-presenca-print h1 { font-size: 18pt; margin: 0 0 4pt; }
+  #lista-presenca-print h2 { font-size: 14pt; margin: 14pt 0 4pt; }
+  #lista-presenca-print p { margin: 2pt 0; font-size: 11pt; }
+  #lista-presenca-print table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; }
+  #lista-presenca-print th, #lista-presenca-print td { border: 1px solid #999; padding: 6pt 8pt; text-align: left; font-size: 11pt; }
+  #lista-presenca-print th { background: #eee; }
+}
