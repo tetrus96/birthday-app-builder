@@ -103,16 +103,14 @@
 @utility shadow-glow { box-shadow: var(--shadow-glow); }
 
 /* Lista de presença — só aparece na impressão (botão na aba Ajustes).
-   Na tela fica escondida; ao imprimir, só a lista vai para o papel/PDF. */
+   Na tela fica escondida; ao imprimir, só a lista vai para o papel/PDF.
+   A lista é filha direta do body (portal): esconder o resto com display:none
+   tira o conteúdo oculto do layout e evita páginas em branco no fim. */
 .presenca-print { display: none; }
 @media print {
-  body * { visibility: hidden; }
-  #lista-presenca-print, #lista-presenca-print * { visibility: visible; }
+  body > *:not(#lista-presenca-print) { display: none !important; }
   #lista-presenca-print {
     display: block;
-    position: absolute;
-    left: 0;
-    top: 0;
     width: 100%;
     color: #000;
     background: #fff;
