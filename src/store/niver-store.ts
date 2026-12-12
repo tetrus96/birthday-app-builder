@@ -164,9 +164,20 @@ export const useNiverStore = create<State>()((set, get) => ({
   loadAll: async () => {
     set({ loading: true, error: null });
     try {
+      // Só as MINHAS linhas: sem o filtro, a consulta devolve as linhas de
+      // TODOS os membros da festa (a política RLS permite ver os membros
+      // dos meus eventos) e o sort por prioridade + dedupe por festa
+      // ficava com a linha do dono — todo membro virava "owner" no app.
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        set({ events: [], loading: false });
+        return;
+      }
       const { data, error } = await supabase
         .from("event_members")
-        .select("role, events(*)")
+        .select("user_id, role, events(*)")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
@@ -179,7 +190,7 @@ export const useNiverStore = create<State>()((set, get) => ({
         })
         .flatMap((m: MemberWithEvent) => {
           const row = m.events;
-          if (!row || seen.has(row.id)) return [];
+          if (!row || m.user_id !== user.id || seen.has(row.id)) return [];
           seen.add(row.id);
           return [rowToEvent(row, m.role as MemberRole)];
         });
