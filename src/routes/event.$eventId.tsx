@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createPortal } from "react-dom";
 import { useEffect } from "react";
 import { AppShell } from "@/components/niver/AppShell";
 import { Field, TextInput, TextArea, Button } from "@/components/niver/Field";
@@ -1001,6 +1002,10 @@ function InviteByLinkBtn({ eventId }: { eventId: string }) {
 function ListaPresencaPrint({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const event = state.events.find((e) => e.id === eventId)!;
+  // Vai como portal direto no body (só no cliente): na impressão o resto da
+  // página some do layout com display:none, sem deixar páginas em branco no fim.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const guests = state.guests
     .filter((g) => g.eventId === eventId && g.status === "confirmed")
@@ -1024,7 +1029,8 @@ function ListaPresencaPrint({ eventId }: { eventId: string }) {
       : event.date ?? "";
   const geradoEm = format(new Date(), "dd/MM/yyyy 'às' HH:mm");
 
-  return (
+  if (!mounted) return null;
+  return createPortal(
     <div id="lista-presenca-print" className="presenca-print" aria-hidden="true">
       <h1>Lista de presença — {event.title}</h1>
       <p>
@@ -1089,13 +1095,14 @@ function ListaPresencaPrint({ eventId }: { eventId: string }) {
           </tbody>
         </table>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
 function ConfigTab({ eventId }: { eventId: string }) {
   const state = useNiverStore();
   const navigate = useNavigate();
-  const event = state.events.find((e) => e.id === eventId)!;
+const event = state.events.find((e) => e.id === eventId)!;
   const [f, setF] = useState({
     title: event.title,
     birthdayPerson: event.birthdayPerson,
